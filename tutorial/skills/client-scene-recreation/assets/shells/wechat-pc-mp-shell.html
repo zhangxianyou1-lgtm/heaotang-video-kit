@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN" data-device="wechat-pc">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1080,height=1920,initial-scale=1">
+  <title>兴隆五金建材 · 微信电脑版小程序</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px; height: 1920px; overflow: hidden;
+      font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+      color: #1f2937;
+    }
+    #wxpc-window {
+      position: relative; z-index: 10;
+      width: 984px; height: 1764px;
+      margin: 56px auto 0;
+      background: #f5f6f8;
+      border-radius: 12px;
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      box-shadow: 0 32px 84px rgba(15, 23, 42, 0.28), 0 4px 16px rgba(15, 23, 42, 0.10);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .store-bar {
+      background: #ffffff; padding: 22px 30px; border-bottom: 1px solid #e5e7eb;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .store-title { font-size: 33px; font-weight: 700; color: #111827; }
+    .store-sub { font-size: 24px; color: #6b7280; margin-top: 4px; }
+    .pickup-pill {
+      background: #fff3eb; color: #ea580c; border: 1.5px solid #fdba74;
+      padding: 8px 18px; border-radius: 999px; font-size: 24px; font-weight: 600;
+    }
+    .shelf-wrap { flex: 1; display: grid; grid-template-columns: 220px 1fr; min-height: 0; }
+    .cat-rail { background: #eef0f3; padding-top: 8px; }
+    .cat-btn {
+      width: 100%; padding: 26px 20px; text-align: left; border: 0; background: none;
+      font-size: 27px; color: #4b5563; font-weight: 600; border-left: 6px solid transparent; cursor: pointer;
+    }
+    .cat-btn.active { background: #ffffff; color: #ea580c; border-left-color: #ea580c; }
+    .item-list { background: #ffffff; padding: 18px 26px; display: flex; flex-direction: column; gap: 18px; }
+    .item-card {
+      display: flex; align-items: center; gap: 20px; padding: 20px;
+      border: 1.5px solid #e5e7eb; border-radius: 16px;
+    }
+    .item-thumb {
+      width: 96px; height: 96px; border-radius: 14px; background: #fff7ed; color: #ea580c;
+      display: grid; place-items: center; flex: none;
+    }
+    .item-name { font-size: 31px; font-weight: 700; }
+    .item-spec { font-size: 24px; color: #6b7280; margin-top: 6px; }
+    .item-price { margin-left: auto; text-align: right; }
+    .price-num { font-size: 36px; font-weight: 700; color: #dc2626; }
+    .add-btn {
+      margin-top: 8px; padding: 8px 18px; border-radius: 10px; border: 0;
+      background: #ea580c; color: #ffffff; font-size: 24px; font-weight: 600; cursor: pointer;
+    }
+    .cart-dock {
+      height: 118px; background: #1f2937; color: #ffffff; padding: 0 30px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .cart-total { font-size: 36px; font-weight: 700; }
+    .checkout-btn {
+      padding: 16px 34px; border-radius: 999px; border: 0;
+      background: #f97316; color: #ffffff; font-size: 29px; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="wxpc-window">
+    <div id="wxpc-header"></div>
+    <div class="store-bar">
+      <div>
+        <div class="store-title">兴隆五金水电 · 建材街店</div>
+        <div class="store-sub">距门店 420m · 备货完成可到店自提</div>
+      </div>
+      <span class="pickup-pill">到店自提</span>
+    </div>
+    <div class="shelf-wrap">
+      <aside class="cat-rail">
+        <button class="cat-btn active">照明电工</button>
+        <button class="cat-btn">管材卫浴</button>
+        <button class="cat-btn">门锁五金</button>
+        <button class="cat-btn">防水胶材</button>
+      </aside>
+      <section class="item-list" id="items"></section>
+    </div>
+    <div class="cart-dock">
+      <div>
+        <span style="font-size:25px;color:#cbd5e1;">自提清单 2 件 · 周师傅预留</span>
+        <div class="cart-total" id="total">¥64.00</div>
+      </div>
+      <button class="checkout-btn" id="submit-btn">发给老板备货</button>
+    </div>
+  </div>
+  <script src="chrome-kit.js"></script>
+  <script>
+    ShellKit.mountWeChatPCDesktopBackdrop({ chatTitle: '周建国（水电安装）' });
+    document.getElementById('wxpc-header').innerHTML = ShellKit.renderWeChatPCHeader({
+      title: '兴隆五金看货单',
+      badgeBg: '#ea580c',
+      badgeIcon: 'bulb'
+    });
+    const products = [
+      { icon: 'bulb', name: '公牛 LED 球泡灯 18W', spec: 'E27 螺口 · 白光 · 现货 36 只', price: 19 },
+      { icon: 'zap', name: '正泰五孔墙壁插座', spec: '86 型雅白 · 10A · 现货 52 只', price: 14 },
+      { icon: 'ruler', name: '得力耐摔钢卷尺 5米', spec: '加厚尺带 · 自锁款 · 现货 15 把', price: 26 }
+    ];
+    document.getElementById('items').innerHTML = products.map((p, idx) => `
+      <div class="item-card">
+        <div class="item-thumb">${ShellKit.icon(p.icon, 48, '#ea580c')}</div>
+        <div>
+          <div class="item-name">${p.name}</div>
+          <div class="item-spec">${p.spec}</div>
+        </div>
+        <div class="item-price">
+          <div class="price-num">¥${p.price}</div>
+          <button class="add-btn" data-idx="${idx}">+ 加备货单</button>
+        </div>
+      </div>`).join('');
+    ShellKit.enablePrivacyMosaic({ prefixes: ['兴隆', '建材街'] });
+    ShellKit.enableDesktopCursor();
+  </script>
+</body>
+</html>

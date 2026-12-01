@@ -1,0 +1,436 @@
+diff --git a/src/core.ts b/src/core.ts
+index 9b6fb4b..f97db70 100644
+--- a/src/core.ts
++++ b/src/core.ts
+@@ -25,9 +25,9 @@ const sceneSchema = z.object({
+     .string()
+     .optional()
+     .describe("Model label as shown in Flow, e.g. 'Omni 1.2 Flash' (Flow's default video model since 2026-11-21), 'Veo 3.1 - Lite', 'Nano Banana Pro'. Omni 1.1 Flash, Veo 3.1 - Fast and Veo 3.1 - Quality leave Flow on Dec 5. Images default to the newest Nano Banana (2.1 today); video omitted keeps Flow's current model."),
+-  aspect_ratio: z.enum(["16:9", "9:16", "1:1", "4:3", "3:4"]).optional().describe("Video supports 16:9 and 9:16 only."),
++  aspect_ratio: z.enum(["16:9", "9:16", "1:1", "4:3", "3:4"]).optional().describe("Aspect ratio offered by the selected model in Flow."),
+   duration: z.number().int().min(3).max(15).optional().describe("Video length in seconds. Omni 1.2 Flash: any whole second from 3 to 15. Omni 1.1 Flash: 4, 6, 8 or 10. Veo 3.1 clips are fixed at 8 s."),
+-  resolution: z.enum(["360p", "720p"]).optional().describe("Video resolution. Omni models only."),
++  resolution: z.enum(["360p", "720p", "1080p"]).optional().describe("Requested native resolution. Flow must offer this option for the selected model."),
+   max_credits: z.number().int().min(0).default(25).describe("Safety cap: the scene is skipped (nothing spent) if Flow quotes more credits than this."),
+   variants: z.number().int().min(1).max(4).optional().describe("Outputs per prompt (each one spends credits). Default 1."),
+   first_frame: z
+@@ -120,9 +120,10 @@ const captionFields = {
+ };
+ 
+ export const shapes = {
+-  status: { detailed: z.boolean().default(true).describe("false skips the plan/credits readout, which briefly opens Flow's account panel.") },
++  status: { detailed: z.boolean().default(true).describe("Read the account panel."), models: z.boolean().optional() },
+   generate: {
+     project: z.string().min(1).describe("Folder name for the downloaded clips, e.g. 'HotelPromo'."),
++    output_dir: z.string().refine(isAbsolute, "Use an absolute output directory").optional(),
+     scenes: z.array(sceneSchema).min(1).max(100),
+   },
+   wait: {
+@@ -511,12 +512,12 @@ export class LocalCore implements Core {
+     return runGeneration(job);
+   });
+ 
+-  async status({ detailed }: Args<"status">) {
+-    const flow = await getFlowState(detailed && !this.queue.busy);
++  async status({ detailed, models }: Args<"status">) {
++    const flow = await getFlowState(detailed && !this.queue.busy, Boolean(models) && !this.queue.busy);
+     return { flow, pacing: this.queue.pausedReason, output_root: OUTPUT_ROOT, jobs: this.queue.list().map(jobView) };
+   }
+ 
+-  async generate({ project, scenes }: Args<"generate">) {
++  async generate({ project, scenes, output_dir: destination }: Args<"generate">) {
+     const invalid = scenes.findIndex((s, i) => s.chain_previous && (i === 0 || s.first_frame || s.type === "image"));
+     if (invalid >= 0) {
+       throw new Error(`Scene ${invalid + 1}: chain_previous needs a preceding video scene in the same call and cannot be combined with first_frame.`);
+@@ -526,7 +527,8 @@ export class LocalCore implements Core {
+     const unknown = scenes.find((s) => s.technique && !techniqueById(s.technique));
+     if (unknown) throw new Error(`Unknown technique "${unknown.technique}". Call flow_techniques for valid ids.`);
+ 
+-    const output_dir = projectDir(project);
++    if (destination && !isAbsolute(destination)) throw new Error("Use an absolute output directory");
++    const output_dir = destination ?? projectDir(project);
+     // Continue numbering after whatever is already on disk or queued, so reruns never overwrite earlier scenes.
+     const onDisk = existsSync(output_dir) ? readdirSync(output_dir).map((f) => Number(f.match(/^scene-(\d+)/)?.[1] ?? 0)) : [];
+     const queued = this.queue.list().filter((j) => j.params.output_dir === output_dir).map((j) => Number(j.params.file_stem.match(/\d+/)?.[0] ?? 0));
+diff --git a/src/flow.ts b/src/flow.ts
+index 38dffdc..b6d23d4 100644
+--- a/src/flow.ts
++++ b/src/flow.ts
+@@ -1,7 +1,7 @@
+ import { closeSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+ import { homedir, tmpdir } from "node:os";
+-import { basename, extname, join } from "node:path";
+-import type { Locator, Page } from "playwright-core";
++import { basename, dirname, extname, join } from "node:path";
++import type { CDPSession, Locator, Page } from "playwright-core";
+ import { HOME_DIR, getFlowPage, inEnglish } from "./chrome.js";
+ import type { Job } from "./queue.js";
+ import { extractZip } from "./platform.js";
+@@ -13,6 +13,9 @@ export interface FlowState {
+   plan?: string;
+   credits_remaining?: number;
+   composer?: string;
++  account_mask?: string;
++  visible_models?: string[];
++  selected_model?: string;
+   hint?: string;
+ }
+ 
+@@ -23,19 +26,26 @@ const FAILURE_TEXT = /failed|couldn.t|unable/i;
+ const pause = (page: Page, ms: number) => page.waitForTimeout(ms);
+ 
+ // `detailed` opens the account panel to read the balance, so it must not run while a generation is driving the page.
+-export async function getFlowState(detailed = false): Promise<FlowState> {
++export async function getFlowState(detailed = false, models = false): Promise<FlowState> {
+   const page = await getFlowPage();
+   const url = page.url();
+   // Signed-out visitors are bounced to the marketing page or Google's sign-in.
+   const signedIn = !/\/about|accounts\.google\.com/.test(url);
+   const inProject = /\/project\//.test(url);
+   const state: FlowState = { url, signedIn, inProject };
++  if (detailed && signedIn) {
++    const account = page.locator('[aria-label^="Google Account:"]').first();
++    const label = await account.getAttribute("aria-label", { timeout: 1800 }).catch(() => "");
++    const match = label?.match(/([A-Z0-9_.+%-]+)@([A-Z0-9.-]+\.[A-Z]+)/i);
++    if (match) state.account_mask = match[1].slice(0, 2) + "***@" + match[2].toLowerCase();
++  }
+   if (!signedIn) state.hint = "Not signed in. Run `npm run login` and sign in to Google in the Flow Chrome window.";
+   else if (!inProject) state.hint = "Signed in, but no project is open. Open or create a project in the Flow Chrome window.";
+   else if (detailed) {
+-    state.plan = await page.getByRole("button", { name: "Account details" }).innerText().then((t) => t.trim().split("\n")[0], () => undefined);
+-    state.credits_remaining = await readCredits(page).catch(() => undefined);
+-    state.composer = await settingsTrigger(page).innerText().then((t) => t.replace(/\s+/g, " ").trim(), () => undefined);
++    state.plan = await page.getByRole("button", { name: "Account details" }).innerText({ timeout: 3000 }).then((t) => t.trim().split("\n")[0], () => undefined);
++    state.credits_remaining = await readCredits(page, state).catch(() => undefined);
++    if (models) Object.assign(state, await inspectVideoModels(page).catch(() => ({})));
++    state.composer = await settingsTrigger(page).innerText({ timeout: 1500 }).then((t) => t.replace(/\s+/g, " ").trim(), () => undefined);
+   }
+   return state;
+ }
+@@ -85,16 +95,35 @@ async function closeAgentSettings(page: Page): Promise<void> {
+   }
+ }
+ 
++export function parseCreditAmount(text: string): number | undefined {
++  const amount = text.trim().replace(/\b(?:(?:Google Flow|AI)\s+)?credits?\b:?/i, "").trim();
++  if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(amount)) return undefined;
++  const value = Number(amount.replaceAll(",", ""));
++  return Number.isSafeInteger(value) ? value : undefined;
++}
++
+ // The balance only shows inside the account panel. That panel also holds "Sign out": never touch anything else in it.
+-async function readCredits(page: Page): Promise<number | undefined> {
++async function readCredits(page: Page, state?: FlowState): Promise<number | undefined> {
+   await dismissOverlays(page);
+   await scrollToTop(page);
+   await page.getByRole("button", { name: "Account details" }).click({ timeout: 5000 });
+   const link = page.getByRole("link", { name: /Google Flow credits/ });
+   try {
+     await link.waitFor({ state: "visible", timeout: 5000 });
+-    const n = Number((await link.innerText()).replace(/[^\d]/g, ""));
+-    return Number.isNaN(n) ? undefined : n;
++    if (state && !state.account_mask) {
++      state.account_mask = await link.evaluate(el => {
++        // Limit identity to the opened account panel; project text may contain unrelated addresses.
++        for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
++          if (!node.querySelector('[aria-label="Close account panel"]')) continue;
++          const emails = new Set(node.innerText.split(/\n/).map(s => s.trim()).filter(s => /^[^\s@]+@[a-z0-9.-]+\.[a-z]+$/i.test(s)));
++          if (emails.size !== 1) return undefined;
++          const [local, domain] = [...emails][0].split("@");
++          return local.slice(0, 2) + "***@" + domain.toLowerCase();
++        }
++        return undefined;
++      }).catch(() => undefined);
++    }
++    return parseCreditAmount(await link.innerText());
+   } finally {
+     await dismissOverlays(page);
+     await pause(page, 300);
+@@ -337,6 +366,7 @@ async function pickRadio(page: Page, name: string | RegExp): Promise<void> {
+   if (!(await radio.isChecked())) {
+     await radio.click();
+     await pause(page, 500);
++    if (!(await radio.isChecked())) throw new Error(`Flow did not select "${name}".`);
+   }
+ }
+ 
+@@ -359,15 +389,58 @@ export function newestNanoBanana(names: string[]): number {
+   return best;
+ }
+ 
++async function enterVideoComposer(page: Page): Promise<{ sidePanel: boolean; agent: boolean }> {
++  const toggle = agentToggle(page);
++  const close = page.locator("flow-agent-panel").getByRole("button", { name: "Close", exact: true });
++  const sidePanel = !(await toggle.isVisible()) && await close.isVisible();
++  if (sidePanel) await close.click({ timeout: 4000 });
++  const agent = await toggle.getAttribute("aria-pressed", { timeout: 3500 }) === "true";
++  if (agent) await setAgentMode(page, false);
++  return { sidePanel, agent };
++}
++
++async function inspectVideoModels(page: Page): Promise<Pick<FlowState, "selected_model" | "visible_models">> {
++  const original = await enterVideoComposer(page);
++  let imageBefore = false;
++  try {
++    await openSettings(page);
++    imageBefore = await page.getByRole("radio", { name: "Image", exact: true }).isChecked();
++    if (imageBefore) await pickRadio(page, "Video");
++    const selector = page.getByRole("button", { name: "Select model family" });
++    const label = (text: string) => text.split(/\r?\n/).map(line => line.trim()).find(line => /\b(Veo|Omni)\b/i.test(line));
++    const selected_model = label(await selector.innerText({ timeout: 3000 }));
++    await selector.click({ timeout: 3000 });
++    const items = page.locator('[role="menuitem"]:visible:not([aria-disabled="true"]):not([disabled])');
++    await items.first().waitFor({ timeout: 3000 });
++    const visible_models = (await items.allInnerTexts()).map(label).filter((name): name is string => !!name);
++    return { selected_model, visible_models: [...new Set(visible_models)] };
++  } finally {
++    await page.keyboard.press("Escape").catch(() => {});
++    if (imageBefore) await pickRadio(page, "Image");
++    await closeSettings(page);
++    if (original.agent) await setAgentMode(page, true);
++    if (original.sidePanel) await page.getByRole("button", { name: "Use side panel" }).click({ timeout: 4000 });
++  }
++}
++
++const modelKey = (label: string) => label.trim().toLowerCase().replace(/[\s–—-]+/g, " ");
++function modelLine(text: string): string {
++  const lines = text.trim().split(/\r?\n/);
++  return (lines.find(line => /\b(Veo|Omni|Nano Banana|Imagen)\b/i.test(line)) ?? lines[0]).trim();
++}
++
+ async function pickModel(page: Page, model: string): Promise<void> {
+   const button = page.getByRole("button", { name: "Select model family" });
+   const latest = model === LATEST_IMAGE_MODEL;
+-  if (!latest && (await button.innerText()).toLowerCase().includes(model.toLowerCase())) return;
++  const requested = modelKey(model);
++  if (!latest && modelKey(modelLine(await button.innerText())) === requested) return;
+   await button.click();
+   const items = page.getByRole("menuitem");
+   await items.first().waitFor({ state: "visible", timeout: 5000 });
+-  const names = (await items.allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
+-  const index = latest ? newestNanoBanana(names) : names.findIndex((n) => n.toLowerCase().includes(model.toLowerCase()));
++  const names = (await items.allInnerTexts()).map(modelLine);
++  const exact = names.findIndex(n => modelKey(n) === requested);
++  const matches = names.map((n, i) => modelKey(n).includes(requested) ? i : -1).filter(i => i >= 0);
++  const index = latest ? newestNanoBanana(names) : exact >= 0 ? exact : matches.length === 1 ? matches[0] : -1;
+   const shown = (await button.innerText()).replace(/\s+/g, " ");
+   if (index < 0 || (latest && shown.includes(names[index]))) {
+     // Nothing to change (already the newest, or no numbered Nano Banana here at all): close the menu, pick nothing.
+@@ -378,6 +451,9 @@ async function pickModel(page: Page, model: string): Promise<void> {
+   }
+   await items.nth(index).click();
+   await pause(page, 700);
++  if (!latest && modelKey(modelLine(await button.innerText())) !== modelKey(names[index])) {
++    throw new Error(`Flow did not select "${names[index]}".`);
++  }
+ }
+ 
+ // Omni 1.1 Flash offers 4s/6s/8s/10s radios. Omni 1.2 Flash (2026-11-21) has a "Length" slider instead: an
+@@ -415,24 +491,37 @@ async function closeSettings(page: Page): Promise<void> {
+   if (await popover.count()) await page.getByRole("button", { name: "Settings trigger" }).click({ timeout: 5000 }).catch(() => undefined);
+ }
+ 
+-async function applySettings(page: Page, job: Job): Promise<number> {
++// Google Flow Help 16352836 documents standard Veo 3.1 Lite as 720p and reference-video renders as 8s.
++// Only the exact displayed standard model is eligible when the web composer has no resolution controls.
++export function videoOptions(selected: string, resolution: string | undefined, showsResolution: boolean, seconds: number | undefined, hasReferences: boolean) {
++  const lite = modelKey(selected) === "veo 3.1 lite";
++  if (lite && hasReferences && seconds !== undefined && seconds !== 8) throw new Error("Veo 3.1 Lite requires 8s with reference media.");
++  return { chooseResolution: Boolean(resolution) && (showsResolution || !(lite && resolution === "720p")), duration: lite && hasReferences ? 8 : seconds };
++}
++
++export async function applySettings(page: Page, job: Job): Promise<number> {
+   const s = job.params;
+   const framesMode = Boolean(s.first_frame || s.last_frame);
+   await openSettings(page);
+   await pickRadio(page, s.type === "image" ? "Image" : "Video");
+   if (s.type === "video") await pickRadio(page, framesMode ? "Frames" : "Ingredients");
+-  if (s.aspect_ratio) await pickRadio(page, s.aspect_ratio);
+   const model = s.type === "image" && LEGACY_IMAGE_MODEL.test(s.model ?? "") ? LATEST_IMAGE_MODEL : s.model;
+   if (model) await pickModel(page, model);
+-  if (s.type === "video" && s.resolution) await pickRadio(page, new RegExp(`^${s.resolution}`));
+-  if (s.type === "video" && s.duration) await pickDuration(page, s.duration);
++  if (s.aspect_ratio) await pickRadio(page, s.aspect_ratio);
++  if (s.type === "video") {
++    const selected = modelLine(await page.getByRole("button", { name: "Select model family" }).innerText());
++    const controls = page.getByRole("radio", { name: /^(?:\d+p|\d+k)\b/i });
++    const { chooseResolution, duration } = videoOptions(selected, s.resolution, await controls.first().isVisible(), s.duration, Boolean(s.reference_images?.length));
++    if (chooseResolution) await pickRadio(page, new RegExp("^" + s.resolution + "\\b", "i"));
++    if (duration) await pickDuration(page, duration);
++  }
+   await pickRadio(page, `x${s.variants ?? 1}`);
+   await pause(page, 600);
+   // The quote is "<N> credits". Low balances add an "Add AI credits" banner link that the old /credits?$/ also matched.
+-  const costText = await page.getByRole("link", { name: /^\d[\d,]*\s+credits?$/ }).first().innerText();
+-  const cost = Number(costText.match(/\d+/)?.[0] ?? NaN);
++  const costText = await page.getByRole("link", { name: /^\d[\d,]*\s+credits?$/ }).innerText();
++  const cost = parseCreditAmount(costText);
+   await closeSettings(page);
+-  if (Number.isNaN(cost)) throw new Error(`Could not read the credit cost from Flow ("${costText}").`);
++  if (cost === undefined) throw new Error(`Could not read the credit cost from Flow ("${costText}").`);
+   return cost;
+ }
+ 
+@@ -457,7 +546,8 @@ async function uploadAsset(page: Page, job: Job, file: string, label: string): P
+   if (file.startsWith(ASSET_PREFIX)) return file.slice(ASSET_PREFIX.length).trim();
+   if (!existsSync(file)) throw new Error(`File not found: ${file}`);
+   const name = `fm-${job.id}-${label}${extname(file).toLowerCase()}`;
+-  const staged = join(mkdtempSync(join(tmpdir(), "flow-mcp-")), name);
++  mkdirSync(job.params.output_dir, { recursive: true });
++  const staged = join(mkdtempSync(join(job.params.output_dir, ".flow-upload-")), name);
+   copyFileSync(file, staged);
+   await scrollToTop(page);
+   await page.getByRole("button", { name: "Add media menu" }).click();
+@@ -571,32 +661,37 @@ function tileByIdOrTitle(page: Page, id: string, title?: string): TileResolver {
+ }
+ 
+ const DOWNLOAD_DIR = join(HOME_DIR, "downloads");
+-let downloadsReady = false;
++
+ 
+ // Playwright keeps a download in a per-connection temp file it can delete from under us; pointing Chrome itself at a
+ // directory we own makes the bytes ours the moment they land.
+-async function useOwnDownloadDir(page: Page): Promise<void> {
++// Chrome resets its download directory when the DevTools session detaches.
++const downloadSessions = new WeakMap<Page, CDPSession>();
++export async function useOwnDownloadDir(page: Page, dir = DOWNLOAD_DIR): Promise<void> {
+   // Setting this once per process was not enough: another CDP client attaching resets it browser-wide, and Chrome
+   // quietly goes back to ~/Downloads. Every file we "could not download" tonight was sitting there the whole time,
+   // so this is re-asserted before every single download rather than cached behind a flag.
+-  mkdirSync(DOWNLOAD_DIR, { recursive: true });
+-  const cdp = await page.context().newCDPSession(page);
+-  await cdp.send("Browser.setDownloadBehavior", { behavior: "allowAndName", downloadPath: DOWNLOAD_DIR, eventsEnabled: true }).catch(() => {});
+-  downloadsReady = true;
++  mkdirSync(dir, { recursive: true });
++  let cdp = downloadSessions.get(page);
++  if (!cdp) {
++    cdp = await page.context().newCDPSession(page);
++    downloadSessions.set(page, cdp);
++  }
++  await cdp.send("Browser.setDownloadBehavior", { behavior: "allowAndName", downloadPath: dir, eventsEnabled: true });
+ }
+ 
+ // Chrome's own Downloads folder, where files land whenever the override above has been reset out from under us.
+ const SYSTEM_DOWNLOADS = join(homedir(), "Downloads");
+ 
+ // Everything already sitting in either folder, so a new arrival can be told apart from what was there before.
+-function downloadsNow(): Set<string> {
++function downloadsNow(dirs = [DOWNLOAD_DIR, SYSTEM_DOWNLOADS]): Set<string> {
+   const seen = new Set<string>();
+-  for (const dir of [DOWNLOAD_DIR, SYSTEM_DOWNLOADS]) if (existsSync(dir)) for (const f of readdirSync(dir)) seen.add(`${dir}/${f}`);
++  for (const dir of dirs) if (existsSync(dir)) for (const f of readdirSync(dir)) seen.add(`${dir}/${f}`);
+   return seen;
+ }
+ 
+ // Waits for a file to finish arriving in our download directory and returns it.
+-async function waitForDownloadedFile(page: Page, before: Set<string>, timeoutMs: number): Promise<string> {
++async function waitForDownloadedFile(page: Page, before: Set<string>, timeoutMs: number, dirs = [DOWNLOAD_DIR, SYSTEM_DOWNLOADS]): Promise<string> {
+   const deadline = Date.now() + timeoutMs;
+   let stable: { path: string; size: number } | undefined;
+   while (Date.now() < deadline) {
+@@ -605,7 +700,7 @@ async function waitForDownloadedFile(page: Page, before: Set<string>, timeoutMs:
+     await pause(page, 250);
+     // Both places: ours, and Chrome's own folder for when the override has been reset behind our back.
+     const candidates: string[] = [];
+-    for (const dir of [DOWNLOAD_DIR, SYSTEM_DOWNLOADS]) {
++    for (const dir of dirs) {
+       if (!existsSync(dir)) continue;
+       for (const f of readdirSync(dir)) {
+         if (before.has(`${dir}/${f}`) || f.endsWith(".crdownload") || f.startsWith(".")) continue;
+@@ -659,7 +754,7 @@ function extensionOf(file: string): string {
+ // Unpacks a multi-take ZIP into <stem>.mp4, <stem>-v2.mp4, ... - the same names a multi-variant generation gets - so
+ // every take is usable instead of one unplayable archive. The ZIP is kept beside them, renamed, in case it is wanted.
+ function unpackTakes(zip: string, targetStem: string): string[] {
+-  const work = mkdtempSync(join(tmpdir(), "flow-takes-"));
++  const work = mkdtempSync(join(dirname(targetStem), ".flow-takes-"));
+   const takes = extractZip(zip, work).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+   const out: string[] = [];
+   for (const [i, path] of takes.entries()) {
+@@ -1006,13 +1101,14 @@ async function renameTile(page: Page, tile: Locator, title: string): Promise<boo
+ }
+ 
+ async function downloadTile(page: Page, target: Locator | TileResolver, targetStem: string, quality: DownloadQuality): Promise<string[]> {
+-  await useOwnDownloadDir(page);
++  const dir = join(dirname(targetStem), ".flow-downloads");
++  await useOwnDownloadDir(page, dir);
+   const resolve: TileResolver = typeof target === "function" ? target : async () => target;
+   let lastError: unknown;
+   for (let attempt = 0; attempt < 3; attempt++) {
+     try {
+       const tile = await resolve();
+-      const before = downloadsNow();
++      const before = downloadsNow([dir]);
+       // Flow only shows a tile's toolbar for a real pointer move over it - Playwright's hover() does not trigger it.
+       // The toolbar's "More options" beats a right-click, which can land on the <video> and raise Chrome's own menu.
+       await hoverTile(page, tile, 250);
+@@ -1035,7 +1131,7 @@ async function downloadTile(page: Page, target: Locator | TileResolver, targetSt
+         await wanted.click();
+       }
+       // Upscales are rendered on demand, so they can take minutes to appear.
+-      const file = await waitForDownloadedFile(page, before, quality === "upscaled" ? 600_000 : 180_000);
++      const file = await waitForDownloadedFile(page, before, quality === "upscaled" ? 600_000 : 180_000, [dir]);
+       const kind = extensionOf(file);
+       let saved: string[];
+       if (kind === ".zip") saved = unpackTakes(file, targetStem);
+@@ -1137,8 +1233,7 @@ export async function runGeneration(job: Job): Promise<string[]> {
+   const s = job.params;
+ 
+   await ensureProjectGrid(page);
+-  const agent = agentToggle(page);
+-  if ((await agent.getAttribute("aria-pressed")) === "true") await agent.click();
++  await enterVideoComposer(page);
+   const clear = page.getByRole("button", { name: "Clear prompt" });
+   if (await clear.isVisible().catch(() => false)) await clear.click();
+ 
+diff --git a/src/queue.ts b/src/queue.ts
+index 029f4e5..c535ca4 100644
+--- a/src/queue.ts
++++ b/src/queue.ts
+@@ -7,7 +7,7 @@ export interface SceneParams {
+   type: "video" | "image";
+   max_credits: number;
+   duration?: number;
+-  resolution?: "360p" | "720p";
++  resolution?: "360p" | "720p" | "1080p";
+   model?: string;
+   aspect_ratio?: "16:9" | "9:16" | "1:1" | "4:3" | "3:4";
+   variants?: number;
+diff --git a/scripts/credits.test.mjs b/scripts/credits.test.mjs
+new file mode 100644
+index 0000000..7a0b568
+--- /dev/null
++++ b/scripts/credits.test.mjs
+@@ -0,0 +1,33 @@
++import assert from "node:assert/strict";
++import test from "node:test";
++import { parseCreditAmount, videoOptions } from "../dist/flow.js";
++
++test("reads only explicit, nonnegative integer balances and quotes", () => {
++  for (const [label, amount] of [
++    ["0 credits", 0],
++    ["25,000 Google Flow credits", 25000],
++    ["Google Flow credits\n25,000", 25000],
++    ["1,200 credits", 1200],
++    ["10", 10],
++    ["", undefined],
++    ["Google Flow credits", undefined],
++    ["10 of 50 credits", undefined],
++    ["1,25 credits", undefined],
++    ["-1 credit", undefined],
++    ["0.5 credits", undefined],
++    ["9007199254740992 credits", undefined],
++  ]) {
++    assert.equal(parseCreditAmount(label), amount, JSON.stringify(label));
++  }
++});
++
++test("only fixed standard Veo Lite can satisfy 720p with no resolution widget", () => {
++  const lite = "Veo 3.1 - Lite";
++  assert.deepEqual(videoOptions(lite, "720p", false, 6, false), { chooseResolution: false, duration: 6 });
++  assert.deepEqual(videoOptions(lite, "720p", false, undefined, true), { chooseResolution: false, duration: 8 });
++  assert.throws(() => videoOptions(lite, "720p", false, 6, true), /8s/);
++  for (const [name, size, hasPicker] of [
++    [lite, "720p", true], [lite, "1080p", false], [lite, "4k", false],
++    ["Veo 3.1 - Lite [Lower Priority]", "720p", false], ["Veo 3.1 - Fast", "720p", false],
++  ]) assert.equal(videoOptions(name, size, hasPicker, 6, false).chooseResolution, true);
++});

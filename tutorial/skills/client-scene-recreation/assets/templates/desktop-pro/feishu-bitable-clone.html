@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="zh-CN" data-device="desktop-crop">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1080,height=1920,initial-scale=1">
+  <title>门店进销存与缺货预警表 - 飞书多维表格</title>
+  <style>
+    :root {
+      --fs-blue: #1456F0;
+      --fs-blue-bright: #3370FF;
+      --fs-blue-soft: #E8F0FF;
+      --fs-blue-tint: #F2F6FF;
+      --fs-ink: #1F2329;
+      --fs-sub: #646A73;
+      --fs-muted: #8F959E;
+      --fs-topbar: #F5F6F7;
+      --fs-head: #F8F9FA;
+      --fs-surface: #FFFFFF;
+      --fs-line: #DEE0E3;
+      --fs-line-soft: #EBEDF0;
+      --fs-red-bg: #FEECEE;
+      --fs-red-fg: #D83931;
+      --fs-amber-bg: #FFF3DB;
+      --fs-amber-fg: #C26C06;
+      --fs-green-bg: #E3F9E9;
+      --fs-green-fg: #18794E;
+      --fs-purple-bg: #EFE6FE;
+      --fs-purple-fg: #6425D0;
+      --fs-cyan-bg: #DEF6F8;
+      --fs-cyan-fg: #07788A;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: var(--fs-surface);
+      color: var(--fs-ink);
+      font-family: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", -apple-system, sans-serif;
+      font-size: 19px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 1420x1920 desktop Bitable canvas fixed-cropped cleanly at x=1080 */
+    #desktop-canvas {
+      width: 1420px;
+      height: 1920px;
+      display: flex;
+      flex-direction: column;
+      background: var(--fs-surface);
+    }
+
+    /* Top Feishu Bitable App Bar (visible controls constrained inside 1068px) */
+    .fs-appbar {
+      width: 1080px;
+      height: 62px;
+      background: var(--fs-topbar);
+      border-bottom: 1px solid var(--fs-line);
+      padding: 0 22px 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    .fs-doc-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .fs-bitable-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #3370FF 0%, #1456F0 100%);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 6px rgba(20, 86, 240, 0.24);
+      flex: none;
+    }
+
+    .fs-doc-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .fs-doc-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--fs-ink);
+      letter-spacing: -0.01em;
+    }
+    .fs-cloud-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 5px;
+      background: #E8F8F0;
+      color: #18794E;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .fs-cloud-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #18794E;
+    }
+
+    .fs-doc-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .fs-auto-pill {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 6px;
+      background: #FFFFFF;
+      border: 1px solid var(--fs-line);
+      color: var(--fs-ink);
+      font-size: 16px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fs-collab-img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 3px rgba(31, 35, 41, 0.16);
+    }
+    .fs-share-btn {
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 6px;
+      border: 0;
+      background: var(--fs-blue);
+      color: #FFFFFF;
+      font-size: 17px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    /* Feishu Bitable View Tabs Strip (#F5F6F7) */
+    .fs-viewbar {
+      width: 1080px;
+      height: 50px;
+      background: var(--fs-topbar);
+      border-bottom: 1px solid var(--fs-line);
+      padding: 6px 20px 0;
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+      user-select: none;
+    }
+
+    .fs-table-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 12px 6px 4px;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--fs-ink);
+      border-right: 1px solid var(--fs-line);
+      margin-right: 6px;
+    }
+
+    .fs-vtab {
+      border: 1px solid transparent;
+      border-bottom: 0;
+      background: transparent;
+      padding: 0 15px;
+      border-radius: 8px 8px 0 0;
+      color: var(--fs-sub);
+      font-size: 17px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      position: relative;
+      top: 1px;
+    }
+    .fs-vtab:hover { color: var(--fs-ink); background: rgba(31, 35, 41, 0.04); }
+    .fs-vtab.active {
+      background: var(--fs-surface);
+      border-color: var(--fs-line);
+      color: var(--fs-blue);
+      font-weight: 700;
+    }
+    .fs-vtab-cnt {
+      padding: 1px 7px;
+      border-radius: 10px;
+      background: var(--fs-red-bg);
+      color: var(--fs-red-fg);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    /* Feishu Colorful Toolbar Pills */
+    .fs-toolbar {
+      width: 1080px;
+      height: 62px;
+      background: var(--fs-surface);
+      border-bottom: 1px solid var(--fs-line);
+      padding: 0 22px 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .fs-tool-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .fs-pill-btn {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: #F5F6F7;
+      color: var(--fs-ink);
+      font-size: 17px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .fs-pill-btn:hover { background: #EBEDF0; }
+    .fs-pill-btn.active-blue {
+      background: var(--fs-blue-soft);
+      border-color: rgba(20, 86, 240, 0.25);
+      color: var(--fs-blue);
+      font-weight: 600;
+    }
+    .fs-pill-btn.active-purple {
+      background: var(--fs-purple-bg);
+      border-color: rgba(100, 37, 208, 0.22);
+      color: var(--fs-purple-fg);
+      font-weight: 600;
+    }
+    .fs-pill-btn.active-teal {
+      background: var(--fs-cyan-bg);
+      border-color: rgba(7, 120, 138, 0.22);
+      color: var(--fs-cyan-fg);
+      font-weight: 600;
+    }
+
+    .fs-add-fx-btn {
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 6px;
+      border: 0;
+      background: var(--fs-blue);
+      color: #FFFFFF;
+      font-size: 17px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(20, 86, 240, 0.22);
+    }
+    .fs-add-fx-btn:hover { background: #0E44C8; }
+
+    /* Feishu Formula Bar */
+    .fs-fx-bar {
+      width: 1080px;
+      height: 46px;
+      background: #F8FAFF;
+      border-bottom: 1px solid #D6E4FF;
+      padding: 0 22px 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 17px;
+    }
+    .fs-fx-badge {
+      padding: 2px 9px;
+      border-radius: 4px;
+      background: var(--fs-blue);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-style: italic;
+      font-size: 16px;
+    }
+    .fs-fx-expr {
+      font-family: Consolas, "SFMono-Regular", "Microsoft YaHei UI", monospace;
+      color: #1D39C4;
+      font-size: 17px;
+      font-weight: 600;
+    }
+    .fs-fx-note {
+      margin-left: auto;
+      color: var(--fs-sub);
+      font-size: 16px;
+    }
+
+    /* Wide Bitable Data Grid (1420px wide, cropped at x=1080) */
+    .fs-grid-wrap {
+      flex: 1;
+      width: 1420px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    table.fs-table {
+      width: 1420px;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Exact Column Widths (sum = 1420px):
+       50 + 296 + 106 + 98 + 112 + 94 + 116 + 126 = 998px (Cols 0..7 100% visible!)
+       Col 8 (关联供货商, 262px) spans x = 998..1260 -> 82px visible before x=1080 crop!
+       Col 9 (进货箱价, 160px) spans x = 1260..1420 -> off-screen right! */
+    col.b-idx    { width: 50px; }
+    col.b-name   { width: 296px; }
+    col.b-cat    { width: 106px; }
+    col.b-stock  { width: 98px; }
+    col.b-daily  { width: 112px; }
+    col.b-lead   { width: 94px; }
+    col.b-days   { width: 116px; }
+    col.b-status { width: 126px; }
+    col.b-vendor { width: 262px; }
+    col.b-cost   { width: 160px; }
+
+    .fs-table thead th {
+      height: 48px;
+      background: var(--fs-head);
+      border-bottom: 1px solid var(--fs-line);
+      border-right: 1px solid var(--fs-line);
+      padding: 0 8px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--fs-sub);
+      text-align: left;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    /* Frozen Index & Primary Column Divider */
+    .frozen-idx {
+      background: var(--fs-head) !important;
+      color: var(--fs-muted) !important;
+      text-align: center !important;
+      font-size: 17px !important;
+      font-weight: 500 !important;
+    }
+    .frozen-edge {
+      border-right: 2px solid #C2C7D0 !important;
+    }
+
+    .f-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .f-type-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      display: inline-grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 700;
+      flex: none;
+    }
+    .ft-text   { background: #EBEDF0; color: #4E5969; }
+    .ft-select { background: #EFE6FE; color: #6425D0; }
+    .ft-num    { background: #E3F9E9; color: #18794E; }
+    .ft-fx     { background: #E8F0FF; color: #1456F0; font-style: italic; }
+    .ft-status { background: #FEECEE; color: #D83931; }
+    .ft-org    { background: #FFF3DB; color: #C26C06; }
+
+    .fs-tbody-viewport {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .fs-table tbody td {
+      height: 90px;
+      border-bottom: 1px solid var(--fs-line-soft);
+      border-right: 1px solid var(--fs-line-soft);
+      padding: 0 10px;
+      font-size: 19px;
+      color: var(--fs-ink);
+      vertical-align: middle;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      position: relative;
+    }
+    .compact-rows .fs-table tbody td {
+      height: 76px;
+    }
+
+    .fs-table tbody tr:hover td { background: #F7F9FC; }
+    .fs-table tbody tr.urgent-tint td { background: #FFF9FA; }
+    .fs-table tbody tr.urgent-tint td.frozen-idx {
+      background: #FEECEE !important;
+      color: var(--fs-red-fg) !important;
+      font-weight: 700 !important;
+    }
+
+    .b-sku-title {
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--fs-ink);
+      display: block;
+      line-height: 1.3;
+    }
+    .b-sku-sub {
+      font-size: 16px;
+      color: var(--fs-muted);
+      display: block;
+      margin-top: 3px;
+    }
+
+    /* Feishu Bitable Rounded Pills */
+    .fs-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1;
+    }
+    .chip-blue   { background: var(--fs-blue-soft); color: var(--fs-blue); }
+    .chip-purple { background: var(--fs-purple-bg); color: var(--fs-purple-fg); }
+    .chip-amber  { background: var(--fs-amber-bg); color: var(--fs-amber-fg); }
+    .chip-cyan   { background: var(--fs-cyan-bg); color: var(--fs-cyan-fg); }
+
+    .fs-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 6px;
+      font-size: 17px;
+      font-weight: 600;
+    }
+    .fs-status::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .st-red   { background: var(--fs-red-bg); color: var(--fs-red-fg); }
+    .st-amber { background: var(--fs-amber-bg); color: var(--fs-amber-fg); }
+    .st-green { background: var(--fs-green-bg); color: var(--fs-green-fg); }
+
+    .b-num {
+      text-align: right !important;
+      font-size: 20px !important;
+      font-weight: 600;
+    }
+    .b-unit {
+      font-size: 16px;
+      color: var(--fs-muted);
+      font-weight: 400;
+      margin-left: 2px;
+    }
+
+    .b-fx-cell {
+      background: rgba(20, 86, 240, 0.035);
+      text-align: right !important;
+      font-size: 20px !important;
+      font-weight: 700;
+      color: var(--fs-blue);
+    }
+    .b-fx-cell.danger {
+      color: var(--fs-red-fg);
+      background: rgba(216, 57, 49, 0.06);
+    }
+
+    /* Authentic Feishu Active Selected Cell Box */
+    .selected-cell {
+      box-shadow: inset 0 0 0 2px var(--fs-blue) !important;
+      background: #F0F5FF !important;
+    }
+    .selected-cell::after {
+      content: '';
+      position: absolute;
+      right: 1px;
+      bottom: 1px;
+      width: 7px;
+      height: 7px;
+      background: var(--fs-blue);
+    }
+
+    .vendor-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--fs-ink);
+      font-size: 18px;
+    }
+    .vendor-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #E8F0FF;
+      color: var(--fs-blue);
+      display: inline-grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 700;
+      flex: none;
+    }
+
+    /* Bottom Feishu Summary Footer */
+    .fs-summary-bar {
+      height: 54px;
+      background: var(--fs-head);
+      border-top: 1.5px solid var(--fs-line);
+      z-index: 25;
+    }
+    .fs-summary-bar td {
+      height: 53px;
+      padding: 0 10px;
+      border-right: 1px solid var(--fs-line-soft);
+      font-size: 17px;
+      color: var(--fs-sub);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .sum-label { color: var(--fs-muted); font-size: 16px; margin-right: 5px; }
+    .sum-val   { color: var(--fs-ink); font-size: 19px; font-weight: 700; }
+    .sum-val.red { color: var(--fs-red-fg); }
+
+    /* Right-Edge Scrollbar inside 1080 crop */
+    .fs-v-scrollbar {
+      position: fixed;
+      left: 1068px;
+      top: 268px;
+      bottom: 54px;
+      width: 10px;
+      background: #F5F6F7;
+      border-left: 1px solid var(--fs-line);
+      z-index: 35;
+    }
+    .fs-v-thumb {
+      width: 6px;
+      height: 250px;
+      margin: 16px 2px;
+      border-radius: 4px;
+      background: #BCC1C9;
+    }
+  </style>
+</head>
+<body>
+  <div id="desktop-canvas">
+    <!-- Top Bitable App Bar -->
+    <header class="fs-appbar">
+      <div class="fs-doc-left">
+        <div class="fs-bitable-logo">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="8" height="8" rx="1.8"/><rect x="13" y="3" width="8" height="8" rx="1.8"/><rect x="3" y="13" width="8" height="8" rx="1.8"/><rect x="13" y="13" width="8" height="8" rx="1.8"/></svg>
+        </div>
+        <div class="fs-doc-title-wrap">
+          <h1 class="fs-doc-title"><span data-mosaic>槐里</span>便利 · 门店进销存与补货多维表格</h1>
+          <span class="fs-cloud-tag"><span class="fs-cloud-dot"></span>实时云同步</span>
+        </div>
+      </div>
+
+      <div class="fs-doc-right">
+        <div class="fs-auto-pill">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1456F0" stroke-width="2.2"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
+          <span>缺货自动推群 · 已开启</span>
+        </div>
+        <img class="fs-collab-img" src="../../photos/avatar-lotus.jpg" alt="店长头像">
+        <button type="button" class="fs-share-btn" id="share-btn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+          <span>分享</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- View Tabs Strip -->
+    <nav class="fs-viewbar" aria-label="多维表格视图">
+      <div class="fs-table-badge">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1456F0" stroke-width="2.1"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 9v12"/></svg>
+        <span>门店商品总库</span>
+      </div>
+      <button type="button" class="fs-vtab active" data-view="all">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+        <span>表格视图</span>
+      </button>
+      <button type="button" class="fs-vtab" data-view="urgent">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="15" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg>
+        <span>缺货预警看板</span>
+        <span class="fs-vtab-cnt">3</span>
+      </button>
+      <button type="button" class="fs-vtab" data-view="vendor">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/></svg>
+        <span>供应商台账</span>
+      </button>
+    </nav>
+
+    <!-- Colorful Bitable Toolbar -->
+    <div class="fs-toolbar">
+      <div class="fs-tool-left">
+        <button type="button" class="fs-pill-btn" id="field-cfg-btn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+          <span>字段配置</span>
+        </button>
+        <button type="button" class="fs-pill-btn active-blue" id="filter-pill-btn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          <span id="filter-pill-text">筛选 · 1</span>
+        </button>
+        <button type="button" class="fs-pill-btn active-purple" id="group-pill-btn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/></svg>
+          <span>分组</span>
+        </button>
+        <button type="button" class="fs-pill-btn active-teal" id="rowheight-btn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <span id="rowheight-text">行高: 中等</span>
+        </button>
+      </div>
+
+      <button type="button" class="fs-add-fx-btn" id="calc-fx-btn">
+        <span>ƒx</span>
+        <span>+ 新增公式列</span>
+      </button>
+    </div>
+
+    <!-- Formula Expression Strip -->
+    <div class="fs-fx-bar">
+      <span class="fs-fx-badge">ƒx 公式</span>
+      <span class="fs-fx-expr" id="fx-expr-text">ROUND([在库实盘] / [近7日均售], 1)</span>
+      <span class="fs-fx-note">低于到货周期自动标红「立即补货」</span>
+    </div>
+
+    <!-- Main Bitable Grid -->
+    <div class="fs-grid-wrap" id="grid-wrap">
+      <table class="fs-table">
+        <colgroup>
+          <col class="b-idx"><col class="b-name"><col class="b-cat"><col class="b-stock"><col class="b-daily">
+          <col class="b-lead"><col class="b-days"><col class="b-status"><col class="b-vendor"><col class="b-cost">
+        </colgroup>
+        <thead>
+          <tr>
+            <th class="frozen-idx">#</th>
+            <th class="frozen-edge"><div class="f-head"><span class="f-type-box ft-text">A</span><span>商品名称与规格</span></div></th>
+            <th><div class="f-head"><span class="f-type-box ft-select">▾</span><span>货架分区</span></div></th>
+            <th><div class="f-head"><span class="f-type-box ft-num">#</span><span>在库实盘</span></div></th>
+            <th><div class="f-head"><span class="f-type-box ft-num">#</span><span>近7日均售</span></div></th>
+            <th><div class="f-head"><span class="f-type-box ft-num"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>周期</span></div></th>
+            <th><div class="f-head"><span class="f-type-box ft-fx">ƒx</span><span>可售天数</span></div></th>
+            <th><div class="f-head"><span class="f-type-box ft-status"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></span><span>补货预警</span></div></th>
+            <th><div class="f-head"><span class="f-type-box ft-org"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m3 9 2.4-5h13.2L21 9v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0V9Z"/><path d="M5 14v6h14v-6"/></svg></span><span>供货商与账期</span></div></th>
+            <th><div class="f-head"><span class="f-type-box ft-num">¥</span><span>进货箱价</span></div></th>
+          </tr>
+        </thead>
+      </table>
+
+      <div class="fs-tbody-viewport">
+        <table class="fs-table">
+          <colgroup>
+            <col class="b-idx"><col class="b-name"><col class="b-cat"><col class="b-stock"><col class="b-daily">
+            <col class="b-lead"><col class="b-days"><col class="b-status"><col class="b-vendor"><col class="b-cost">
+          </colgroup>
+          <tbody id="bitable-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Pinned Feishu Bitable Summary Footer -->
+      <table class="fs-table fs-summary-bar">
+        <colgroup>
+          <col class="b-idx"><col class="b-name"><col class="b-cat"><col class="b-stock"><col class="b-daily">
+          <col class="b-lead"><col class="b-days"><col class="b-status"><col class="b-vendor"><col class="b-cost">
+        </colgroup>
+        <tbody>
+          <tr>
+            <td class="frozen-idx">∑</td>
+            <td class="frozen-edge"><span class="sum-label">记录总数</span><span class="sum-val" id="sum-records">186</span></td>
+            <td><span class="sum-label">分区</span><span class="sum-val">4类</span></td>
+            <td style="text-align:right;"><span class="sum-label">合计</span><span class="sum-val" id="sum-stock">646</span></td>
+            <td style="text-align:right;"><span class="sum-label">均值</span><span class="sum-val" id="sum-daily">4.9</span></td>
+            <td style="text-align:right;"><span class="sum-label">均</span><span class="sum-val">4天</span></td>
+            <td style="text-align:right;"><span class="sum-label">最短</span><span class="sum-val red" id="sum-min">1.8天</span></td>
+            <td><span class="sum-label">立即补货</span><span class="sum-val red" id="sum-warn">3项</span></td>
+            <td><span class="sum-label">月结户</span><span class="sum-val">4家</span></td>
+            <td><span class="sum-label">总额</span><span class="sum-val">¥18,420</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="fs-v-scrollbar" aria-hidden="true"><div class="fs-v-thumb"></div></div>
+
+  <script src="../../shells/chrome-kit.js"></script>
+  <script>
+    const RECORDS = [
+      { name: '农夫山泉天然水 550ml*24瓶', sub: '6921168509256 · 整箱装', cat: '水饮茶饮', catCls: 'chip-blue', stock: 19, unit: '瓶', daily: 10.5, lead: 3, vBadge: '城', vendor: '城东副食批发行 · 月结', boxCost: '¥28.30/箱' },
+      { name: '怡宝饮用纯净水 4.5L*4桶', sub: '6901285991240 · 家庭装', cat: '水饮茶饮', catCls: 'chip-blue', stock: 58, unit: '桶', daily: 9.6, lead: 7, vBadge: '城', vendor: '城东副食批发行 · 月结', boxCost: '¥27.20/箱' },
+      { name: '心相印茶语抽纸 3层*120抽', sub: '6922266415281 · 24包/件', cat: '家清纸品', catCls: 'chip-purple', stock: 42, unit: '包', daily: 3.4, lead: 4, vBadge: '宏', vendor: '宏达日化配送 · 半月结', boxCost: '¥63.60/件' },
+      { name: '统一阿萨姆奶茶 500ml*15瓶', sub: '6925303721367 · 畅销装', cat: '水饮茶饮', catCls: 'chip-blue', stock: 14, unit: '瓶', daily: 6.2, lead: 3, vBadge: '城', vendor: '城东副食批发行 · 月结', boxCost: '¥47.25/箱' },
+      { name: '东方树叶茉莉花茶 500ml', sub: '6921168593057 · 无糖茶', cat: '水饮茶饮', catCls: 'chip-blue', stock: 32, unit: '瓶', daily: 7.8, lead: 3, vBadge: '城', vendor: '城东副食批发行 · 月结', boxCost: '¥54.00/箱' },
+      { name: '乐事经典原味薯片 70g/袋', sub: '6924743910221 · 膨化零嘴', cat: '休闲速食', catCls: 'chip-cyan', stock: 31, unit: '袋', daily: 4.1, lead: 5, vBadge: '欣', vendor: '欣荣休闲食品 · 周结', boxCost: '¥87.00/箱' },
+      { name: '金龙鱼葵花籽油 900ml/瓶', sub: '6948195801189 · 小瓶粮油', cat: '粮油调味', catCls: 'chip-amber', stock: 24, unit: '瓶', daily: 1.8, lead: 4, vBadge: '恒', vendor: '恒丰粮油商行 · 月结', boxCost: '¥166.80/箱' },
+      { name: '百岁山天然矿泉水 570ml*24瓶', sub: '6922255466423 · 会议水', cat: '水饮茶饮', catCls: 'chip-blue', stock: 86, unit: '瓶', daily: 8.5, lead: 3, vBadge: '城', vendor: '城东副食批发行 · 月结', boxCost: '¥44.40/箱' },
+      { name: '康师傅红烧牛肉面 5连包', sub: '6920459905018 · 袋装面', cat: '休闲速食', catCls: 'chip-cyan', stock: 27, unit: '提', daily: 3.2, lead: 4, vBadge: '欣', vendor: '欣荣休闲食品 · 周结', boxCost: '¥67.20/件' },
+      { name: '维达超韧无芯卷纸 140g*10卷', sub: '6901028194228 · 10提/件', cat: '家清纸品', catCls: 'chip-purple', stock: 18, unit: '提', daily: 3.5, lead: 4, vBadge: '宏', vendor: '宏达日化配送 · 半月结', boxCost: '¥164.00/件' },
+      { name: '海天金标生抽酱油 500ml', sub: '6902265210045 · 酿造酱油', cat: '粮油调味', catCls: 'chip-amber', stock: 22, unit: '瓶', daily: 1.4, lead: 5, vBadge: '恒', vendor: '恒丰粮油商行 · 月结', boxCost: '¥74.40/箱' },
+      { name: '奥利奥原味夹心饼干 116g', sub: '6901668002153 · 盒装饼干', cat: '休闲速食', catCls: 'chip-cyan', stock: 29, unit: '盒', daily: 2.6, lead: 5, vBadge: '欣', vendor: '欣荣休闲食品 · 周结', boxCost: '¥122.40/箱' },
+      { name: '脉动青柠维生素饮料 600ml', sub: '6902538005149 · 运动冷饮', cat: '水饮茶饮', catCls: 'chip-blue', stock: 38, unit: '瓶', daily: 5.4, lead: 3, vBadge: '城', vendor: '城东副食批发行 · 月结', boxCost: '¥48.75/箱' },
+      { name: '清风原木纯品抽纸 3层*130抽', sub: '6923450656182 · 家庭实惠', cat: '家清纸品', catCls: 'chip-purple', stock: 53, unit: '包', daily: 4.0, lead: 4, vBadge: '宏', vendor: '宏达日化配送 · 半月结', boxCost: '¥67.20/件' },
+      { name: '元气森林白桃气泡水 480ml', sub: '6971494330064 · 0糖冰柜', cat: '水饮茶饮', catCls: 'chip-blue', stock: 24, unit: '瓶', daily: 5.2, lead: 3, vBadge: '城', vendor: '城东副食批发行 · 月结', boxCost: '¥56.25/箱' },
+      { name: '洁柔古龙香可湿水抽纸 120抽', sub: '6901868621184 · 柔韧面巾', cat: '家清纸品', catCls: 'chip-purple', stock: 35, unit: '包', daily: 2.8, lead: 4, vBadge: '宏', vendor: '宏达日化配送 · 半月结', boxCost: '¥74.40/件' },
+      { name: '三得利无糖乌龙茶 500ml*15瓶', sub: '6921294305166 · 冷柜热销', cat: '水饮茶饮', catCls: 'chip-blue', stock: 49, unit: '瓶', daily: 4.9, lead: 3, vBadge: '城', vendor: '城东副食批发行 · 月结', boxCost: '¥51.00/箱' },
+      { name: '双汇王中王火腿肠 240g/袋', sub: '6902890236115 · 泡面搭档', cat: '休闲速食', catCls: 'chip-cyan', stock: 45, unit: '袋', daily: 2.3, lead: 4, vBadge: '欣', vendor: '欣荣休闲食品 · 周结', boxCost: '¥152.00/箱' }
+    ];
+
+    let viewMode = 'all';
+    let groupByCat = false;
+    let showOrderQtyFormula = false;
+
+    function evalStatus(days, lead) {
+      if (days < lead) return { key: 'urgent', cls: 'st-red', text: '立即补货' };
+      if (days < lead * 1.65) return { key: 'tight', cls: 'st-amber', text: '库存偏紧' };
+      return { key: 'safe', cls: 'st-green', text: '安全在库' };
+    }
+
+    function renderGrid() {
+      let rows = RECORDS.map((r, i) => {
+        const days = +(r.stock / r.daily).toFixed(1);
+        const st = evalStatus(days, r.lead);
+        const suggestOrder = Math.max(0, Math.ceil(r.daily * 7 - r.stock));
+        return { ...r, idx: i + 1, days, st, suggestOrder };
+      });
+
+      if (viewMode === 'urgent') {
+        rows = rows.filter(r => r.st.key === 'urgent');
+      } else if (viewMode === 'vendor') {
+        rows = [...rows].sort((a, b) => a.vendor.localeCompare(b.vendor, 'zh-CN'));
+      }
+
+      if (groupByCat) {
+        rows = [...rows].sort((a, b) => a.cat.localeCompare(b.cat, 'zh-CN'));
+      }
+
+      const tbody = document.getElementById('bitable-tbody');
+      tbody.innerHTML = rows.map((r, pos) => {
+        const fxDisplay = showOrderQtyFormula
+          ? `${r.days.toFixed(1)}天 · 补${r.suggestOrder}`
+          : `${r.days.toFixed(1)} 天`;
+        return `
+          <tr class="${r.st.key === 'urgent' ? 'urgent-tint' : ''}">
+            <td class="frozen-idx">${pos + 1}</td>
+            <td class="frozen-edge">
+              <span class="b-sku-title">${r.name}</span>
+              <span class="b-sku-sub">${r.sub}</span>
+            </td>
+            <td><span class="fs-chip ${r.catCls}">${r.cat}</span></td>
+            <td class="b-num">${r.stock}<span class="b-unit">${r.unit}</span></td>
+            <td class="b-num">${r.daily.toFixed(1)}</td>
+            <td class="b-num">${r.lead}<span class="b-unit">天</span></td>
+            <td class="b-fx-cell ${r.st.key === 'urgent' ? 'danger' : ''} ${pos === 0 ? 'selected-cell' : ''}">${fxDisplay}</td>
+            <td><span class="fs-status ${r.st.cls}">${r.st.text}</span></td>
+            <td>
+              <div class="vendor-cell">
+                <span class="vendor-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg></span>
+                <span>${r.vendor}</span>
+              </div>
+            </td>
+            <td class="b-num">${r.boxCost}</td>
+          </tr>`;
+      }).join('');
+
+      const sumStock = rows.reduce((s, r) => s + r.stock, 0);
+      const avgDaily = (rows.reduce((s, r) => s + r.daily, 0) / rows.length).toFixed(1);
+      const minDays = Math.min(...rows.map(r => r.days)).toFixed(1);
+      const warnCount = rows.filter(r => r.st.key === 'urgent').length;
+
+      document.getElementById('sum-records').textContent = viewMode === 'urgent' ? String(rows.length) : '186';
+      document.getElementById('sum-stock').textContent = String(sumStock);
+      document.getElementById('sum-daily').textContent = avgDaily;
+      document.getElementById('sum-min').textContent = minDays + '天';
+      document.getElementById('sum-warn').textContent = warnCount + '项';
+      document.getElementById('filter-pill-text').textContent = viewMode === 'urgent' ? '筛选 · 缺货预警' : '筛选 · 1';
+
+      if (window.refreshMosaic) window.refreshMosaic();
+    }
+
+    document.querySelectorAll('.fs-vtab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        viewMode = tab.dataset.view;
+        document.querySelectorAll('.fs-vtab').forEach(t => t.classList.toggle('active', t === tab));
+        renderGrid();
+        if (viewMode === 'urgent') {
+          ShellKit.showToast('已切换至「缺货预警看板」筛选：共 3 项需今日订货');
+        } else if (viewMode === 'vendor') {
+          ShellKit.showToast('已按供货商结算主体归类');
+        } else {
+          ShellKit.showToast('已返回「表格视图」全量 186 项台账');
+        }
+      });
+    });
+
+    document.getElementById('filter-pill-btn').addEventListener('click', () => {
+      viewMode = viewMode === 'urgent' ? 'all' : 'urgent';
+      document.querySelectorAll('.fs-vtab').forEach(t => t.classList.toggle('active', t.dataset.view === viewMode));
+      renderGrid();
+      ShellKit.showToast(viewMode === 'urgent' ? '筛选生效：仅显示 3 项「立即补货」商品' : '已恢复显示全部在售商品');
+    });
+
+    document.getElementById('group-pill-btn').addEventListener('click', () => {
+      groupByCat = !groupByCat;
+      renderGrid();
+      ShellKit.showToast(groupByCat ? '已按「货架分区」自动聚合排序' : '已取消货架分组');
+    });
+
+    document.getElementById('rowheight-btn').addEventListener('click', () => {
+      const wrap = document.getElementById('grid-wrap');
+      const compact = wrap.classList.toggle('compact-rows');
+      document.getElementById('rowheight-text').textContent = compact ? '行高: 紧凑' : '行高: 中等';
+      ShellKit.showToast(compact ? '行高已调整为紧凑模式' : '行高已恢复中等模式');
+    });
+
+    document.getElementById('calc-fx-btn').addEventListener('click', () => {
+      showOrderQtyFormula = !showOrderQtyFormula;
+      document.getElementById('fx-expr-text').textContent = showOrderQtyFormula
+        ? 'ROUND([在库实盘]/[近7日均售], 1) & " · 建议补 " & CEILING([近7日均售]*7 - [在库实盘])'
+        : 'ROUND([在库实盘] / [近7日均售], 1)';
+      renderGrid();
+      ShellKit.showToast('多维表格公式重算完成：已生成 7 日建议补货量，筛出 3 项缺货预警');
+    });
+
+    renderGrid();
+    ShellKit.enablePrivacyMosaic({ prefixes: ['槐里', '城东', '宏达', '欣荣', '恒丰'] });
+    ShellKit.enableDesktopCursor();
+  </script>
+</body>
+</html>

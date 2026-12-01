@@ -1,0 +1,929 @@
+<!doctype html>
+<html lang="zh-CN" data-device="mobile">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080,initial-scale=1">
+<title>门店现货闪购</title>
+<style>
+  :root {
+    --bg: #F7F8FA;
+    --card: #FFFFFF;
+    --rail-bg: #F4F5F7;
+    --orange: #FF6B00;
+    --orange-deep: #FF4D15;
+    --orange-soft: #FFF3EB;
+    --orange-border: #FFD8BF;
+    --green: #07C160;
+    --green-soft: #E8F8EF;
+    --dark-dock: #1F2329;
+    --text-main: #18181B;
+    --text-sub: #52525B;
+    --text-muted: #8E95A2;
+    --border: #ECEEF2;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    text-decoration: none;
+  }
+
+  [data-mosaic] {
+    vertical-align: -5px !important;
+  }
+
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background-color: var(--bg);
+    color: var(--text-main);
+    font-family: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 26px;
+    line-height: 1.38;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input {
+    font-family: inherit;
+    border: 0;
+    background: none;
+    color: inherit;
+    outline: none;
+  }
+
+  /* 1. Commercial Store Header + Fulfillment Capsule + Search Pill */
+  .store-top-wrap {
+    background-color: #FFFFFF;
+    padding: 16px 30px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .store-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .store-brand-left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-width: 0;
+    flex: 1;
+  }
+  .store-emblem {
+    width: 72px;
+    height: 72px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #FF7A18 0%, #FF5500 100%);
+    color: #FFFFFF;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    box-shadow: 0 6px 16px rgba(255, 107, 0, 0.22);
+  }
+  .store-title-box {
+    min-width: 0;
+    flex: 1;
+  }
+  .store-name {
+    font-size: 31px;
+    font-weight: 700;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .store-subline {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 21px;
+    color: var(--text-sub);
+  }
+  .badge-open {
+    background-color: var(--green-soft);
+    color: var(--green);
+    font-size: 20px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 6px;
+  }
+
+  /* 到店自提 / 30分钟闪送 Capsule Switch */
+  .fulfill-switch {
+    background-color: #F2F3F6;
+    border-radius: 34px;
+    padding: 4px;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .fulfill-opt {
+    height: 52px;
+    padding: 0 20px;
+    border-radius: 28px;
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--text-sub);
+    display: inline-flex;
+    align-items: center;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+  .fulfill-opt.is-active {
+    background-color: var(--orange);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(255, 107, 0, 0.25);
+  }
+
+  /* Search Pill */
+  .search-bar-row {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .search-pill {
+    flex: 1;
+    height: 68px;
+    border-radius: 34px;
+    background-color: #F4F5F7;
+    padding: 0 10px 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1.5px solid #ECEEF2;
+  }
+  .search-pill input {
+    flex: 1;
+    font-size: 24px;
+    color: var(--text-main);
+    height: 100%;
+  }
+  .search-pill input::placeholder {
+    color: #71717A;
+  }
+  .search-btn-chip {
+    height: 50px;
+    padding: 0 24px;
+    border-radius: 25px;
+    background-color: var(--orange);
+    color: #FFFFFF;
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  /* 2. Classic Split Shelf (23% #F4F5F7 Left Category Rail | 77% #FFFFFF Product List) */
+  .split-shelf {
+    display: flex;
+    width: 1080px;
+    height: calc(1920px - 180px - 196px - 166px);
+    background-color: #FFFFFF;
+    overflow: hidden;
+  }
+
+  .category-rail {
+    width: 23%;
+    background-color: var(--rail-bg);
+    height: 100%;
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding-bottom: 150px;
+    border-right: 1px solid #ECEEF2;
+  }
+  .category-rail::-webkit-scrollbar {
+    display: none;
+  }
+  .cat-item {
+    position: relative;
+    width: 100%;
+    height: 108px;
+    padding: 0 18px 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    font-size: 24px;
+    font-weight: 500;
+    color: #4B5563;
+    text-align: left;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .cat-item.is-active {
+    background-color: #FFFFFF;
+    color: var(--text-main);
+    font-weight: 700;
+  }
+  .cat-indicator {
+    position: absolute;
+    left: 0;
+    top: 28px;
+    width: 9px;
+    height: 52px;
+    border-radius: 0 6px 6px 0;
+    background-color: var(--orange);
+    box-shadow: 2px 0 0 #FFFFFF;
+    display: none;
+  }
+  .cat-item.is-active .cat-indicator {
+    display: block;
+  }
+  .cat-badge {
+    position: absolute;
+    top: 16px;
+    right: 14px;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 9px;
+    border-radius: 17px;
+    background-color: #FF3B30;
+    color: #FFFFFF;
+    font-size: 20px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Right 77% Product Stream */
+  .product-stream {
+    width: 77%;
+    background-color: #FFFFFF;
+    height: 100%;
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding: 0 26px 150px 24px;
+  }
+  .product-stream::-webkit-scrollbar {
+    display: none;
+  }
+  .shelf-section-bar {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    background-color: #FFFFFF;
+    padding: 16px 0 12px;
+    border-bottom: 1px solid #F3F4F6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .shelf-section-title {
+    font-size: 25px;
+    font-weight: 700;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .shelf-section-hint {
+    font-size: 21px;
+    color: var(--orange);
+    font-weight: 600;
+    background-color: var(--orange-soft);
+    padding: 3px 12px;
+    border-radius: 8px;
+  }
+
+  .sku-list {
+    display: flex;
+    flex-direction: column;
+  }
+  .sku-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 13px 0;
+    border-bottom: 1px solid #F3F4F6;
+  }
+  .sku-card:last-child {
+    border-bottom: 0;
+  }
+  .sku-thumb-wrap {
+    width: 132px;
+    height: 132px;
+    border-radius: 18px;
+    background-color: #F8FAFC;
+    border: 1px solid #EEF0F4;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    position: relative;
+  }
+  .sku-thumb-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .sku-spot-tag {
+    position: absolute;
+    left: 0;
+    top: 0;
+    background-color: rgba(24, 24, 27, 0.72);
+    color: #FFFFFF;
+    font-size: 20px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 0 0 12px 0;
+  }
+
+  .sku-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 130px;
+  }
+  .sku-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.26;
+  }
+  .sku-tags-row {
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .sku-spec-pill {
+    background-color: #F4F5F7;
+    color: #4B5563;
+    font-size: 20px;
+    font-weight: 500;
+    padding: 2px 10px;
+    border-radius: 6px;
+  }
+  .sku-stock-pill {
+    background-color: var(--green-soft);
+    color: var(--green);
+    font-size: 20px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 6px;
+  }
+  .sku-sales {
+    margin-top: 4px;
+    font-size: 20px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .sku-bottom {
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sku-price {
+    color: var(--orange-deep);
+    font-size: 34px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .sku-price .yen {
+    font-size: 23px;
+    margin-right: 2px;
+  }
+  .sku-price .unit {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-left: 3px;
+  }
+
+  /* Stepper (- 1 +) & Add (+) Button */
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .step-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1;
+    transition: transform 0.12s ease;
+  }
+  .step-btn:active {
+    transform: scale(0.92);
+  }
+  .step-btn.is-minus {
+    border: 2.5px solid var(--orange);
+    color: var(--orange);
+    background-color: #FFFFFF;
+  }
+  .step-btn.is-plus {
+    background-color: var(--orange);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(255, 107, 0, 0.28);
+  }
+  .step-qty {
+    min-width: 28px;
+    text-align: center;
+    font-size: 27px;
+    font-weight: 700;
+    color: var(--text-main);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 3. Floating Bottom Dark Cart Dock */
+  .cart-dock {
+    position: fixed;
+    left: 26px;
+    right: 26px;
+    bottom: 182px;
+    height: 112px;
+    border-radius: 56px;
+    background-color: var(--dark-dock);
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.28);
+    padding: 0 14px 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 46;
+  }
+  .cart-left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-width: 0;
+  }
+  .cart-bag-circle {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #FF7A18 0%, #FF5500 100%);
+    color: #FFFFFF;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .cart-bag-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 17px;
+    background-color: #FF3B30;
+    border: 2.5px solid var(--dark-dock);
+    color: #FFFFFF;
+    font-size: 20px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cart-summary-box {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .cart-total-line {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    color: #FFFFFF;
+  }
+  .cart-total-price {
+    font-size: 36px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .cart-count-eta {
+    font-size: 21px;
+    color: #D1D5DB;
+    font-weight: 500;
+  }
+  .cart-submit-btn {
+    height: 86px;
+    padding: 0 42px;
+    border-radius: 43px;
+    background: linear-gradient(135deg, #FF7A18 0%, #FF5500 100%);
+    color: #FFFFFF;
+    font-size: 28px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(255, 107, 0, 0.34);
+  }
+
+  /* Pickup Order Modal */
+  .pickup-modal {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.52);
+    z-index: 120;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 48px;
+  }
+  .pickup-modal.is-open {
+    display: flex;
+  }
+  .pickup-card {
+    width: 100%;
+    max-width: 860px;
+    background-color: #FFFFFF;
+    border-radius: 30px;
+    padding: 38px 40px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
+  }
+  .pickup-code-box {
+    background-color: var(--orange-soft);
+    border: 2px solid var(--orange-border);
+    border-radius: 22px;
+    padding: 24px;
+    text-align: center;
+    margin: 20px 0 24px;
+  }
+  .pickup-code-label {
+    font-size: 22px;
+    color: var(--text-sub);
+  }
+  .pickup-code-num {
+    font-size: 54px;
+    font-weight: 800;
+    color: var(--orange-deep);
+    letter-spacing: 2px;
+    margin-top: 4px;
+  }
+  .pickup-done-btn {
+    width: 100%;
+    height: 84px;
+    border-radius: 42px;
+    background-color: var(--orange);
+    color: #FFFFFF;
+    font-size: 28px;
+    font-weight: 700;
+    margin-top: 16px;
+  }
+</style>
+</head>
+<body>
+  <div id="wx-header-mount"></div>
+
+  <!-- Store Identity + Fulfillment Capsule + Search Pill -->
+  <section class="store-top-wrap">
+    <div class="store-head-row">
+      <div class="store-brand-left">
+        <div class="store-emblem" id="store-emblem"></div>
+        <div class="store-title-box">
+          <h1 class="store-name"><span data-mosaic>兴隆</span>五金水电（<span data-mosaic>建材</span>街店）</h1>
+          <div class="store-subline">
+            <span class="badge-open">营业中</span>
+            <span>距您210m · 1,400+规格现货直取</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="fulfill-switch" id="fulfill-switch">
+        <button type="button" class="fulfill-opt is-active" data-mode="pickup">到店自提</button>
+        <button type="button" class="fulfill-opt" data-mode="flash">30分钟闪送</button>
+      </div>
+    </div>
+
+    <div class="search-bar-row">
+      <div class="search-pill">
+        <span id="search-icon-slot" style="display:grid;place-items:center;"></span>
+        <input type="text" id="sku-search-input" placeholder="搜灯泡 / 插座 / 水管规格" aria-label="店内搜货">
+        <button type="button" class="search-btn-chip" id="btn-search-go">搜现货</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Classic Split Shelf: 23% Left Category Rail + 77% Right Product List -->
+  <main class="split-shelf">
+    <aside class="category-rail" id="category-rail">
+      <button type="button" class="cat-item is-active" data-cat="all">
+        <span class="cat-indicator"></span>
+        <span>常购现货</span>
+        <span class="cat-badge" id="rail-cart-badge">2</span>
+      </button>
+      <button type="button" class="cat-item" data-cat="bulb">
+        <span class="cat-indicator"></span>
+        <span>照明灯泡</span>
+      </button>
+      <button type="button" class="cat-item" data-cat="water">
+        <span class="cat-indicator"></span>
+        <span>整箱饮水</span>
+      </button>
+      <button type="button" class="cat-item" data-cat="socket">
+        <span class="cat-indicator"></span>
+        <span>开关插座</span>
+      </button>
+      <button type="button" class="cat-item" data-cat="plumb">
+        <span class="cat-indicator"></span>
+        <span>水暖卫浴</span>
+      </button>
+      <button type="button" class="cat-item" data-cat="tape">
+        <span class="cat-indicator"></span>
+        <span>电工辅料</span>
+      </button>
+      <button type="button" class="cat-item" data-cat="tools">
+        <span class="cat-indicator"></span>
+        <span>五金工具</span>
+      </button>
+    </aside>
+
+    <section class="product-stream">
+      <div class="shelf-section-bar">
+        <div class="shelf-section-title" id="shelf-sec-heading">门店常购现货 (6)</div>
+        <span class="shelf-section-hint">今日有货 · 到店即拿</span>
+      </div>
+      <div class="sku-list" id="sku-list"></div>
+    </section>
+  </main>
+
+  <!-- Floating Bottom Dark Cart Dock -->
+  <div class="cart-dock" id="cart-dock">
+    <div class="cart-left">
+      <div class="cart-bag-circle">
+        <span id="cart-bag-icon" style="display:grid;place-items:center;"></span>
+        <span class="cart-bag-badge" id="cart-badge-num">2</span>
+      </div>
+      <div class="cart-summary-box">
+        <div class="cart-total-line">
+          <span class="cart-total-price" id="cart-total-price">¥52.80</span>
+        </div>
+        <div class="cart-count-eta" id="cart-meta-line">已选 2 件 · 预计15分钟备好 · ¥52.80</div>
+      </div>
+    </div>
+    <button type="button" class="cart-submit-btn" id="btn-submit-order">提交备货单</button>
+  </div>
+
+  <div id="wx-tabbar-mount"></div>
+
+  <!-- Pickup Confirmation Modal -->
+  <div class="pickup-modal" id="pickup-modal">
+    <div class="pickup-card">
+      <div style="font-size:32px;font-weight:700;color:#18181B;">备货单已发至店长手机</div>
+      <div style="font-size:23px;color:#52525B;margin-top:6px;">门店：<span data-mosaic>兴隆</span>五金水电（<span data-mosaic>建材</span>街店）</div>
+      <div class="pickup-code-box">
+        <div class="pickup-code-label">到店报自提码免排队直取</div>
+        <div class="pickup-code-num">#Q029</div>
+        <div style="font-size:22px;color:#52525B;margin-top:8px;" id="modal-order-detail">共 2 件现货 · 合计 ¥52.80 · 预计15分钟备好</div>
+      </div>
+      <button type="button" class="pickup-done-btn" id="btn-close-pickup">完成</button>
+    </div>
+  </div>
+
+  <script src="../../shells/chrome-kit.js"></script>
+  <script>
+    (function () {
+      document.getElementById('wx-header-mount').innerHTML = ShellKit.renderWeChatHeader({
+        title: '门店现货看货自提',
+        bg: '#FFFFFF',
+        textColor: '#18181B',
+        time: '10:18'
+      });
+
+      document.getElementById('wx-tabbar-mount').innerHTML = ShellKit.renderTabBar([
+        { icon: 'store', label: '全部现货', active: true },
+        { icon: 'bulb', label: '找规格', active: false },
+        { icon: 'file-text', label: '备货单', active: false },
+        { icon: 'phone', label: '问店主', active: false }
+      ], '#FF6B00');
+
+      document.getElementById('store-emblem').innerHTML = ShellKit.icon('store', 38, '#FFFFFF', 2.2);
+      document.getElementById('search-icon-slot').innerHTML = ShellKit.icon('search', 28, '#FF6B00', 2.3);
+      document.getElementById('cart-bag-icon').innerHTML = ShellKit.icon('bag', 36, '#FFFFFF', 2.2);
+      document.getElementById('shelf-sec-heading').insertAdjacentHTML('afterbegin', ShellKit.icon('tag', 24, '#FF6B00', 2.2));
+
+      var THUMB_SVGS = {
+        socket: '<svg width="132" height="132" viewBox="0 0 132 132"><defs><linearGradient id="sk-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F8FAFC"/><stop offset="100%" stop-color="#EEF2F6"/></linearGradient><linearGradient id="sk-face" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#F1F5F9"/></linearGradient></defs><rect width="132" height="132" fill="url(#sk-bg)"/><ellipse cx="66" cy="112" rx="38" ry="6" fill="rgba(15,23,42,0.08)"/><rect x="22" y="18" width="88" height="88" rx="16" fill="url(#sk-face)" stroke="#CBD5E1" stroke-width="2.5"/><rect x="33" y="29" width="66" height="66" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.8"/><rect x="52" y="38" width="5.5" height="14" rx="2.7" fill="#1E293B"/><rect x="74.5" y="38" width="5.5" height="14" rx="2.7" fill="#1E293B"/><rect x="63.2" y="59" width="5.5" height="14" rx="2.7" fill="#1E293B"/><rect x="46" y="76" width="14" height="5.5" rx="2.7" transform="rotate(-34 46 76)" fill="#1E293B"/><rect x="73" y="68" width="14" height="5.5" rx="2.7" transform="rotate(34 73 68)" fill="#1E293B"/></svg>',
+        valve: '<svg width="132" height="132" viewBox="0 0 132 132"><defs><linearGradient id="vv-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFBEB"/><stop offset="100%" stop-color="#FEF3C7"/></linearGradient><linearGradient id="vv-brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#B45309"/><stop offset="45%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#92400E"/></linearGradient><linearGradient id="vv-cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient></defs><rect width="132" height="132" fill="url(#vv-bg)"/><ellipse cx="66" cy="112" rx="34" ry="6" fill="rgba(146,64,14,0.14)"/><rect x="53" y="34" width="26" height="62" rx="6" fill="url(#vv-brass)"/><rect x="28" y="54" width="46" height="24" rx="5" fill="url(#vv-brass)"/><rect x="24" y="51" width="8" height="30" rx="3" fill="#D97706"/><rect x="48" y="92" width="36" height="12" rx="3" fill="#92400E"/><rect x="46" y="22" width="40" height="14" rx="7" fill="url(#vv-cap)"/><circle cx="66" cy="29" r="3.5" fill="#FFFFFF"/></svg>',
+        ptfe: '<svg width="132" height="132" viewBox="0 0 132 132"><defs><linearGradient id="pt-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#EFF6FF"/><stop offset="100%" stop-color="#DBEAFE"/></linearGradient></defs><rect width="132" height="132" fill="url(#pt-bg)"/><ellipse cx="66" cy="110" rx="42" ry="6" fill="rgba(30,64,175,0.12)"/><circle cx="50" cy="70" r="31" fill="#2563EB"/><circle cx="50" cy="70" r="22" fill="#FFFFFF"/><circle cx="50" cy="70" r="12" fill="#DBEAFE" stroke="#93C5FD" stroke-width="2"/><circle cx="84" cy="58" r="30" fill="#1D4ED8"/><circle cx="84" cy="58" r="21" fill="#FFFFFF"/><circle cx="84" cy="58" r="11" fill="#EFF6FF" stroke="#93C5FD" stroke-width="2"/></svg>',
+        elecTape: '<svg width="132" height="132" viewBox="0 0 132 132"><defs><linearGradient id="et-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F8FAFC"/><stop offset="100%" stop-color="#F1F5F9"/></linearGradient></defs><rect width="132" height="132" fill="url(#et-bg)"/><ellipse cx="66" cy="112" rx="38" ry="6" fill="rgba(15,23,42,0.12)"/><path d="M88 80 L114 96 L104 107 L78 90 Z" fill="#27272A"/><circle cx="62" cy="62" r="41" fill="#18181B"/><circle cx="62" cy="62" r="35" fill="none" stroke="#3F3F46" stroke-width="1.5"/><circle cx="62" cy="62" r="24" fill="#FACC15"/><circle cx="62" cy="62" r="15" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/></svg>'
+      };
+
+      var PRODUCTS = [
+        {
+          id: 'bulb-18w',
+          cat: 'bulb',
+          title: '公牛 E27 螺口 LED 球泡灯 18W',
+          spec: '6500K高亮白光 · 客厅车间通用',
+          sales: '月售 94 · 库存 36只',
+          price: 18.90,
+          priceText: '18.9',
+          unit: '/只',
+          photo: '../../photos/item-bulb.jpg',
+          spot: '热销现货',
+          qty: 1
+        },
+        {
+          id: 'water-24',
+          cat: 'water',
+          title: '饮用天然矿泉水 550ml×24瓶',
+          spec: '整箱门店直提 · 装修工地常备',
+          sales: '月售 128 · 库存 42箱',
+          price: 33.90,
+          priceText: '33.9',
+          unit: '/箱',
+          photo: '../../photos/item-water.jpg',
+          spot: '整箱现提',
+          qty: 1
+        },
+        {
+          id: 'socket-86',
+          cat: 'socket',
+          title: '公牛 新国标86型斜五孔插座 10A',
+          spec: '大间距不挤插头 · 阻燃PC面板',
+          sales: '月售 86 · 库存 58只',
+          price: 16.50,
+          priceText: '16.5',
+          unit: '/只',
+          svg: THUMB_SVGS.socket,
+          qty: 0
+        },
+        {
+          id: 'valve-brass',
+          cat: 'plumb',
+          title: '潜水艇 4分全铜加厚三角阀 冷热通用',
+          spec: '防爆黄铜阀体 · 赠不锈钢装饰盖',
+          sales: '月售 53 · 库存 24只',
+          price: 24.00,
+          priceText: '24.0',
+          unit: '/只',
+          svg: THUMB_SVGS.valve,
+          qty: 0
+        },
+        {
+          id: 'ptfe-4pack',
+          cat: 'plumb',
+          title: '加厚聚四氟乙烯生料带 20米×4卷',
+          spec: '水暖龙头防漏密封 · 加宽不散丝',
+          sales: '月售 162 · 库存 95组',
+          price: 9.80,
+          priceText: '9.8',
+          unit: '/组',
+          svg: THUMB_SVGS.ptfe,
+          qty: 0
+        },
+        {
+          id: 'tape-pvc',
+          cat: 'tape',
+          title: '得力 阻燃PVC电工绝缘胶带 20米',
+          spec: '耐压600V高粘不翘边 · 国标黑卷',
+          sales: '月售 115 · 库存 64卷',
+          price: 4.50,
+          priceText: '4.5',
+          unit: '/卷',
+          svg: THUMB_SVGS.elecTape,
+          qty: 0
+        }
+      ];
+
+      var fulfillMode = 'pickup';
+      var activeCat = 'all';
+      var keyword = '';
+
+      var skuListEl = document.getElementById('sku-list');
+
+      function renderProducts() {
+        var filtered = PRODUCTS.filter(function (p) {
+          var catOk = (activeCat === 'all' || activeCat === 'tools') ? true : (p.cat === activeCat);
+          var kwOk = !keyword || (p.title.indexOf(keyword) !== -1 || p.spec.indexOf(keyword) !== -1);
+          return catOk && kwOk;
+        });
+
+        if (!filtered.length) {
+          skuListEl.innerHTML = '<div style="padding:48px 16px;text-align:center;font-size:24px;color:#6B7280;">未匹配到该规格现货，可直接点击底部问店主配货</div>';
+          return;
+        }
+
+        skuListEl.innerHTML = filtered.map(function (p) {
+          var media = p.photo
+            ? ('<img src="' + p.photo + '" alt="' + p.title + '">' + (p.spot ? '<span class="sku-spot-tag">' + p.spot + '</span>' : ''))
+            : p.svg;
+
+          var control = p.qty > 0
+            ? ('<div class="stepper">' +
+                '<button type="button" class="step-btn is-minus" data-action="minus" data-id="' + p.id + '" aria-label="减少">−</button>' +
+                '<span class="step-qty">' + p.qty + '</span>' +
+                '<button type="button" class="step-btn is-plus" data-action="plus" data-id="' + p.id + '" aria-label="增加">+</button>' +
+              '</div>')
+            : ('<div class="stepper">' +
+                '<button type="button" class="step-btn is-plus" data-action="plus" data-id="' + p.id + '" aria-label="加入备货单">+</button>' +
+              '</div>');
+
+          return '<article class="sku-card" data-id="' + p.id + '">' +
+            '<div class="sku-thumb-wrap">' + media + '</div>' +
+            '<div class="sku-body">' +
+              '<div>' +
+                '<h2 class="sku-title">' + p.title + '</h2>' +
+                '<div class="sku-tags-row">' +
+                  '<span class="sku-spec-pill">' + p.spec + '</span>' +
+                  '<span class="sku-stock-pill">现货直取</span>' +
+                '</div>' +
+                '<div class="sku-sales">' + p.sales + '</div>' +
+              '</div>' +
+              '<div class="sku-bottom">' +
+                '<div class="sku-price"><span class="yen">¥</span>' + p.priceText + '<span class="unit">' + p.unit + '</span></div>' +
+                control +
+              '</div>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+      }
+
+      function updateCartDock() {
+        var totalQty = 0;
+        var totalAmt = 0;
+        PRODUCTS.forEach(function (p) {
+          totalQty += p.qty;
+          totalAmt += p.qty * p.price;
+        });
+        var amtStr = '¥' + totalAmt.toFixed(2);
+        var etaText = fulfillMode === 'pickup' ? '预计15分钟备好' : '预计28分钟闪送达';
+        document.getElementById('cart-badge-num').textContent = String(totalQty);
+        document.getElementById('rail-cart-badge').textContent = String(totalQty);
+        document.getElementById('rail-cart-badge').style.display = totalQty > 0 ? 'inline-flex' : 'none';
+        document.getElementById('cart-total-price').textContent = amtStr;
+        document.getElementById('cart-meta-line').textContent = '已选 ' + totalQty + ' 件 · ' + etaText + ' · ' + amtStr;
+        document.getElementById('modal-order-detail').textContent = '共 ' + totalQty + ' 件现货 · 合计 ' + amtStr + ' · ' + etaText;
+      }
+
+      skuListEl.addEventListener('click', function (e) {
+        var btn = e.target.closest('.step-btn');
+        if (!btn) return;
+        var id = btn.getAttribute('data-id');
+        var act = btn.getAttribute('data-action');
+        var item = PRODUCTS.find(function (p) { return p.id === id; });
+        if (!item) return;
+        if (act === 'plus') item.qty += 1;
+        if (act === 'minus' && item.qty > 0) item.qty -= 1;
+        renderProducts();
+        updateCartDock();
+      });
+
+      document.getElementById('category-rail').addEventListener('click', function (e) {
+        var btn = e.target.closest('.cat-item');
+        if (!btn) return;
+        document.querySelectorAll('.cat-item').forEach(function (el) { el.classList.remove('is-active'); });
+        btn.classList.add('is-active');
+        activeCat = btn.getAttribute('data-cat');
+        var label = btn.querySelector('span:nth-child(2)').textContent;
+        document.getElementById('shelf-sec-heading').innerHTML = ShellKit.icon('tag', 24, '#FF6B00', 2.2) + '门店' + label;
+        renderProducts();
+      });
+
+      document.getElementById('fulfill-switch').addEventListener('click', function (e) {
+        var opt = e.target.closest('.fulfill-opt');
+        if (!opt) return;
+        document.querySelectorAll('.fulfill-opt').forEach(function (el) { el.classList.remove('is-active'); });
+        opt.classList.add('is-active');
+        fulfillMode = opt.getAttribute('data-mode');
+        updateCartDock();
+        ShellKit.showToast(fulfillMode === 'pickup' ? '已切换为到店自提 · 免配送费' : '已切换为同城30分钟闪送');
+      });
+
+      var searchInput = document.getElementById('sku-search-input');
+      searchInput.addEventListener('input', function () {
+        keyword = searchInput.value.trim();
+        renderProducts();
+      });
+      document.getElementById('btn-search-go').addEventListener('click', function () {
+        keyword = searchInput.value.trim();
+        renderProducts();
+        ShellKit.showToast(keyword ? ('已筛选：' + keyword) : '已显示全部门店现货');
+      });
+
+      var pickupModal = document.getElementById('pickup-modal');
+      document.getElementById('btn-submit-order').addEventListener('click', function () {
+        pickupModal.classList.add('is-open');
+        if (window.refreshMosaic) window.refreshMosaic();
+        ShellKit.showToast('备货单 #Q029 已发至店长手机');
+      });
+      document.getElementById('btn-close-pickup').addEventListener('click', function () {
+        pickupModal.classList.remove('is-open');
+      });
+      pickupModal.addEventListener('click', function (e) {
+        if (e.target === pickupModal) pickupModal.classList.remove('is-open');
+      });
+
+      renderProducts();
+      updateCartDock();
+
+      ShellKit.enablePrivacyMosaic({ prefixes: ['兴隆'] });
+      ShellKit.enableTouchRipple('rgba(255, 107, 0, 0.24)');
+    })();
+  </script>
+</body>
+</html>

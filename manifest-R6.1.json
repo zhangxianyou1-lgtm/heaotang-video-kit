@@ -1,9 +1,9 @@
 {
-  "version": "R6.2-Final",
-  "date": "2026-11-17",
-  "edition": "GitHub五大视觉模块终极全规则通用版",
-  "revision": "GPT五大模块语义总导演(D真新闻3候选+R高逼真仿真+A零预设并行子智能体盲审+G首帧奇观H3+P15%-35%与PIP小窗开口双锁)＋4s栏目片头与4.5s片尾总Logo＋总装-16LUFS标准化",
-  "count": 105,
+  "version": "R6.2-Ultimate-Final",
+  "date": "2026-11-20",
+  "edition": "GitHub五大视觉模块终极全规则通用版（内置15套1:1真品HTML母版＋4400万种BigTechLego六流派组合引擎＋9大微信类别181组中国本土化生图提示词库＋中国大陆7大防穿帮本土化铁律＋真微信375pt像素锁定＋20张标准答案PNG＋4张全景看板＋22张官方UI组件真机截图＋16张Retina画质标尺贴图［含微信默认灰剪影头像］）",
+  "revision": "R类终极防撞脸·中国大陆本土化与真机像素锁定版(compose_ui_recipe.py 4400万组合配方+bigtech-lego六流派零手写CSS+中国大陆7大本土化铁律[真人正脸<=4%仅工牌/12%-15%微信默认灰剪影头像/82%+六大国民多元流派/微信备注命名/禁英文逗号与kg与.99与+Tax与AM-PM与LTE]+chrome-kit.js深色照片门头#2a231f防白块淡马赛克+真iPhone 375pt×2.88微信48px字13-14字换行与114px头像及无机器人铁律+早班开门打钩小程序替代母版+双支付严格隔离+强制view_image双图核对)＋GPT五大模块语义总导演(D+R+A+G+P/PIP)＋4s栏目片头与4.5s片尾总Logo＋总装-16LUFS标准化",
+  "count": 206,
   "files": [
     {
       "path": ".gitattributes",
@@ -12,8 +12,8 @@
     },
     {
       "path": ".gitignore",
-      "bytes": 129,
-      "sha256": "608b01fc5ae252e3107813a5c99f392fc6c93d2abd94c7da44992da21914b3eb"
+      "bytes": 137,
+      "sha256": "b00909f930119072040b6c44f918f5c00b11785c6636ea5ba2d49949fe9e3209"
     },
     {
       "path": "agent-workflow/references/protocol.md",
@@ -42,8 +42,8 @@
     },
     {
       "path": "AGENTS.md",
-      "bytes": 5348,
-      "sha256": "d834733b40c12bec6751703a7abc07dd8f1102d3babb56e31064e48ae010d413"
+      "bytes": 15680,
+      "sha256": "b25677f74cdd838ee293cd4613af73c4cbb3f449ec534a74184735daa67ea6b7"
     },
     {
       "path": "G时长下限_平台核实.md",
@@ -57,18 +57,18 @@
     },
     {
       "path": "pipeline/job.example.json",
-      "bytes": 426,
-      "sha256": "8bdae5de5ce2e7328aeaf9458df62029ccd0eb2c399b5fc9096136d87060e915"
+      "bytes": 405,
+      "sha256": "18e98ed9dffaaa422fb3b010e91b06d62cc66a91b8992b7be2164af9b597d000"
     },
     {
       "path": "pipeline/pipeline.py",
-      "bytes": 16688,
-      "sha256": "54f87b17dfcb2035a848f02a81b92583e8c479b18f5ad65038b81e08d931fc4b"
+      "bytes": 20843,
+      "sha256": "0bb5f48a5d35aec73cd691f3574d31d4d5e7a0e8a3d2340e606642e843154bf1"
     },
     {
       "path": "pipeline/README.md",
-      "bytes": 4603,
-      "sha256": "356c2320b104e2487aa034bf4adf29dd31fcab7615d4f7ba856f13f15833b21f"
+      "bytes": 6184,
+      "sha256": "dbcd348928509d325d619fccb06127cea5ca44c10091cd61877086a656093d95"
     },
     {
       "path": "pipeline/requirements.txt",
@@ -77,8 +77,8 @@
     },
     {
       "path": "pipeline/test_pipeline.py",
-      "bytes": 1622,
-      "sha256": "e0ab360d45fc9e2f873b0846670cf59c676447980105d4d5f709c7fcc3df6d72"
+      "bytes": 2604,
+      "sha256": "a8930a415fa3d753b3be0dbfb9d7df5ddc9c81689bdd65ae738038d5a2841e0b"
     },
     {
       "path": "pipeline/VALIDATION.md",
@@ -92,18 +92,18 @@
     },
     {
       "path": "R6.1_视觉风暴与零穿帮规范.md",
-      "bytes": 8941,
-      "sha256": "df5e499912584e1b943dd43bfcfe10f26549ed73683411de29e34b94d4d10764"
+      "bytes": 8400,
+      "sha256": "af20692535e2400b2caba7b56048a83e7f4bbb4d435b81cfa0e38cfdf1023124"
     },
     {
       "path": "README.md",
-      "bytes": 2826,
-      "sha256": "aebfc92c39da7ff6b9e3d63f3b51bf5590cf3d437e26abab3bca5c01d93f7adf"
+      "bytes": 10917,
+      "sha256": "079b19ced62111c34ef45fa70c80f59a9eaed3684e01c52a9fbaaa3c19683e1e"
     },
     {
       "path": "START.txt",
-      "bytes": 4255,
-      "sha256": "07b54727c89738cd91d0c6b3357942b1f9abe2a7a6e22ddd11031054f56a042f"
+      "bytes": 5830,
+      "sha256": "48dfff23099d47e8a2a24ec2a0823f04babc6d2313e3ad68e4767415c33244af"
     },
     {
       "path": "tools/align_sfx_words.py",
@@ -112,18 +112,28 @@
     },
     {
       "path": "tools/check_r60_plans.py",
-      "bytes": 20956,
-      "sha256": "65746eaf984640b18e149787edfa00df776dd5d8411d3964db12ab642d175fea"
+      "bytes": 34835,
+      "sha256": "29c9c1a8b123540c0e6573b24d1d53b9fec9182c1c15ab0e9852a3d80698b19b"
     },
     {
       "path": "tools/check_r_sim_clean.py",
-      "bytes": 7534,
-      "sha256": "e2f82021165b849f3d0669e5084a9eadc91323f63cf9c4d37841f50e048ca6e4"
+      "bytes": 15150,
+      "sha256": "4316956fb5fbef30ec151f8cdebed846380241352d86776218247dc8bbb4608f"
+    },
+    {
+      "path": "tools/compose_ui_recipe.py",
+      "bytes": 148481,
+      "sha256": "38787c6d1a61c95b9c5685de54d1b300d89581db2a6522ea049cfbedcd4c5a45"
     },
     {
       "path": "tools/model-duration-evidence.json",
       "bytes": 7970,
       "sha256": "da37b7f0eac3e8e30e0b8ce1b1ec5c82626d381a730c31af842479671c1fbe92"
+    },
+    {
+      "path": "tools/query_r_ui_archetype.py",
+      "bytes": 31922,
+      "sha256": "dcca2139556b3ad2e41ad38d30340fc2934feb89e3a537d2b45c8dcd31b5cf07"
     },
     {
       "path": "tutorial/00_R5.2研究更新说明.md",
@@ -137,48 +147,48 @@
     },
     {
       "path": "tutorial/00_先读我.md",
-      "bytes": 8381,
-      "sha256": "4c80000a1abf08ad1db3b7b1e37de8c3de01e4b02418d74ebd567df897840abf"
+      "bytes": 12758,
+      "sha256": "479325f9ecdf16fe8254e709448d2dd35d6594281a1c84d71795c131f54da048"
     },
     {
       "path": "tutorial/00_先读我.txt",
-      "bytes": 8381,
-      "sha256": "4c80000a1abf08ad1db3b7b1e37de8c3de01e4b02418d74ebd567df897840abf"
+      "bytes": 12758,
+      "sha256": "479325f9ecdf16fe8254e709448d2dd35d6594281a1c84d71795c131f54da048"
     },
     {
       "path": "tutorial/01_直接复制给AI的启动词.txt",
-      "bytes": 3702,
-      "sha256": "2498574dd86757e035da694003ebc182ca615bd85cbfae276b22392d1588bf36"
+      "bytes": 8894,
+      "sha256": "a55bf40fb0926c5e09faf3b1cf4008599796b0e1ca33054684be06c456f678aa"
     },
     {
       "path": "tutorial/02_收到视频后的完整流程.md",
-      "bytes": 17283,
-      "sha256": "32ecc1e9bcccd228a3e07e8eb347b87ac7859b0583e6e20bda7839e862bfa905"
+      "bytes": 17819,
+      "sha256": "1ae7875cb210983c61adae771dcd02ba23b6f5b1f56990618ff357005222de7b"
     },
     {
       "path": "tutorial/03_任务与验收模板/Claude动画与BGM任务模板.md",
-      "bytes": 8480,
-      "sha256": "13fbd98dd6b419a210210407bad34ac025c906e5da992a1ddb35586eea735166"
+      "bytes": 8784,
+      "sha256": "2250621fafff76a99eedd73c1945bc68685bdfafe36f2473ca1cf875f6a891a8"
     },
     {
       "path": "tutorial/03_任务与验收模板/回交与成片验收清单.md",
-      "bytes": 14007,
-      "sha256": "f306e79e04450018aabc77d4f7698d0f21a839c4c28642209b594563b723859b"
+      "bytes": 15178,
+      "sha256": "a70f9a4cd870a6b84b400e6c7074dd154604109b7b109731e7a8e8903d5ec1c4"
     },
     {
       "path": "tutorial/03_任务与验收模板/整期方案JSON模板.json",
-      "bytes": 8953,
-      "sha256": "5d39ec54451355e91c69c2c0aba542a21e62ddadf783e9b19e0e6e09bfa1c66b"
+      "bytes": 7886,
+      "sha256": "77bfe06a6aac6e90162cab52714ee6699975bfa237ba3cc5c6480616e77cc46a"
     },
     {
       "path": "tutorial/03_任务与验收模板/生成方案模板.md",
-      "bytes": 11356,
-      "sha256": "4d24c65ea2a0962340357267c256ac5026d18e45bf08957110708c95a66f25f1"
+      "bytes": 11319,
+      "sha256": "16c304a9bc032f0be884bbd4bb0378284efd02583151582095aee0f3492b2d61"
     },
     {
       "path": "tutorial/03_任务与验收模板/项目记录模板.md",
-      "bytes": 2649,
-      "sha256": "ec2cb27b0093e9bcd5d7d93ab6d16d1272454f95cecea2a4cae4f298384bd077"
+      "bytes": 2753,
+      "sha256": "22c7e743b98028aecd302c2b0817844b8479532d9da85a26016529d2a65741e9"
     },
     {
       "path": "tutorial/04_字幕标准/字幕与小窗标准.md",
@@ -327,8 +337,8 @@
     },
     {
       "path": "tutorial/05_创作参考/动作提示词工程_研究综述.md",
-      "bytes": 14277,
-      "sha256": "a18bda25efe5dfb07a87f1829b0639dbfb3f84ae0224f8bcc991b9c51af44b99"
+      "bytes": 14288,
+      "sha256": "c7f44db743c0ed9dc5c2b0a7d025bb2f0afa4389d4427ee7d83eddac3ff1f96b"
     },
     {
       "path": "tutorial/05_创作参考/研究来源/00_来源索引.md",
@@ -357,8 +367,8 @@
     },
     {
       "path": "tutorial/05_创作参考/视觉构思参考.md",
-      "bytes": 11005,
-      "sha256": "85ba4a98411b52ad83c91d28a4dcf4e04880e74c9465426dd1e1b1b5496ae287"
+      "bytes": 11016,
+      "sha256": "cc7c51f7462ac5e437d2d710aeca85a9eef01c0fca6966095ba00b398a66e7a2"
     },
     {
       "path": "tutorial/05_创作参考/视觉语言百科_v2.2/00_开始使用.md",
@@ -427,28 +437,508 @@
     },
     {
       "path": "tutorial/05_创作参考/连续动作设计与视频提示词.md",
-      "bytes": 11937,
-      "sha256": "042b0e2ce6439824d570244905704ca7165485375dd9f4f1c203246ae16a79e1"
+      "bytes": 11948,
+      "sha256": "cf97529fb69b824073a0e5c0ea2e8a5a05698e9a224d99a72cd33c2a303e3c07"
     },
     {
       "path": "tutorial/06_新电脑工具与素材检查.md",
-      "bytes": 2886,
-      "sha256": "1eacf2c3a9d074af70a85ff866a3afd71bc64034cccd20c927588c319896526e"
+      "bytes": 8116,
+      "sha256": "48d02ed0f9ed147734129802ae173934fa64a9d5cf43083c6c165a9befbfc0f4"
     },
     {
       "path": "tutorial/AGENTS.md",
-      "bytes": 6013,
-      "sha256": "2907081b073ca587ab6e270eb71f776d2e971e3c74d488fb5acfe4de0ed96073"
+      "bytes": 6165,
+      "sha256": "57389433ff6c9de0638bdb864553f61cc7e098f8f758d46c66ddd8cded414d82"
     },
     {
       "path": "tutorial/README.md",
-      "bytes": 3407,
-      "sha256": "9d1bb512906411711ee33481137a603ed36d82fab3a42d37f8e5fffe9eb11ea9"
+      "bytes": 3441,
+      "sha256": "e8ee8e18befc140112e698b086537a24a3637f1c43b7e49c1390598c7bc75dc6"
     },
     {
       "path": "tutorial/skills/client-scene-recreation/agents/openai.yaml",
       "bytes": 183,
       "sha256": "a1273776bf78623e1833d2155b3c4c96fe983fb7c7ecfa31596464d12700f15f"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/catalog/ui_archetypes.json",
+      "bytes": 64364,
+      "sha256": "d791e5d25dcfe65756cc3cab96168cc41dce5369764ce753b17af6931b376f1a"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/lego-kit/bigtech-lego.css",
+      "bytes": 50743,
+      "sha256": "57b7b8389bc1362ea5435bdc37d0cf7ea76360a46b0aa05e38de0a26231bee9d"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/lego-kit/bigtech-lego.js",
+      "bytes": 65487,
+      "sha256": "8ec06b0f6c18a16b25303b646f604e1a52444a9b7c746937eec6968d41c689bf"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/lego-kit/demo-seed-a.html",
+      "bytes": 7455,
+      "sha256": "f6c7a3ac53f10152440d351af1ad9ac554f129246e77371a1b5e824d7b027c58"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/lego-kit/demo-seed-b.html",
+      "bytes": 6696,
+      "sha256": "bc32f7c70b35b0034d1188fdaa136117ea0a9e018b07828c7208325368220dd3"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/lego-kit/demo-seed-c.html",
+      "bytes": 6645,
+      "sha256": "fdf6554626383a0c36012fde2f50b02fca7c89042cdaeef6130a4a1d65f32b10"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/lego-kit/README.md",
+      "bytes": 3393,
+      "sha256": "78fa900d2ce6b403434308951158769b71e1956ee513a2a844d376286de7454a"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/photos/avatar-advisor.jpg",
+      "bytes": 80042,
+      "sha256": "4d16a14e2483363516e33ebec35cc7aa85b7b3c9c6587940f926b0a4f808239a"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/photos/avatar-barber-he.jpg",
+      "bytes": 60221,
+      "sha256": "f9ae1f3fa29fe4e1e1947d88446a54df3b46e17e3060f6128fdf9d8a55a14b3c"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/photos/avatar-barber-jie.jpg",
+      "bytes": 63117,
+      "sha256": "06ef7a20bec203b57f732ebc851dc9adff8969bdb6a885abcbda22e5dc5e68b8"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/photos/avatar-cat.jpg",
+      "bytes": 77315,
+      "sha256": "200eb886147430ace27f8544aad489bbfab5182bb54915a615fbdefe530c4773"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/photos/avatar-farmer.jpg",
+      "bytes": 140398,
+      "sha256": "96aa04b4a43d1f0de0d6d0ede7baf6f3645a0d1acb01eb721506a03f2c54c885"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/photos/avatar-lotus.jpg",
+      "bytes": 89027,
+      "sha256": "9f7defada9cecf2307e3ce31234d1497a89bf79757b458b03c5b446d291963c7"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/photos/avatar-mountain.jpg",
+      "bytes": 91517,
+      "sha256": "81694bdbd299f73bf06cda6cd106656424b822d46d6b2295ba0ef6e49c303330"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/photos/avatar-shopkeeper.jpg",
+      "bytes": 65367,
+      "sha256": "e322630f75b88a461b43e461424066130227368a3691ffbfcb90e2f0e6bbddf7"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/photos/avatar-tea.jpg",
+      "bytes": 88573,
+      "sha256": "06f1fb6def753c7d19b27cee1e5d5eb171c94693e568e981184323030dd3d66a"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/photos/avatar-wx-default.jpg",
+      "bytes": 14995,
+      "sha256": "6d78915497387045632d2052d7a85619515deef69520d162f040c46c9b7794be"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/photos/banner-cafe.jpg",
+      "bytes": 351289,
+      "sha256": "9c543e3683f41c38f101188dd6229822cf7501fb906363c775190e6a6ec303b7"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/photos/banner-salon.jpg",
+      "bytes": 466183,
+      "sha256": "d631b1345f8d466a44cd7592f65c25c52ebc326a697f76ebca373831375457b8"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/photos/item-bulb.jpg",
+      "bytes": 38075,
+      "sha256": "462f9a85a94dcbb49f944e62dca0663902aa94792d30757e8d7735a3aed7717a"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/photos/item-latte.jpg",
+      "bytes": 90944,
+      "sha256": "1a1702da450e55d54fa4663d446fc4f74b041f104ea3a8751d75f5b97cbd387c"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/photos/item-water.jpg",
+      "bytes": 89405,
+      "sha256": "14383360e0057509e919dfbbbe41d3b8fda1e3b4e8abf296bfabaec0b28c17da"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/photos/manifest.json",
+      "bytes": 6115,
+      "sha256": "3ccb38df9b77ae58468ab040d71faf956ff967f127675ad75c10116291cf2d1c"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/photos/slip-handwritten.jpg",
+      "bytes": 416900,
+      "sha256": "1e7b2613de49257722ab2f39344bfb93134ec787fd8ded3ffc13b0747475b385"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/real-app-references/01_weui_home_overview.png",
+      "bytes": 256669,
+      "sha256": "3cdbd107d9352660819482e6cc0331d49c2d98028aba3bc6b9f93b53b942724b"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/real-app-references/02_weui_form_cells_input.png",
+      "bytes": 411467,
+      "sha256": "b39fa9950f26b03bd42c6a5cca80c161414a06da50b5b15f8ca06ad2aba40dea"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/real-app-references/03_weui_list_cells_swipe.png",
+      "bytes": 401654,
+      "sha256": "82e886786d2e68adc84a3a6f5f34cf6a144816fa2a96de93287f28edb4b147a8"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/real-app-references/04_weui_msg_success_result.png",
+      "bytes": 196421,
+      "sha256": "9f9941701ba33860d1a58bab7b6adb143953a6fd6ca278a4222c5444e2a69c67"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/real-app-references/05_weui_half_screen_dialog.png",
+      "bytes": 622831,
+      "sha256": "c01eeb4066f1c102c2496cc6ffce325e383deb5843e189f1dd083304f8081705"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/real-app-references/06_weui_actionsheet_menu.png",
+      "bytes": 137228,
+      "sha256": "f14141a271670546cef65216a80e3d813abfe46b81cddb361956e484f6945ff2"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/real-app-references/07_weui_preview_bill_receipt.png",
+      "bytes": 394294,
+      "sha256": "5c2455f9136e2542028ee0e62f6de9f453cbf2ba26e87ad2b9f6540660fd3b7e"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/real-app-references/08_vant_product_card.png",
+      "bytes": 179314,
+      "sha256": "c6868a29efa337925870afa09f0adb848f9c484a5cdf6fce055915122db9bb22"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/real-app-references/09_vant_submit_bar_checkout.png",
+      "bytes": 323774,
+      "sha256": "204c73abad706aa5eea4a6fd9167c9097841ef80d4e087254e97e33fe4e3370a"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/real-app-references/10_vant_goods_action_bar.png",
+      "bytes": 401744,
+      "sha256": "351df8b604946e12d35bec267f52858c9a70ffafe497dce743a16645b27ae203"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/real-app-references/11_vant_tree_select_sidebar.png",
+      "bytes": 212017,
+      "sha256": "01fbd4871f1e693697a45c4bb49c034ed8f1459bc14214c5f61e7f1542544102"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/real-app-references/12_vant_coupon_sheet_drawer.png",
+      "bytes": 232553,
+      "sha256": "0c909aa579d6121e65340de095aa6f5c9bb581f7fde673d785406c4c994a53b1"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/real-app-references/13_vant_address_edit_form.png",
+      "bytes": 145567,
+      "sha256": "59a0b5b2a631ab7417159219b9687bbd4206a03fe58949c9289fca3f32447cba"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/real-app-references/14_tdesign_miniprogram_overview.png",
+      "bytes": 178788,
+      "sha256": "815cf52233964bdb83a71ea5f4b0e2b4697d785fc609202de92066bd51139010"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/real-app-references/15_tdesign_sidebar_category_grid.png",
+      "bytes": 234928,
+      "sha256": "24e4ec2e92a4ac27b71fb237832b6e67472791b0f04d1b73e17da8423b104d4f"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/real-app-references/16_tdesign_calendar_booking_sheet.png",
+      "bytes": 272951,
+      "sha256": "45205b12504352e622e7053bd08da355b5298b328486ce05856a9a359b38f381"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/real-app-references/17_tdesign_upload_ocr_progress.png",
+      "bytes": 470791,
+      "sha256": "9034a51b45ae2ecbce56ae9e803f47c9cb6694c23a12fb895b1addbbd3d4e647"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/real-app-references/18_nutui_jd_sidenavbar_spec.png",
+      "bytes": 269742,
+      "sha256": "7aa5b8a48b4a37e0463bd20d50b6803cf718b95c0d7dc351e6eb1a398859623f"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/real-app-references/19_nutui_jd_form_simulator.png",
+      "bytes": 386986,
+      "sha256": "29eb3663d546b9bcf09975aab44520589a5555fff09a9976bfc0bcc8069a487e"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/real-app-references/20_antd_protable_query_spec.png",
+      "bytes": 363918,
+      "sha256": "c14164f810fb4b09c66f75fb32271bc759fb7eb268f191ad1284c10093ea5464"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/real-app-references/21_antd_table_cn_tags_actions.png",
+      "bytes": 264117,
+      "sha256": "bd0f4d16f0df9ce746162487b798751a9e6c7e31ad860360b08b4b98b52934c7"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/real-app-references/22_element_plus_erp_status_table.png",
+      "bytes": 506332,
+      "sha256": "5bcbc0349f1a0e74dcc870d3bc5a2cfab3691894fbfc88cf93d6f9cee2e53927"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/real-app-references/INDEX.md",
+      "bytes": 14360,
+      "sha256": "455f24b79f5d83d7f775490c5678e93fa9b237450b64771a197342523339655c"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/shells/chrome-kit.js",
+      "bytes": 29052,
+      "sha256": "fd30dfa57d232793ba9cac51def886078827326da602c32ba47dd0a5cae3b82d"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/shells/desktop-crop-workbench-shell.html",
+      "bytes": 13102,
+      "sha256": "55e40b426bd7ab3dd5b0809183a33c760c91e0e3858388dcbc547ce8df695d3e"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/shells/qiwei-workbench-shell.html",
+      "bytes": 9715,
+      "sha256": "b84e95022bf8cf6dcd6ed3bf8939bf837e2e7f82de51e84aacc6dde939176f96"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/shells/wechat-mp-shell.html",
+      "bytes": 14513,
+      "sha256": "fd03cd638ec0644fc3e87a61de0cf65ef627a714173605274cb60d3f4230f4af"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/shells/wechat-pc-mp-shell.html",
+      "bytes": 5475,
+      "sha256": "f993085b5c38c3c687f96072ed39a3d0a31c3711bcad73a99f0e762730a289be"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/shells/wechat-push-chat-shell.html",
+      "bytes": 7129,
+      "sha256": "553f76ba7d61f86ed873012daacb6eef3b27f229627b409fe8cbe48f46a113ba"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/template-previews/00_overview_desktop_workbenches.jpg",
+      "bytes": 983378,
+      "sha256": "a34f8affd3fb8f78760913536738a437506615e1f2e214aefaa2cc8a4bb027be"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/template-previews/00_overview_miniprograms.jpg",
+      "bytes": 1484265,
+      "sha256": "2e4ce27c22254dd5ede9a44898a2caf228892b97317e3fab2e460e8b54e5ea1b"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/template-previews/00_overview_wechat_and_pay.jpg",
+      "bytes": 492945,
+      "sha256": "dfd50bcf0539f2e3348e962f456c498675ac2361739a70066ab8b048f84852cb"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/template-previews/01_wechat_group_morning_report.png",
+      "bytes": 279767,
+      "sha256": "713649c72a215f4733448dd867091d0eb06236f1ab61dac1300fa41b3bb06d9f"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/template-previews/02_wechat_service_notification.png",
+      "bytes": 141347,
+      "sha256": "62976e76fc56d43cbeb9d35a95f9455e82e48a957524634359a4178f6b1a3c22"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/template-previews/03_wechat_customer_chat_quote.png",
+      "bytes": 317635,
+      "sha256": "a0a70105647c8e089159af7418a7719c2e51020837f61f3be15c2a645480db78"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/template-previews/04_pay_personal_chat_bubble.png",
+      "bytes": 176667,
+      "sha256": "8360cb3049872bd4078d8ca87d24c318adf8605be7cd0d335e001820f890a1bd"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/template-previews/05_pay_personal_pending.png",
+      "bytes": 78206,
+      "sha256": "81a811d407d03b658028c29db396a2d4bcad2305a596a94c973d7203afd1c2e9"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/template-previews/06_pay_personal_done.png",
+      "bytes": 82669,
+      "sha256": "f1882365f67beeed9b6117058d369e718f688e3997ff751954eb2810089e9efa"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/template-previews/07_pay_mp_cashier_sheet.png",
+      "bytes": 178148,
+      "sha256": "300d7bd5409063d1031967d9c9be14189c7c82cdaa4146fa628c94a7de6ab68a"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/template-previews/08_pay_mp_result_paid.png",
+      "bytes": 44344,
+      "sha256": "d6bd6c322b665d4cef08ea6081b59ff04a550d3bbd73dbbde676a9b1dbe08f1c"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/template-previews/09_pay_mp_merchant_order.png",
+      "bytes": 226279,
+      "sha256": "c4c745a7f2633dd1e204a28b9835c2a8beb14fa729db63a7c6de717350cdc68c"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/template-previews/10_mp_salon_booking.png",
+      "bytes": 685469,
+      "sha256": "0f6a8c841ec45a4b0c9d83241bc63621a7f2efe9d6ee2a2a37253dd6d144a767"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/template-previews/11_mp_retail_shelf.png",
+      "bytes": 331738,
+      "sha256": "c55f7ff541384233212c142ee69aecd3916d4e88fa3f97e90c8916d18b0485d2"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/template-previews/12_mp_cafe_order.png",
+      "bytes": 513072,
+      "sha256": "25665461afa9b8321bc200114d9d534c59ebb06220fdc3f364e293e1f693f580"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/template-previews/13_mp_cafe_closeout.png",
+      "bytes": 464202,
+      "sha256": "1e356475ae3dc466bb5ba3a31c61e16992197847ef3991e91a8ce413ae190c3e"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/template-previews/14_mp_agri_voice_ledger.png",
+      "bytes": 515972,
+      "sha256": "4b8297eca51cc5dcb630add8cfa458c7415aa7ca5632a289b90f0cc630796378"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/template-previews/15_mp_photo_ocr_slip.png",
+      "bytes": 1007915,
+      "sha256": "ebd259438b88a9d43897ba343f4d87f8f6f6d52652ba6d798a761584c328df0c"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/template-previews/16_mp_repair_workorder.png",
+      "bytes": 385982,
+      "sha256": "36f2424eda2f5b2b9f6a609c1f66f34b65f84da5dbe93422b79828788e5521db"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/template-previews/17_desktop_notion_database.png",
+      "bytes": 330231,
+      "sha256": "01884264806e8f95904470760a4ba9274d2a46b9aaeb7899511aeda7a65a0f6b"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/template-previews/18_desktop_feishu_bitable.png",
+      "bytes": 354519,
+      "sha256": "449fd3baa05cc697d7f9209443e0501872ebed5bc74fd4f8cdefd3363293e821"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/template-previews/19_desktop_qiwei_scrm.png",
+      "bytes": 304798,
+      "sha256": "a9a4e633afed8b6c7eeee19ee681a0a9087a3f4cd09961a3aa14b3ee803de973"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/template-previews/20_lego_combinatorial_3seeds.jpg",
+      "bytes": 578863,
+      "sha256": "8d27872fb33d60a9cce4011547e0e020e7ebd2078d785c55096ec111bfe97239"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/template-previews/21_mp_morning_checkoff.png",
+      "bytes": 469968,
+      "sha256": "781a82b9a5c6766f987e0efdccf19cd28d4dee2e9b7f79fc6d7b123fd1332f11"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/template-previews/INDEX.md",
+      "bytes": 12650,
+      "sha256": "c209dd93f4ce73926e8d3188d4ca4d7f2ed87770825060d711cc1914d2d6ae7c"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/templates/desktop-pro/feishu-bitable-clone.html",
+      "bytes": 34574,
+      "sha256": "e615feec4f072367a7cbdfdfdda18fb6bd4b0310ad8e0b73ffe44257613144ed"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/templates/desktop-pro/notion-database-clone.html",
+      "bytes": 37667,
+      "sha256": "8cdeb66d343a26b38ad7692b6b94b801e66a618d93d1167bdacc6d70ee3b9969"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/templates/desktop-pro/qiwei-scrm-sidebar.html",
+      "bytes": 29280,
+      "sha256": "163e9a59ea079a0a72d1215a618d07c39d2524b602e21571cededcf5e8cffb80"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/templates/miniprogram-a/cafe-order-closeout.html",
+      "bytes": 35183,
+      "sha256": "bd53dbd1339ad5af7187809afaaf32a14c8da114dbd772fd9dade5df3c21d0c8"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/templates/miniprogram-a/retail-shelf.html",
+      "bytes": 30404,
+      "sha256": "941e4b60d83b7fe4c8bc57746cf02a7dad13b2533590e773d3913ae3bb2fcc91"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/templates/miniprogram-a/salon-booking.html",
+      "bytes": 29712,
+      "sha256": "1bde457946cfdcec85d15777af4b635b42d4304f75b8ed9732e1a28ec58098f1"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/templates/miniprogram-b/agri-voice-ledger.html",
+      "bytes": 26100,
+      "sha256": "621be2824a75ce6767ed5b310b0144e3e3b44acb1b5e44ac3c0ddfc7824485bc"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/templates/miniprogram-b/morning-check-mp.html",
+      "bytes": 25884,
+      "sha256": "97105141c8e2bf87f1a4382bdfdde82f53f62b781a9ecd47e638e1a014c965df"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/templates/miniprogram-b/photo-ocr-slip.html",
+      "bytes": 26187,
+      "sha256": "27f6f17478dc4eb1f30dbd2bbc6e3864518ffcefa03198d15767f3c54eaa13dd"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/templates/miniprogram-b/repair-workorder.html",
+      "bytes": 23128,
+      "sha256": "261219f153cb7b7fbe8d54098eab02cad1c0821460eabbc470d02ff127507c24"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/templates/wechat-chat/avatar-doodle-pup.png",
+      "bytes": 59406,
+      "sha256": "09223eb3e72cad825a8eaaea9d60b74f228ea58586c34936fb2282b440fbc330"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/templates/wechat-chat/customer-chat-quote.html",
+      "bytes": 13969,
+      "sha256": "8f376062ccc1d7f2eaee60da30b94002dcbed9c63ec7ddea36433fbc4680cdb5"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/templates/wechat-chat/group-morning-report.html",
+      "bytes": 14296,
+      "sha256": "dd0603e1d4e2bcc83603d96af54d91de7bb9a735441ce6887d8b5ec47255ba80"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/templates/wechat-chat/service-notification.html",
+      "bytes": 9901,
+      "sha256": "ff4a5ffa73ad5713621bf6184517a5b2c88b42ca0b4472f233bdb341a576507b"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/templates/wechat-chat/wechat-native.css",
+      "bytes": 14575,
+      "sha256": "dfe6869e90cb84fcd6f8c53b02c5c19334ea56a50dba3a338bc9e8df2dc4c224"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/templates/wechat-pay/miniprogram-pay.html",
+      "bytes": 24544,
+      "sha256": "c0d86f7d3adef923843bd24a6e86f1a41a0f20a6760114c675bf6ac93cfd56e5"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/templates/wechat-pay/personal-transfer.html",
+      "bytes": 27418,
+      "sha256": "27daf5a3fcfd4d739b3351d82aac534c903028c5627439285f765855b5545ab0"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/assets/templates/wechat-pay/phone-statusbars.js",
+      "bytes": 10270,
+      "sha256": "cb22c299cf014c92fb7cbd9c79f9bc8801faff95c264a7bcf8d4af3a7bdcec6d"
     },
     {
       "path": "tutorial/skills/client-scene-recreation/assets/wechat/camera.js",
@@ -491,6 +981,16 @@
       "sha256": "9b26c8fbc92c574a133aeefc155f4abeb02589b2762e2a3340281ae83c47f7f1"
     },
     {
+      "path": "tutorial/skills/client-scene-recreation/references/fresh-photo-generation-spec.md",
+      "bytes": 11748,
+      "sha256": "d34195d7aad08fddfb26a655224757bd1bf61b461f7aa48d2b17984fd9de2f1e"
+    },
+    {
+      "path": "tutorial/skills/client-scene-recreation/references/live-ui-reference-urls.md",
+      "bytes": 11303,
+      "sha256": "579f6e168758c7cf22cdba462d9f051a97169192bce49022c1a335479414ef25"
+    },
+    {
       "path": "tutorial/skills/client-scene-recreation/references/property-case.md",
       "bytes": 2447,
       "sha256": "4ae072ad17f7969ee21e7beef9655da1b1678c9440acb6bffc4c6334af0665fa"
@@ -506,29 +1006,34 @@
       "sha256": "97f586249940fa848eda385c639e44641671ce0f4849f67cc70ee953e07bb4af"
     },
     {
+      "path": "tutorial/skills/client-scene-recreation/references/wechat-pay-vs-personal-spec.md",
+      "bytes": 9565,
+      "sha256": "95a4b7d1ba14e6fc90645c326b9e6182ab6d245e814deb0a312a3ff25d3d429c"
+    },
+    {
       "path": "tutorial/skills/client-scene-recreation/references/wechat-payment.md",
       "bytes": 3924,
       "sha256": "68aa8e6b568718ea4c78b0fdec95e34399f58b9a78a04e641affde3e399c4272"
     },
     {
       "path": "tutorial/skills/client-scene-recreation/SKILL.md",
-      "bytes": 7365,
-      "sha256": "9685f5e24c58e8c65e732b8e2c10dead051fd6e46890f805502ec876259a7dd3"
+      "bytes": 24902,
+      "sha256": "b4f710fd577d2e9191f0329f33241af7b416216517ae6800f9ec854a1db1c0f8"
     },
     {
       "path": "tutorial/skills/he-aotang-claude-handoff/SKILL.md",
-      "bytes": 2847,
-      "sha256": "739a437c2733b21f9410104f48c48c432fa4284e054edb89ba534ea8236f0604"
+      "bytes": 4800,
+      "sha256": "f67c6ef6dcaccdfe1b1d12179c866937f647084196e5821d33b016bfba32870e"
     },
     {
       "path": "tutorial/交付清单.json",
-      "bytes": 16377,
-      "sha256": "e6258c126a6c6db506010086e881f112038529cd3861cf83bcc07df2a4f0ab74"
+      "bytes": 38391,
+      "sha256": "529cedc46e0287fd904b017cec18f1c4ab0c632e18ce9e77d3f157735ab05e71"
     },
     {
       "path": "多模型性能压榨指南_GPT_MiniMax_Claude.md",
-      "bytes": 13136,
-      "sha256": "007519c9c434a3add68c7a2648459745916de62c5a60791234d26e4ebf45800b"
+      "bytes": 14303,
+      "sha256": "3149b5cdce812bb0e56f99658d97f94e20a6c59cb44d8c69543981333c480946"
     }
   ]
 }

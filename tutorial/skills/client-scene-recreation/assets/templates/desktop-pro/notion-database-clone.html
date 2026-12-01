@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="zh-CN" data-device="desktop-crop">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1080,height=1920,initial-scale=1">
+  <title>门店库存与补货表 - Notion</title>
+  <style>
+    :root {
+      --nt-bg: #FFFFFF;
+      --nt-sidebar: #FBFBFA;
+      --nt-hover: rgba(55, 53, 47, 0.045);
+      --nt-active: rgba(55, 53, 47, 0.075);
+      --nt-text: #37352F;
+      --nt-muted: #787774;
+      --nt-line: rgba(55, 53, 47, 0.09);
+      --nt-line-strong: rgba(55, 53, 47, 0.14);
+      --nt-blue: #2383E2;
+      --nt-blue-soft: #EBF5FE;
+      --nt-tag-red-bg: #FAECEC;
+      --nt-tag-red-fg: #C4554D;
+      --nt-tag-amber-bg: #FAF3DD;
+      --nt-tag-amber-fg: #C29343;
+      --nt-tag-green-bg: #EEF3ED;
+      --nt-tag-green-fg: #548164;
+      --nt-tag-blue-bg: #E9F3F7;
+      --nt-tag-blue-fg: #487CA5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: var(--nt-bg);
+      color: var(--nt-text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+      font-size: 19px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 1420x1920 desktop canvas fixed-cropped cleanly at x=1080 */
+    #desktop-canvas {
+      width: 1420px;
+      height: 1920px;
+      display: grid;
+      grid-template-columns: 198px 1222px;
+      background: var(--nt-bg);
+      transition: grid-template-columns 0.18s ease;
+    }
+
+    #desktop-canvas.sidebar-collapsed {
+      grid-template-columns: 64px 1356px;
+    }
+
+    /* Notion Left Workspace Sidebar */
+    .nt-sidebar {
+      background: var(--nt-sidebar);
+      border-right: 1px solid var(--nt-line);
+      height: 1920px;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 7px 18px;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .nt-ws-switch {
+      height: 42px;
+      padding: 0 6px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      color: var(--nt-text);
+      font-weight: 600;
+      font-size: 17px;
+    }
+    .nt-ws-switch:hover { background: var(--nt-hover); }
+
+    .nt-ws-badge {
+      width: 25px;
+      height: 25px;
+      border-radius: 5px;
+      background: #37352F;
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+
+    .nt-ws-name {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nt-collapse-btn {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--nt-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex: none;
+    }
+    .nt-collapse-btn:hover { background: var(--nt-active); color: var(--nt-text); }
+
+    .nt-nav-list {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nt-nav-item {
+      height: 38px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 0;
+      background: transparent;
+      color: var(--nt-muted);
+      font-size: 17px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      text-align: left;
+      white-space: nowrap;
+      width: 100%;
+    }
+    .nt-nav-item:hover { background: var(--nt-hover); color: var(--nt-text); }
+    .nt-nav-item.active {
+      background: var(--nt-active);
+      color: var(--nt-text);
+      font-weight: 600;
+    }
+    .nt-nav-label {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nt-nav-count {
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: rgba(55, 53, 47, 0.08);
+      color: var(--nt-muted);
+      font-size: 16px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nt-side-section {
+      margin-top: 22px;
+      padding: 0 9px 6px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--nt-muted);
+      white-space: nowrap;
+    }
+
+    .nt-side-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--nt-line);
+    }
+
+    #desktop-canvas.sidebar-collapsed .nt-ws-name,
+    #desktop-canvas.sidebar-collapsed .nt-nav-label,
+    #desktop-canvas.sidebar-collapsed .nt-nav-count,
+    #desktop-canvas.sidebar-collapsed .nt-side-section {
+      display: none;
+    }
+
+    /* Main Notion Document & Database Area */
+    .nt-main {
+      height: 1920px;
+      display: flex;
+      flex-direction: column;
+      background: var(--nt-bg);
+      position: relative;
+    }
+
+    /* Visible pane width is 882px (from x=198 to x=1080) */
+    .nt-topbar {
+      width: 870px;
+      height: 54px;
+      padding: 0 14px 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--nt-bg);
+    }
+
+    .nt-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 18px;
+      color: var(--nt-text);
+      white-space: nowrap;
+    }
+    .nt-crumb-sep { color: rgba(55, 53, 47, 0.32); }
+    .nt-crumb-muted { color: var(--nt-muted); font-weight: 500; }
+    .nt-crumb-curr { color: var(--nt-text); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+
+    .nt-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--nt-muted);
+      font-size: 17px;
+    }
+    .nt-edited-text {
+      color: var(--nt-muted);
+      font-size: 16px;
+      margin-right: 4px;
+    }
+    .nt-icon-btn {
+      height: 34px;
+      min-width: 34px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--nt-text);
+      font-size: 17px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .nt-icon-btn:hover { background: var(--nt-hover); }
+
+    /* Page Title Header */
+    .nt-page-head {
+      width: 870px;
+      padding: 18px 16px 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nt-title-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .nt-page-emoji {
+      width: 46px;
+      height: 46px;
+      border-radius: 8px;
+      background: #F7F6F3;
+      border: 1px solid var(--nt-line);
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+    }
+    .nt-page-title {
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--nt-text);
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+    }
+    .nt-page-meta {
+      font-size: 17px;
+      color: var(--nt-muted);
+      background: #F7F6F3;
+      padding: 5px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--nt-line);
+    }
+
+    /* Database View Tabs & Toolbar (fits cleanly inside visible 1080px crop) */
+    .nt-db-bar {
+      width: 856px;
+      margin-left: 14px;
+      height: 50px;
+      border-bottom: 1px solid var(--nt-line);
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+    }
+
+    .nt-views {
+      display: flex;
+      align-items: stretch;
+      gap: 4px;
+    }
+
+    .nt-view-tab {
+      border: 0;
+      border-bottom: 2.5px solid transparent;
+      background: transparent;
+      padding: 0 11px;
+      color: var(--nt-muted);
+      font-size: 17px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nt-view-tab:hover { color: var(--nt-text); background: var(--nt-hover); }
+    .nt-view-tab.active {
+      color: var(--nt-text);
+      font-weight: 600;
+      border-bottom-color: var(--nt-text);
+    }
+
+    .nt-tab-badge {
+      padding: 1px 7px;
+      border-radius: 10px;
+      background: rgba(55, 53, 47, 0.08);
+      color: var(--nt-text);
+      font-size: 16px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .nt-tab-badge.urgent {
+      background: var(--nt-tag-red-bg);
+      color: var(--nt-tag-red-fg);
+    }
+
+    .nt-db-tools {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding-right: 12px;
+    }
+
+    .nt-tool-link {
+      height: 34px;
+      padding: 0 9px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--nt-muted);
+      font-size: 17px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .nt-tool-link:hover { background: var(--nt-hover); color: var(--nt-text); }
+    .nt-tool-link.is-active {
+      color: var(--nt-blue);
+      background: var(--nt-blue-soft);
+      font-weight: 600;
+    }
+
+    .nt-new-split {
+      display: inline-flex;
+      align-items: stretch;
+      height: 34px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--nt-blue);
+      color: #FFFFFF;
+      margin-left: 4px;
+      box-shadow: 0 1px 2px rgba(15, 15, 15, 0.1);
+    }
+    .nt-new-main, .nt-new-caret {
+      border: 0;
+      background: transparent;
+      color: #FFFFFF;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nt-new-main { padding: 0 12px; }
+    .nt-new-caret {
+      padding: 0 8px;
+      border-left: 1px solid rgba(255, 255, 255, 0.26);
+    }
+    .nt-new-main:hover, .nt-new-caret:hover { background: rgba(0, 0, 0, 0.08); }
+
+    /* Notion Filter & Formula Rule Pills Strip */
+    .nt-filter-strip {
+      width: 856px;
+      margin-left: 14px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nt-rule-pill {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 15px;
+      border: 1px solid var(--nt-line-strong);
+      background: #FFFFFF;
+      color: var(--nt-muted);
+      font-size: 16px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nt-rule-pill.blue {
+      background: var(--nt-blue-soft);
+      border-color: rgba(35, 131, 226, 0.30);
+      color: var(--nt-blue);
+      font-weight: 600;
+    }
+    .nt-rule-pill.red {
+      background: var(--nt-tag-red-bg);
+      border-color: rgba(196, 85, 77, 0.25);
+      color: var(--nt-tag-red-fg);
+      font-weight: 600;
+    }
+
+    /* Wide Notion Table Grid (starts at x=210, extends to x=1420, bleeds naturally past x=1080) */
+    .nt-table-wrap {
+      flex: 1;
+      margin-left: 12px;
+      width: 1210px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    table.nt-grid {
+      width: 1210px;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Exact Column Widths (sum = 1210px === table.nt-grid width):
+       210 + 312 + 90 + 90 + 96 + 96 + 126 = 1020px (Cols 1-6 100% visible!)
+       Col 7 (供货渠道, 250px) spans x = 1020..1270 -> bleeds cleanly across x=1080 crop!
+       Col 8 (最近进价, 140px) spans x = 1270..1410 -> off-screen right on desktop canvas! */
+    col.c-name   { width: 312px; }
+    col.c-stock  { width: 90px; }
+    col.c-daily  { width: 90px; }
+    col.c-lead   { width: 96px; }
+    col.c-days   { width: 96px; }
+    col.c-status { width: 126px; }
+    col.c-vendor { width: 250px; }
+    col.c-price  { width: 140px; }
+
+    .nt-grid thead th {
+      height: 44px;
+      background: var(--nt-bg);
+      border-top: 1px solid var(--nt-line);
+      border-bottom: 1px solid var(--nt-line);
+      border-right: 1px solid var(--nt-line);
+      padding: 0 7px;
+      color: var(--nt-muted);
+      font-size: 16px;
+      font-weight: 500;
+      text-align: left;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .nt-grid thead th:last-child { border-right: 0; }
+
+    .th-inner {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .prop-ico {
+      color: var(--nt-muted);
+      font-size: 16px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+
+    .nt-tbody-scroll {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .nt-grid tbody td {
+      height: 89px;
+      border-bottom: 1px solid var(--nt-line);
+      border-right: 1px solid var(--nt-line);
+      padding: 0 8px;
+      font-size: 19px;
+      color: var(--nt-text);
+      vertical-align: middle;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .nt-grid tbody tr:hover td {
+      background: rgba(55, 53, 47, 0.028);
+    }
+    .nt-grid tbody tr.row-urgent td:first-child {
+      box-shadow: inset 3px 0 0 #C4554D;
+    }
+
+    .cell-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .cell-title > div {
+      min-width: 0;
+    }
+    .doc-ico {
+      color: rgba(55, 53, 47, 0.38);
+      flex: none;
+      display: inline-flex;
+    }
+    .sku-main {
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--nt-text);
+      display: block;
+      line-height: 1.3;
+    }
+    .sku-code {
+      font-size: 16px;
+      color: var(--nt-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .num-right {
+      text-align: right !important;
+      font-size: 20px !important;
+      font-weight: 500;
+    }
+    .unit-muted {
+      font-size: 16px;
+      color: var(--nt-muted);
+      margin-left: 2px;
+    }
+
+    .formula-val {
+      text-align: right !important;
+      font-size: 20px !important;
+      font-weight: 600;
+      color: var(--nt-text);
+      transition: background 0.2s ease;
+    }
+    .formula-val.is-urgent {
+      color: var(--nt-tag-red-fg);
+      font-weight: 700;
+    }
+    .formula-highlight .formula-val {
+      background: #F4F9FF;
+    }
+
+    /* Authentic Notion Select / Status Tag Pills */
+    .nt-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 5px;
+      font-size: 17px;
+      font-weight: 500;
+      line-height: 1;
+    }
+    .nt-pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      flex: none;
+    }
+    .nt-pill.urgent { background: var(--nt-tag-red-bg); color: var(--nt-tag-red-fg); }
+    .nt-pill.low    { background: var(--nt-tag-amber-bg); color: var(--nt-tag-amber-fg); }
+    .nt-pill.ok     { background: var(--nt-tag-green-bg); color: var(--nt-tag-green-fg); }
+    .nt-pill.cat    { background: var(--nt-tag-blue-bg); color: var(--nt-tag-blue-fg); margin-right: 7px; border-radius: 4px; padding: 0 7px; height: 26px; font-size: 16px; }
+
+    /* Sticky Notion Calculation Footer Row aligned with exact column widths */
+    .nt-calc-bar {
+      height: 54px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--nt-line-strong);
+      box-shadow: 0 -4px 12px rgba(15, 15, 15, 0.03);
+      z-index: 20;
+    }
+    .nt-calc-bar td {
+      height: 53px;
+      padding: 0 10px;
+      border-right: 1px solid rgba(55, 53, 47, 0.05);
+      font-size: 17px;
+      color: var(--nt-muted);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .calc-k {
+      font-size: 16px;
+      color: var(--nt-muted);
+      letter-spacing: 0.02em;
+      margin-right: 5px;
+    }
+    .calc-v {
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--nt-text);
+      font-variant-numeric: tabular-nums;
+    }
+    .calc-v.danger {
+      color: var(--nt-tag-red-fg);
+      font-weight: 700;
+    }
+
+    /* Authentic Vertical Scrollbar inside x=1080 crop boundary */
+    .nt-v-scrollbar {
+      position: fixed;
+      left: 1068px;
+      top: 268px;
+      bottom: 54px;
+      width: 10px;
+      background: rgba(55, 53, 47, 0.03);
+      border-left: 1px solid var(--nt-line);
+      z-index: 35;
+    }
+    .nt-v-thumb {
+      width: 6px;
+      height: 240px;
+      margin: 14px 2px;
+      border-radius: 4px;
+      background: rgba(55, 53, 47, 0.26);
+    }
+  </style>
+</head>
+<body>
+  <div id="desktop-canvas">
+    <aside class="nt-sidebar" aria-label="Notion 工作区导航">
+      <div class="nt-ws-switch" id="ws-switch">
+        <span class="nt-ws-badge">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 8 4.5v11L12 22l-8-4.5v-11L12 2Z"/><path d="M12 12l8-4.5M12 12v10M12 12 4 7.5"/></svg>
+        </span>
+        <span class="nt-ws-name"><span data-mosaic>槐里</span>经营库</span>
+        <button type="button" class="nt-collapse-btn" id="collapse-sidebar-btn" title="收起侧栏">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/></svg>
+        </button>
+      </div>
+
+      <div class="nt-nav-list">
+        <button type="button" class="nt-nav-item" id="side-search-btn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+          <span class="nt-nav-label">快速搜索</span>
+        </button>
+        <button type="button" class="nt-nav-item">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V10Z"/></svg>
+          <span class="nt-nav-label">工作区主页</span>
+        </button>
+        <button type="button" class="nt-nav-item">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1Z"/></svg>
+          <span class="nt-nav-label">补货提醒箱</span>
+          <span class="nt-nav-count">3</span>
+        </button>
+      </div>
+
+      <div class="nt-side-section">门店台账数据库</div>
+      <div class="nt-nav-list">
+        <button type="button" class="nt-nav-item active">
+          <span>📦</span>
+          <span class="nt-nav-label">门店库存与补货表</span>
+        </button>
+        <button type="button" class="nt-nav-item">
+          <span>🧾</span>
+          <span class="nt-nav-label">每日进货验收单</span>
+        </button>
+        <button type="button" class="nt-nav-item">
+          <span>🧊</span>
+          <span class="nt-nav-label">鲜食冷柜效期表</span>
+        </button>
+        <button type="button" class="nt-nav-item">
+          <span>🤝</span>
+          <span class="nt-nav-label">供货商月结台账</span>
+        </button>
+        <button type="button" class="nt-nav-item">
+          <span>📊</span>
+          <span class="nt-nav-label">闭店日结收支薄</span>
+        </button>
+      </div>
+
+      <div class="nt-side-section">店务标准手册</div>
+      <div class="nt-nav-list">
+        <button type="button" class="nt-nav-item">
+          <span>📋</span>
+          <span class="nt-nav-label">早晚班交接核对</span>
+        </button>
+        <button type="button" class="nt-nav-item">
+          <span>🏷️</span>
+          <span class="nt-nav-label">黄金货架陈列图</span>
+        </button>
+      </div>
+
+      <div class="nt-side-footer">
+        <button type="button" class="nt-nav-item">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          <span class="nt-nav-label">新建空白页面</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="nt-main">
+      <!-- Breadcrumb Header -->
+      <header class="nt-topbar">
+        <div class="nt-breadcrumb">
+          <span>📦</span>
+          <span class="nt-crumb-muted"><span data-mosaic>槐里</span>便利经营库</span>
+          <span class="nt-crumb-sep">/</span>
+          <span class="nt-crumb-curr">门店库存与补货表</span>
+        </div>
+        <div class="nt-top-actions">
+          <span class="nt-edited-text">07:02 已自动重算</span>
+          <button type="button" class="nt-icon-btn">分享</button>
+          <button type="button" class="nt-icon-btn" aria-label="评论">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </button>
+          <button type="button" class="nt-icon-btn" aria-label="历史记录">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </button>
+          <button type="button" class="nt-icon-btn" aria-label="收藏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1L12 2Z"/></svg>
+          </button>
+          <button type="button" class="nt-icon-btn" aria-label="更多">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Notion Database Title -->
+      <section class="nt-page-head">
+        <div class="nt-title-group">
+          <div class="nt-page-emoji">📦</div>
+          <h1 class="nt-page-title">门店库存与补货表</h1>
+        </div>
+        <div class="nt-page-meta">店长 王<span data-mosaic>秀兰</span> · 实时联动收银机日均销量</div>
+      </section>
+
+      <!-- Notion Database View Tabs + Right-Aligned Controls -->
+      <div class="nt-db-bar">
+        <div class="nt-views" role="tablist">
+          <button type="button" class="nt-view-tab active" data-tab="all">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+            <span>全部商品</span>
+            <span class="nt-tab-badge">186</span>
+          </button>
+          <button type="button" class="nt-view-tab" data-tab="urgent" id="urgent-tab-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C4554D" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+            <span>急需补货</span>
+            <span class="nt-tab-badge urgent">3</span>
+          </button>
+          <button type="button" class="nt-view-tab" data-tab="shelf">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="14" rx="1"/></svg>
+            <span>按货架分组</span>
+          </button>
+        </div>
+
+        <div class="nt-db-tools">
+          <button type="button" class="nt-tool-link" id="filter-toggle-btn">Filter</button>
+          <button type="button" class="nt-tool-link" id="sort-toggle-btn">Sort</button>
+          <button type="button" class="nt-tool-link" id="search-icon-btn" aria-label="Search">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+          </button>
+          <div class="nt-new-split">
+            <button type="button" class="nt-new-main" id="new-row-btn">New</button>
+            <button type="button" class="nt-new-caret" aria-label="新建选项">▾</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Formula & Filter Chips -->
+      <div class="nt-filter-strip">
+        <button type="button" class="nt-rule-pill blue" id="formula-toggle-btn">
+          <span>Σ</span>
+          <span>公式: 可售天数 = 在库数量 ÷ 日均销量</span>
+        </button>
+        <button type="button" class="nt-rule-pill" id="quick-sort-pill">
+          <span>⇅</span>
+          <span>按可售天数升序</span>
+        </button>
+        <button type="button" class="nt-rule-pill red" id="urgent-pill-btn">
+          <span>◉</span>
+          <span>低于供货周期: 3 项急需订货</span>
+        </button>
+      </div>
+
+      <!-- Notion Database Table -->
+      <div class="nt-table-wrap" id="table-wrap">
+        <table class="nt-grid">
+          <colgroup>
+            <col class="c-name"><col class="c-stock"><col class="c-daily"><col class="c-lead">
+            <col class="c-days"><col class="c-status"><col class="c-vendor"><col class="c-price">
+          </colgroup>
+          <thead>
+            <tr>
+              <th><div class="th-inner"><span class="prop-ico">Aa</span><span>商品名称</span></div></th>
+              <th><div class="th-inner"><span class="prop-ico">#</span><span>在库数量</span></div></th>
+              <th><div class="th-inner"><span class="prop-ico">#</span><span>日均销量</span></div></th>
+              <th><div class="th-inner"><span class="prop-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>供货周期</span></div></th>
+              <th><div class="th-inner"><span class="prop-ico">Σ</span><span>可售天数</span></div></th>
+              <th><div class="th-inner"><span class="prop-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg></span><span>补货状态</span></div></th>
+              <th><div class="th-inner"><span class="prop-ico">Aa</span><span>供货渠道</span></div></th>
+              <th><div class="th-inner"><span class="prop-ico">#</span><span>最近进价</span></div></th>
+            </tr>
+          </thead>
+        </table>
+
+        <div class="nt-tbody-scroll">
+          <table class="nt-grid">
+            <colgroup>
+              <col class="c-name"><col class="c-stock"><col class="c-daily"><col class="c-lead">
+              <col class="c-days"><col class="c-status"><col class="c-vendor"><col class="c-price">
+            </colgroup>
+            <tbody id="sku-tbody"></tbody>
+          </table>
+        </div>
+
+        <!-- Notion Bottom Calculation Row -->
+        <table class="nt-grid nt-calc-bar">
+          <colgroup>
+            <col class="c-name"><col class="c-stock"><col class="c-daily"><col class="c-lead">
+            <col class="c-days"><col class="c-status"><col class="c-vendor"><col class="c-price">
+          </colgroup>
+          <tbody>
+            <tr>
+              <td><span class="calc-k">COUNT</span><span class="calc-v" id="calc-count">186</span></td>
+              <td style="text-align:right;"><span class="calc-k">SUM</span><span class="calc-v" id="calc-sum">646</span></td>
+              <td style="text-align:right;"><span class="calc-k">AVG</span><span class="calc-v" id="calc-avg">4.9</span></td>
+              <td style="text-align:right;"><span class="calc-k">MAX</span><span class="calc-v">7天</span></td>
+              <td style="text-align:right;"><span class="calc-k">MIN</span><span class="calc-v danger" id="calc-min">1.8天</span></td>
+              <td><span class="calc-k">急需</span><span class="calc-v danger" id="calc-urgent">3</span></td>
+              <td><span class="calc-k">渠道</span><span class="calc-v">4家直配</span></td>
+              <td><span class="calc-k">AVG</span><span class="calc-v">¥5.82</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <div class="nt-v-scrollbar" aria-hidden="true"><div class="nt-v-thumb"></div></div>
+
+  <script src="../../shells/chrome-kit.js"></script>
+  <script>
+    const SKUS = [
+      { name: '农夫山泉 550ml*24瓶', code: '货架 A01 · 6921168509256', stock: 19, unit: '瓶', daily: 10.5, lead: 3, cat: '饮水', vendor: '城东副食批发行', price: '¥1.18/瓶' },
+      { name: '怡宝纯净水 4.5L*4桶', code: '货架 A02 · 6901285991240', stock: 58, unit: '桶', daily: 9.6, lead: 7, cat: '饮水', vendor: '城东副食批发行', price: '¥6.80/桶' },
+      { name: '心相印抽纸 3层*120抽', code: '货架 B01 · 6922266415281', stock: 42, unit: '包', daily: 3.4, lead: 4, cat: '纸品', vendor: '宏达日化配送', price: '¥2.65/包' },
+      { name: '统一阿萨姆奶茶 500ml*15瓶', code: '货架 A05 · 6925303721367', stock: 14, unit: '瓶', daily: 6.2, lead: 3, cat: '茶饮', vendor: '城东副食批发行', price: '¥3.15/瓶' },
+      { name: '东方树叶茉莉花茶 500ml', code: '货架 A06 · 6921168593057', stock: 32, unit: '瓶', daily: 7.8, lead: 3, cat: '茶饮', vendor: '城东副食批发行', price: '¥3.60/瓶' },
+      { name: '乐事经典原味薯片 70g/袋', code: '货架 C02 · 6924743910221', stock: 31, unit: '袋', daily: 4.1, lead: 5, cat: '休食', vendor: '欣荣休闲食品', price: '¥4.35/袋' },
+      { name: '金龙鱼阳光葵花籽油 900ml', code: '货架 D01 · 6948195801189', stock: 24, unit: '瓶', daily: 1.8, lead: 4, cat: '粮油', vendor: '恒丰粮油商行', price: '¥13.90/瓶' },
+      { name: '百岁山天然矿泉水 570ml*24瓶', code: '货架 A03 · 6922255466423', stock: 86, unit: '瓶', daily: 8.5, lead: 3, cat: '饮水', vendor: '城东副食批发行', price: '¥1.85/瓶' },
+      { name: '康师傅红烧牛肉面 5连包', code: '货架 C01 · 6920459905018', stock: 27, unit: '提', daily: 3.2, lead: 4, cat: '速食', vendor: '欣荣休闲食品', price: '¥11.20/提' },
+      { name: '维达超韧无芯卷纸 140g*10卷', code: '货架 B03 · 6901028194228', stock: 18, unit: '提', daily: 3.5, lead: 4, cat: '纸品', vendor: '宏达日化配送', price: '¥16.40/提' },
+      { name: '海天金标生抽酱油 500ml', code: '货架 D04 · 6902265210045', stock: 22, unit: '瓶', daily: 1.4, lead: 5, cat: '调味', vendor: '恒丰粮油商行', price: '¥6.20/瓶' },
+      { name: '奥利奥原味夹心饼干 116g', code: '货架 C06 · 6901668002153', stock: 29, unit: '盒', daily: 2.6, lead: 5, cat: '休食', vendor: '欣荣休闲食品', price: '¥5.10/盒' },
+      { name: '脉动青柠维生素饮料 600ml', code: '货架 A08 · 6902538005149', stock: 38, unit: '瓶', daily: 5.4, lead: 3, cat: '饮水', vendor: '城东副食批发行', price: '¥3.25/瓶' },
+      { name: '清风原木纯品抽纸 3层*130抽', code: '货架 B02 · 6923450656182', stock: 53, unit: '包', daily: 4.0, lead: 4, cat: '纸品', vendor: '宏达日化配送', price: '¥2.80/包' },
+      { name: '元气森林白桃苏打气泡水 480ml', code: '货架 A09 · 6971494330064', stock: 24, unit: '瓶', daily: 5.2, lead: 3, cat: '茶饮', vendor: '城东副食批发行', price: '¥3.75/瓶' },
+      { name: '洁柔古龙水香可湿水抽纸 120抽', code: '货架 B05 · 6901868621184', stock: 35, unit: '包', daily: 2.8, lead: 4, cat: '纸品', vendor: '宏达日化配送', price: '¥3.10/包' },
+      { name: '三得利无糖乌龙茶 500ml*15瓶', code: '货架 A10 · 6921294305166', stock: 49, unit: '瓶', daily: 4.9, lead: 3, cat: '茶饮', vendor: '城东副食批发行', price: '¥3.40/瓶' },
+      { name: '双汇王中王优级火腿肠 240g/袋', code: '货架 C09 · 6902890236115', stock: 45, unit: '袋', daily: 2.3, lead: 4, cat: '速食', vendor: '欣荣休闲食品', price: '¥7.60/袋' }
+    ];
+
+    let activeView = 'all';
+    let sortAsc = false;
+
+    function computeStatus(days, lead) {
+      if (days < lead) return { key: 'urgent', cls: 'urgent', label: '急需订货' };
+      if (days < lead * 1.65) return { key: 'low', cls: 'low', label: '库存偏低' };
+      return { key: 'ok', cls: 'ok', label: '库存充足' };
+    }
+
+    function renderTable() {
+      let list = SKUS.map(item => {
+        const days = +(item.stock / item.daily).toFixed(1);
+        const st = computeStatus(days, item.lead);
+        return { ...item, days, st };
+      });
+
+      if (activeView === 'urgent') {
+        list = list.filter(r => r.st.key === 'urgent');
+      } else if (activeView === 'shelf') {
+        list = [...list].sort((a, b) => a.code.localeCompare(b.code, 'zh-CN'));
+      }
+
+      if (sortAsc) {
+        list = [...list].sort((a, b) => a.days - b.days);
+      }
+
+      const tbody = document.getElementById('sku-tbody');
+      tbody.innerHTML = list.map(r => `
+        <tr class="${r.st.key === 'urgent' ? 'row-urgent' : ''}">
+          <td>
+            <div class="cell-title">
+              <span class="doc-ico">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+              </span>
+              <div>
+                <span class="sku-main">${r.name}</span>
+                <span class="sku-code">${r.code}</span>
+              </div>
+            </div>
+          </td>
+          <td class="num-right">${r.stock}<span class="unit-muted">${r.unit}</span></td>
+          <td class="num-right">${r.daily.toFixed(1)}</td>
+          <td class="num-right">${r.lead}<span class="unit-muted">天</span></td>
+          <td class="formula-val ${r.st.key === 'urgent' ? 'is-urgent' : ''}">${r.days.toFixed(1)}天</td>
+          <td><span class="nt-pill ${r.st.cls}"><span class="nt-pill-dot"></span>${r.st.label}</span></td>
+          <td><span class="nt-pill cat">${r.cat}</span><span>${r.vendor}</span></td>
+          <td class="num-right">${r.price}</td>
+        </tr>
+      `).join('');
+
+      const sumStock = list.reduce((s, r) => s + r.stock, 0);
+      const avgDaily = (list.reduce((s, r) => s + r.daily, 0) / list.length).toFixed(1);
+      const minDays = Math.min(...list.map(r => r.days)).toFixed(1);
+      const urgentCnt = list.filter(r => r.st.key === 'urgent').length;
+
+      document.getElementById('calc-count').textContent = activeView === 'urgent' ? String(list.length) : '186';
+      document.getElementById('calc-sum').textContent = String(sumStock);
+      document.getElementById('calc-avg').textContent = avgDaily;
+      document.getElementById('calc-min').textContent = minDays + '天';
+      document.getElementById('calc-urgent').textContent = String(urgentCnt);
+
+      document.getElementById('filter-toggle-btn').classList.toggle('is-active', activeView === 'urgent');
+      if (window.refreshMosaic) window.refreshMosaic();
+    }
+
+    document.querySelectorAll('.nt-view-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeView = btn.dataset.tab;
+        document.querySelectorAll('.nt-view-tab').forEach(b => b.classList.toggle('active', b === btn));
+        renderTable();
+        if (activeView === 'urgent') {
+          ShellKit.showToast('已筛选「急需订货」视图：共 3 项低于供货周期');
+        } else if (activeView === 'shelf') {
+          ShellKit.showToast('已切换按货架编码分组排序');
+        } else {
+          ShellKit.showToast('已返回全部 186 项在库商品视图');
+        }
+      });
+    });
+
+    function toggleUrgentFilter() {
+      activeView = activeView === 'urgent' ? 'all' : 'urgent';
+      document.querySelectorAll('.nt-view-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === activeView));
+      renderTable();
+      ShellKit.showToast(activeView === 'urgent' ? 'Filter 已开启：仅展示 3 项急需订货商品' : '已清除补货状态筛选');
+    }
+
+    document.getElementById('filter-toggle-btn').addEventListener('click', toggleUrgentFilter);
+    document.getElementById('urgent-pill-btn').addEventListener('click', toggleUrgentFilter);
+
+    function toggleSort() {
+      sortAsc = !sortAsc;
+      document.getElementById('sort-toggle-btn').classList.toggle('is-active', sortAsc);
+      renderTable();
+      ShellKit.showToast(sortAsc ? '已按「可售天数」从低到高排序（最低 1.8天）' : '已恢复门店默认货架顺序');
+    }
+
+    document.getElementById('sort-toggle-btn').addEventListener('click', toggleSort);
+    document.getElementById('quick-sort-pill').addEventListener('click', toggleSort);
+
+    document.getElementById('formula-toggle-btn').addEventListener('click', () => {
+      const wrap = document.getElementById('table-wrap');
+      wrap.classList.toggle('formula-highlight');
+      ShellKit.showToast('Σ 公式列已实时重算：MIN 可售天数 = 1.8天');
+    });
+
+    document.getElementById('collapse-sidebar-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('desktop-canvas').classList.toggle('sidebar-collapsed');
+    });
+
+    document.getElementById('new-row-btn').addEventListener('click', () => {
+      ShellKit.showToast('已在底部新建空白商品记录行');
+    });
+
+    renderTable();
+    ShellKit.enablePrivacyMosaic({ prefixes: ['槐里', '秀兰', '城东', '宏达', '欣荣', '恒丰'] });
+    ShellKit.enableDesktopCursor();
+  </script>
+</body>
+</html>

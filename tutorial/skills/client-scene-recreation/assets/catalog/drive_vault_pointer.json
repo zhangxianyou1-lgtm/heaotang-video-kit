@@ -1,0 +1,497 @@
+{
+  "schema": "heaotang-r6.3-drive-pointer-v1",
+  "generated_at": "2026-11-30T22:43:53+08:00",
+  "vault_rel_path": "02_素材库/和奥堂/R6.3_视频母库",
+  "sentinel": {
+    "schema": "heaotang-r6.3-vault-v1",
+    "account_mask": "24***@qq.com",
+    "root_folder_name": "AI项目归档",
+    "cloud_root_id": "1t9N8Zhs0g_DMG6aV_tfy4UNGw73PSCOR"
+  },
+  "counts": {
+    "template_previews": 24,
+    "real_app_references": 22,
+    "photos": 16,
+    "repo_mapped_total": 62,
+    "wechat_real_refs": 3,
+    "industry_real_refs": 0,
+    "total_vault_files": 304,
+    "total_vault_bytes": 3658003830
+  },
+  "vault_ledgers": {
+    "flow_video": "04_Flow奇观视频素材池/LEDGER_flow_video.csv",
+    "flow_music": "05_FlowMusic_BGM母带库/LEDGER_flow_music.csv"
+  },
+  "wechat_real_refs": [
+    {
+      "filename": "real_wechat_mobile_group_work_02.jpg",
+      "vault_rel_path": "01_真机UI实截母库/手机真微信实截/real_wechat_mobile_group_work_02.jpg",
+      "size_bytes": 54701,
+      "sha256": "daf4aefbd3ff0a2bd3e1132fe1bc2c4536100fdeb1d0554bcccac1783438e004",
+      "width": 471,
+      "height": 1024
+    },
+    {
+      "filename": "real_wechat_mobile_group_casual_01.jpg",
+      "vault_rel_path": "01_真机UI实截母库/手机真微信实截/real_wechat_mobile_group_casual_01.jpg",
+      "size_bytes": 46464,
+      "sha256": "c2aa690c25bdedf07c731c80ae68cd1896f6f34bd1719ad6ac8d6bc5aa8eccf4",
+      "width": 471,
+      "height": 1024
+    },
+    {
+      "filename": "real_wechat_pc_group_01.png",
+      "vault_rel_path": "01_真机UI实截母库/手机真微信实截/real_wechat_pc_group_01.png",
+      "size_bytes": 76668,
+      "sha256": "62bb8af448e61c5145029c6e71c70d561037c68b14d405a3df0c912026f4e347",
+      "width": 1024,
+      "height": 729
+    }
+  ],
+  "industry_real_refs": {
+    "01_零售便利与五金": [],
+    "02_餐饮茶饮咖啡": [],
+    "03_美业理发与到店预约": [],
+    "04_生鲜农产与档口批发": [],
+    "05_家政维修改衣与工单": [],
+    "06_企业微信与飞书Notion桌面表": [],
+    "07_都市轻商业与跨境一人公司": [],
+    "08_主脑第三档IDE与云服务器面板": []
+  },
+  "repo_to_vault_assets": {
+    "tutorial/skills/client-scene-recreation/assets/photos/avatar-advisor.jpg": {
+      "vault_rel_path": "02_高清头像与门店实景标尺/avatar-advisor.jpg",
+      "size_bytes": 80042,
+      "sha256": "4d16a14e2483363516e33ebec35cc7aa85b7b3c9c6587940f926b0a4f808239a",
+      "width": 400,
+      "height": 400
+    },
+    "tutorial/skills/client-scene-recreation/assets/photos/avatar-barber-he.jpg": {
+      "vault_rel_path": "02_高清头像与门店实景标尺/avatar-barber-he.jpg",
+      "size_bytes": 60221,
+      "sha256": "f9ae1f3fa29fe4e1e1947d88446a54df3b46e17e3060f6128fdf9d8a55a14b3c",
+      "width": 400,
+      "height": 400
+    },
+    "tutorial/skills/client-scene-recreation/assets/photos/avatar-barber-jie.jpg": {
+      "vault_rel_path": "02_高清头像与门店实景标尺/avatar-barber-jie.jpg",
+      "size_bytes": 63117,
+      "sha256": "06ef7a20bec203b57f732ebc851dc9adff8969bdb6a885abcbda22e5dc5e68b8",
+      "width": 400,
+      "height": 400
+    },
+    "tutorial/skills/client-scene-recreation/assets/photos/avatar-cat.jpg": {
+      "vault_rel_path": "02_高清头像与门店实景标尺/avatar-cat.jpg",
+      "size_bytes": 77315,
+      "sha256": "200eb886147430ace27f8544aad489bbfab5182bb54915a615fbdefe530c4773",
+      "width": 400,
+      "height": 400
+    },
+    "tutorial/skills/client-scene-recreation/assets/photos/avatar-farmer.jpg": {
+      "vault_rel_path": "02_高清头像与门店实景标尺/avatar-farmer.jpg",
+      "size_bytes": 140398,
+      "sha256": "96aa04b4a43d1f0de0d6d0ede7baf6f3645a0d1acb01eb721506a03f2c54c885",
+      "width": 400,
+      "height": 400
+    },
+    "tutorial/skills/client-scene-recreation/assets/photos/avatar-lotus.jpg": {
+      "vault_rel_path": "02_高清头像与门店实景标尺/avatar-lotus.jpg",
+      "size_bytes": 89027,
+      "sha256": "9f7defada9cecf2307e3ce31234d1497a89bf79757b458b03c5b446d291963c7",
+      "width": 400,
+      "height": 400
+    },
+    "tutorial/skills/client-scene-recreation/assets/photos/avatar-mountain.jpg": {
+      "vault_rel_path": "02_高清头像与门店实景标尺/avatar-mountain.jpg",
+      "size_bytes": 91517,
+      "sha256": "81694bdbd299f73bf06cda6cd106656424b822d46d6b2295ba0ef6e49c303330",
+      "width": 400,
+      "height": 400
+    },
+    "tutorial/skills/client-scene-recreation/assets/photos/avatar-shopkeeper.jpg": {
+      "vault_rel_path": "02_高清头像与门店实景标尺/avatar-shopkeeper.jpg",
+      "size_bytes": 65367,
+      "sha256": "e322630f75b88a461b43e461424066130227368a3691ffbfcb90e2f0e6bbddf7",
+      "width": 400,
+      "height": 400
+    },
+    "tutorial/skills/client-scene-recreation/assets/photos/avatar-tea.jpg": {
+      "vault_rel_path": "02_高清头像与门店实景标尺/avatar-tea.jpg",
+      "size_bytes": 88573,
+      "sha256": "06f1fb6def753c7d19b27cee1e5d5eb171c94693e568e981184323030dd3d66a",
+      "width": 400,
+      "height": 400
+    },
+    "tutorial/skills/client-scene-recreation/assets/photos/avatar-wx-default.jpg": {
+      "vault_rel_path": "02_高清头像与门店实景标尺/avatar-wx-default.jpg",
+      "size_bytes": 14995,
+      "sha256": "6d78915497387045632d2052d7a85619515deef69520d162f040c46c9b7794be",
+      "width": 400,
+      "height": 400
+    },
+    "tutorial/skills/client-scene-recreation/assets/photos/banner-cafe.jpg": {
+      "vault_rel_path": "02_高清头像与门店实景标尺/banner-cafe.jpg",
+      "size_bytes": 351289,
+      "sha256": "9c543e3683f41c38f101188dd6229822cf7501fb906363c775190e6a6ec303b7",
+      "width": 1080,
+      "height": 540
+    },
+    "tutorial/skills/client-scene-recreation/assets/photos/banner-salon.jpg": {
+      "vault_rel_path": "02_高清头像与门店实景标尺/banner-salon.jpg",
+      "size_bytes": 466183,
+      "sha256": "d631b1345f8d466a44cd7592f65c25c52ebc326a697f76ebca373831375457b8",
+      "width": 1080,
+      "height": 540
+    },
+    "tutorial/skills/client-scene-recreation/assets/photos/item-bulb.jpg": {
+      "vault_rel_path": "02_高清头像与门店实景标尺/item-bulb.jpg",
+      "size_bytes": 38075,
+      "sha256": "462f9a85a94dcbb49f944e62dca0663902aa94792d30757e8d7735a3aed7717a",
+      "width": 600,
+      "height": 600
+    },
+    "tutorial/skills/client-scene-recreation/assets/photos/item-latte.jpg": {
+      "vault_rel_path": "02_高清头像与门店实景标尺/item-latte.jpg",
+      "size_bytes": 90944,
+      "sha256": "1a1702da450e55d54fa4663d446fc4f74b041f104ea3a8751d75f5b97cbd387c",
+      "width": 600,
+      "height": 600
+    },
+    "tutorial/skills/client-scene-recreation/assets/photos/item-water.jpg": {
+      "vault_rel_path": "02_高清头像与门店实景标尺/item-water.jpg",
+      "size_bytes": 89405,
+      "sha256": "14383360e0057509e919dfbbbe41d3b8fda1e3b4e8abf296bfabaec0b28c17da",
+      "width": 600,
+      "height": 600
+    },
+    "tutorial/skills/client-scene-recreation/assets/photos/slip-handwritten.jpg": {
+      "vault_rel_path": "02_高清头像与门店实景标尺/slip-handwritten.jpg",
+      "size_bytes": 416900,
+      "sha256": "1e7b2613de49257722ab2f39344bfb93134ec787fd8ded3ffc13b0747475b385",
+      "width": 1080,
+      "height": 720
+    },
+    "tutorial/skills/client-scene-recreation/assets/real-app-references/01_weui_home_overview.png": {
+      "vault_rel_path": "01_真机UI实截母库/官方组件库真机参考/01_weui_home_overview.png",
+      "size_bytes": 256669,
+      "sha256": "3cdbd107d9352660819482e6cc0331d49c2d98028aba3bc6b9f93b53b942724b",
+      "width": 1290,
+      "height": 2796
+    },
+    "tutorial/skills/client-scene-recreation/assets/real-app-references/02_weui_form_cells_input.png": {
+      "vault_rel_path": "01_真机UI实截母库/官方组件库真机参考/02_weui_form_cells_input.png",
+      "size_bytes": 411467,
+      "sha256": "b39fa9950f26b03bd42c6a5cca80c161414a06da50b5b15f8ca06ad2aba40dea",
+      "width": 1290,
+      "height": 2796
+    },
+    "tutorial/skills/client-scene-recreation/assets/real-app-references/03_weui_list_cells_swipe.png": {
+      "vault_rel_path": "01_真机UI实截母库/官方组件库真机参考/03_weui_list_cells_swipe.png",
+      "size_bytes": 401654,
+      "sha256": "82e886786d2e68adc84a3a6f5f34cf6a144816fa2a96de93287f28edb4b147a8",
+      "width": 1290,
+      "height": 2796
+    },
+    "tutorial/skills/client-scene-recreation/assets/real-app-references/04_weui_msg_success_result.png": {
+      "vault_rel_path": "01_真机UI实截母库/官方组件库真机参考/04_weui_msg_success_result.png",
+      "size_bytes": 196421,
+      "sha256": "9f9941701ba33860d1a58bab7b6adb143953a6fd6ca278a4222c5444e2a69c67",
+      "width": 1290,
+      "height": 2796
+    },
+    "tutorial/skills/client-scene-recreation/assets/real-app-references/05_weui_half_screen_dialog.png": {
+      "vault_rel_path": "01_真机UI实截母库/官方组件库真机参考/05_weui_half_screen_dialog.png",
+      "size_bytes": 622831,
+      "sha256": "c01eeb4066f1c102c2496cc6ffce325e383deb5843e189f1dd083304f8081705",
+      "width": 1290,
+      "height": 2796
+    },
+    "tutorial/skills/client-scene-recreation/assets/real-app-references/06_weui_actionsheet_menu.png": {
+      "vault_rel_path": "01_真机UI实截母库/官方组件库真机参考/06_weui_actionsheet_menu.png",
+      "size_bytes": 137228,
+      "sha256": "f14141a271670546cef65216a80e3d813abfe46b81cddb361956e484f6945ff2",
+      "width": 1290,
+      "height": 2796
+    },
+    "tutorial/skills/client-scene-recreation/assets/real-app-references/07_weui_preview_bill_receipt.png": {
+      "vault_rel_path": "01_真机UI实截母库/官方组件库真机参考/07_weui_preview_bill_receipt.png",
+      "size_bytes": 394294,
+      "sha256": "5c2455f9136e2542028ee0e62f6de9f453cbf2ba26e87ad2b9f6540660fd3b7e",
+      "width": 1290,
+      "height": 2796
+    },
+    "tutorial/skills/client-scene-recreation/assets/real-app-references/08_vant_product_card.png": {
+      "vault_rel_path": "01_真机UI实截母库/官方组件库真机参考/08_vant_product_card.png",
+      "size_bytes": 179314,
+      "sha256": "c6868a29efa337925870afa09f0adb848f9c484a5cdf6fce055915122db9bb22",
+      "width": 1290,
+      "height": 2796
+    },
+    "tutorial/skills/client-scene-recreation/assets/real-app-references/09_vant_submit_bar_checkout.png": {
+      "vault_rel_path": "01_真机UI实截母库/官方组件库真机参考/09_vant_submit_bar_checkout.png",
+      "size_bytes": 323774,
+      "sha256": "204c73abad706aa5eea4a6fd9167c9097841ef80d4e087254e97e33fe4e3370a",
+      "width": 1290,
+      "height": 2796
+    },
+    "tutorial/skills/client-scene-recreation/assets/real-app-references/10_vant_goods_action_bar.png": {
+      "vault_rel_path": "01_真机UI实截母库/官方组件库真机参考/10_vant_goods_action_bar.png",
+      "size_bytes": 401744,
+      "sha256": "351df8b604946e12d35bec267f52858c9a70ffafe497dce743a16645b27ae203",
+      "width": 1290,
+      "height": 2796
+    },
+    "tutorial/skills/client-scene-recreation/assets/real-app-references/11_vant_tree_select_sidebar.png": {
+      "vault_rel_path": "01_真机UI实截母库/官方组件库真机参考/11_vant_tree_select_sidebar.png",
+      "size_bytes": 212017,
+      "sha256": "01fbd4871f1e693697a45c4bb49c034ed8f1459bc14214c5f61e7f1542544102",
+      "width": 1290,
+      "height": 2796
+    },
+    "tutorial/skills/client-scene-recreation/assets/real-app-references/12_vant_coupon_sheet_drawer.png": {
+      "vault_rel_path": "01_真机UI实截母库/官方组件库真机参考/12_vant_coupon_sheet_drawer.png",
+      "size_bytes": 232553,
+      "sha256": "0c909aa579d6121e65340de095aa6f5c9bb581f7fde673d785406c4c994a53b1",
+      "width": 1290,
+      "height": 2796
+    },
+    "tutorial/skills/client-scene-recreation/assets/real-app-references/13_vant_address_edit_form.png": {
+      "vault_rel_path": "01_真机UI实截母库/官方组件库真机参考/13_vant_address_edit_form.png",
+      "size_bytes": 145567,
+      "sha256": "59a0b5b2a631ab7417159219b9687bbd4206a03fe58949c9289fca3f32447cba",
+      "width": 1290,
+      "height": 2796
+    },
+    "tutorial/skills/client-scene-recreation/assets/real-app-references/14_tdesign_miniprogram_overview.png": {
+      "vault_rel_path": "01_真机UI实截母库/官方组件库真机参考/14_tdesign_miniprogram_overview.png",
+      "size_bytes": 178788,
+      "sha256": "815cf52233964bdb83a71ea5f4b0e2b4697d785fc609202de92066bd51139010",
+      "width": 2880,
+      "height": 1920
+    },
+    "tutorial/skills/client-scene-recreation/assets/real-app-references/15_tdesign_sidebar_category_grid.png": {
+      "vault_rel_path": "01_真机UI实截母库/官方组件库真机参考/15_tdesign_sidebar_category_grid.png",
+      "size_bytes": 234928,
+      "sha256": "24e4ec2e92a4ac27b71fb237832b6e67472791b0f04d1b73e17da8423b104d4f",
+      "width": 1290,
+      "height": 2796
+    },
+    "tutorial/skills/client-scene-recreation/assets/real-app-references/16_tdesign_calendar_booking_sheet.png": {
+      "vault_rel_path": "01_真机UI实截母库/官方组件库真机参考/16_tdesign_calendar_booking_sheet.png",
+      "size_bytes": 272951,
+      "sha256": "45205b12504352e622e7053bd08da355b5298b328486ce05856a9a359b38f381",
+      "width": 1290,
+      "height": 2796
+    },
+    "tutorial/skills/client-scene-recreation/assets/real-app-references/17_tdesign_upload_ocr_progress.png": {
+      "vault_rel_path": "01_真机UI实截母库/官方组件库真机参考/17_tdesign_upload_ocr_progress.png",
+      "size_bytes": 470791,
+      "sha256": "9034a51b45ae2ecbce56ae9e803f47c9cb6694c23a12fb895b1addbbd3d4e647",
+      "width": 1290,
+      "height": 2796
+    },
+    "tutorial/skills/client-scene-recreation/assets/real-app-references/18_nutui_jd_sidenavbar_spec.png": {
+      "vault_rel_path": "01_真机UI实截母库/官方组件库真机参考/18_nutui_jd_sidenavbar_spec.png",
+      "size_bytes": 269742,
+      "sha256": "7aa5b8a48b4a37e0463bd20d50b6803cf718b95c0d7dc351e6eb1a398859623f",
+      "width": 2160,
+      "height": 1440
+    },
+    "tutorial/skills/client-scene-recreation/assets/real-app-references/19_nutui_jd_form_simulator.png": {
+      "vault_rel_path": "01_真机UI实截母库/官方组件库真机参考/19_nutui_jd_form_simulator.png",
+      "size_bytes": 386986,
+      "sha256": "29eb3663d546b9bcf09975aab44520589a5555fff09a9976bfc0bcc8069a487e",
+      "width": 2880,
+      "height": 1920
+    },
+    "tutorial/skills/client-scene-recreation/assets/real-app-references/20_antd_protable_query_spec.png": {
+      "vault_rel_path": "01_真机UI实截母库/官方组件库真机参考/20_antd_protable_query_spec.png",
+      "size_bytes": 363918,
+      "sha256": "c14164f810fb4b09c66f75fb32271bc759fb7eb268f191ad1284c10093ea5464",
+      "width": 2160,
+      "height": 1440
+    },
+    "tutorial/skills/client-scene-recreation/assets/real-app-references/21_antd_table_cn_tags_actions.png": {
+      "vault_rel_path": "01_真机UI实截母库/官方组件库真机参考/21_antd_table_cn_tags_actions.png",
+      "size_bytes": 264117,
+      "sha256": "bd0f4d16f0df9ce746162487b798751a9e6c7e31ad860360b08b4b98b52934c7",
+      "width": 2160,
+      "height": 1440
+    },
+    "tutorial/skills/client-scene-recreation/assets/real-app-references/22_element_plus_erp_status_table.png": {
+      "vault_rel_path": "01_真机UI实截母库/官方组件库真机参考/22_element_plus_erp_status_table.png",
+      "size_bytes": 506332,
+      "sha256": "5bcbc0349f1a0e74dcc870d3bc5a2cfab3691894fbfc88cf93d6f9cee2e53927",
+      "width": 2880,
+      "height": 1920
+    },
+    "tutorial/skills/client-scene-recreation/assets/template-previews/00_overview_desktop_workbenches.jpg": {
+      "vault_rel_path": "01_真机UI实截母库/母版标准答案预览/00_overview_desktop_workbenches.jpg",
+      "size_bytes": 983378,
+      "sha256": "a34f8affd3fb8f78760913536738a437506615e1f2e214aefaa2cc8a4bb027be",
+      "width": 2324,
+      "height": 1534
+    },
+    "tutorial/skills/client-scene-recreation/assets/template-previews/00_overview_miniprograms.jpg": {
+      "vault_rel_path": "01_真机UI实截母库/母版标准答案预览/00_overview_miniprograms.jpg",
+      "size_bytes": 1484265,
+      "sha256": "2e4ce27c22254dd5ede9a44898a2caf228892b97317e3fab2e460e8b54e5ea1b",
+      "width": 2440,
+      "height": 2376
+    },
+    "tutorial/skills/client-scene-recreation/assets/template-previews/00_overview_wechat_and_pay.jpg": {
+      "vault_rel_path": "01_真机UI实截母库/母版标准答案预览/00_overview_wechat_and_pay.jpg",
+      "size_bytes": 492945,
+      "sha256": "dfd50bcf0539f2e3348e962f456c498675ac2361739a70066ab8b048f84852cb",
+      "width": 2344,
+      "height": 2300
+    },
+    "tutorial/skills/client-scene-recreation/assets/template-previews/01_wechat_group_morning_report.png": {
+      "vault_rel_path": "01_真机UI实截母库/母版标准答案预览/01_wechat_group_morning_report.png",
+      "size_bytes": 279767,
+      "sha256": "713649c72a215f4733448dd867091d0eb06236f1ab61dac1300fa41b3bb06d9f",
+      "width": 1080,
+      "height": 1920
+    },
+    "tutorial/skills/client-scene-recreation/assets/template-previews/02_wechat_service_notification.png": {
+      "vault_rel_path": "01_真机UI实截母库/母版标准答案预览/02_wechat_service_notification.png",
+      "size_bytes": 141347,
+      "sha256": "62976e76fc56d43cbeb9d35a95f9455e82e48a957524634359a4178f6b1a3c22",
+      "width": 1080,
+      "height": 1920
+    },
+    "tutorial/skills/client-scene-recreation/assets/template-previews/03_wechat_customer_chat_quote.png": {
+      "vault_rel_path": "01_真机UI实截母库/母版标准答案预览/03_wechat_customer_chat_quote.png",
+      "size_bytes": 317635,
+      "sha256": "a0a70105647c8e089159af7418a7719c2e51020837f61f3be15c2a645480db78",
+      "width": 1080,
+      "height": 1920
+    },
+    "tutorial/skills/client-scene-recreation/assets/template-previews/04_pay_personal_chat_bubble.png": {
+      "vault_rel_path": "01_真机UI实截母库/母版标准答案预览/04_pay_personal_chat_bubble.png",
+      "size_bytes": 176667,
+      "sha256": "8360cb3049872bd4078d8ca87d24c318adf8605be7cd0d335e001820f890a1bd",
+      "width": 1080,
+      "height": 1920
+    },
+    "tutorial/skills/client-scene-recreation/assets/template-previews/05_pay_personal_pending.png": {
+      "vault_rel_path": "01_真机UI实截母库/母版标准答案预览/05_pay_personal_pending.png",
+      "size_bytes": 78206,
+      "sha256": "81a811d407d03b658028c29db396a2d4bcad2305a596a94c973d7203afd1c2e9",
+      "width": 1080,
+      "height": 1920
+    },
+    "tutorial/skills/client-scene-recreation/assets/template-previews/06_pay_personal_done.png": {
+      "vault_rel_path": "01_真机UI实截母库/母版标准答案预览/06_pay_personal_done.png",
+      "size_bytes": 82669,
+      "sha256": "f1882365f67beeed9b6117058d369e718f688e3997ff751954eb2810089e9efa",
+      "width": 1080,
+      "height": 1920
+    },
+    "tutorial/skills/client-scene-recreation/assets/template-previews/07_pay_mp_cashier_sheet.png": {
+      "vault_rel_path": "01_真机UI实截母库/母版标准答案预览/07_pay_mp_cashier_sheet.png",
+      "size_bytes": 178148,
+      "sha256": "300d7bd5409063d1031967d9c9be14189c7c82cdaa4146fa628c94a7de6ab68a",
+      "width": 1080,
+      "height": 1920
+    },
+    "tutorial/skills/client-scene-recreation/assets/template-previews/08_pay_mp_result_paid.png": {
+      "vault_rel_path": "01_真机UI实截母库/母版标准答案预览/08_pay_mp_result_paid.png",
+      "size_bytes": 44344,
+      "sha256": "d6bd6c322b665d4cef08ea6081b59ff04a550d3bbd73dbbde676a9b1dbe08f1c",
+      "width": 1080,
+      "height": 1920
+    },
+    "tutorial/skills/client-scene-recreation/assets/template-previews/09_pay_mp_merchant_order.png": {
+      "vault_rel_path": "01_真机UI实截母库/母版标准答案预览/09_pay_mp_merchant_order.png",
+      "size_bytes": 226279,
+      "sha256": "c4c745a7f2633dd1e204a28b9835c2a8beb14fa729db63a7c6de717350cdc68c",
+      "width": 1080,
+      "height": 1920
+    },
+    "tutorial/skills/client-scene-recreation/assets/template-previews/10_mp_salon_booking.png": {
+      "vault_rel_path": "01_真机UI实截母库/母版标准答案预览/10_mp_salon_booking.png",
+      "size_bytes": 685469,
+      "sha256": "0f6a8c841ec45a4b0c9d83241bc63621a7f2efe9d6ee2a2a37253dd6d144a767",
+      "width": 1080,
+      "height": 1920
+    },
+    "tutorial/skills/client-scene-recreation/assets/template-previews/11_mp_retail_shelf.png": {
+      "vault_rel_path": "01_真机UI实截母库/母版标准答案预览/11_mp_retail_shelf.png",
+      "size_bytes": 331738,
+      "sha256": "c55f7ff541384233212c142ee69aecd3916d4e88fa3f97e90c8916d18b0485d2",
+      "width": 1080,
+      "height": 1920
+    },
+    "tutorial/skills/client-scene-recreation/assets/template-previews/12_mp_cafe_order.png": {
+      "vault_rel_path": "01_真机UI实截母库/母版标准答案预览/12_mp_cafe_order.png",
+      "size_bytes": 513072,
+      "sha256": "25665461afa9b8321bc200114d9d534c59ebb06220fdc3f364e293e1f693f580",
+      "width": 1080,
+      "height": 1920
+    },
+    "tutorial/skills/client-scene-recreation/assets/template-previews/13_mp_cafe_closeout.png": {
+      "vault_rel_path": "01_真机UI实截母库/母版标准答案预览/13_mp_cafe_closeout.png",
+      "size_bytes": 464202,
+      "sha256": "1e356475ae3dc466bb5ba3a31c61e16992197847ef3991e91a8ce413ae190c3e",
+      "width": 1080,
+      "height": 1920
+    },
+    "tutorial/skills/client-scene-recreation/assets/template-previews/14_mp_agri_voice_ledger.png": {
+      "vault_rel_path": "01_真机UI实截母库/母版标准答案预览/14_mp_agri_voice_ledger.png",
+      "size_bytes": 515972,
+      "sha256": "4b8297eca51cc5dcb630add8cfa458c7415aa7ca5632a289b90f0cc630796378",
+      "width": 1080,
+      "height": 1920
+    },
+    "tutorial/skills/client-scene-recreation/assets/template-previews/15_mp_photo_ocr_slip.png": {
+      "vault_rel_path": "01_真机UI实截母库/母版标准答案预览/15_mp_photo_ocr_slip.png",
+      "size_bytes": 1007915,
+      "sha256": "ebd259438b88a9d43897ba343f4d87f8f6f6d52652ba6d798a761584c328df0c",
+      "width": 1080,
+      "height": 1920
+    },
+    "tutorial/skills/client-scene-recreation/assets/template-previews/16_mp_repair_workorder.png": {
+      "vault_rel_path": "01_真机UI实截母库/母版标准答案预览/16_mp_repair_workorder.png",
+      "size_bytes": 385982,
+      "sha256": "36f2424eda2f5b2b9f6a609c1f66f34b65f84da5dbe93422b79828788e5521db",
+      "width": 1080,
+      "height": 1920
+    },
+    "tutorial/skills/client-scene-recreation/assets/template-previews/17_desktop_notion_database.png": {
+      "vault_rel_path": "01_真机UI实截母库/母版标准答案预览/17_desktop_notion_database.png",
+      "size_bytes": 330231,
+      "sha256": "01884264806e8f95904470760a4ba9274d2a46b9aaeb7899511aeda7a65a0f6b",
+      "width": 1080,
+      "height": 1920
+    },
+    "tutorial/skills/client-scene-recreation/assets/template-previews/18_desktop_feishu_bitable.png": {
+      "vault_rel_path": "01_真机UI实截母库/母版标准答案预览/18_desktop_feishu_bitable.png",
+      "size_bytes": 354519,
+      "sha256": "449fd3baa05cc697d7f9209443e0501872ebed5bc74fd4f8cdefd3363293e821",
+      "width": 1080,
+      "height": 1920
+    },
+    "tutorial/skills/client-scene-recreation/assets/template-previews/19_desktop_qiwei_scrm.png": {
+      "vault_rel_path": "01_真机UI实截母库/母版标准答案预览/19_desktop_qiwei_scrm.png",
+      "size_bytes": 304798,
+      "sha256": "a9a4e633afed8b6c7eeee19ee681a0a9087a3f4cd09961a3aa14b3ee803de973",
+      "width": 1080,
+      "height": 1920
+    },
+    "tutorial/skills/client-scene-recreation/assets/template-previews/20_lego_combinatorial_3seeds.jpg": {
+      "vault_rel_path": "01_真机UI实截母库/母版标准答案预览/20_lego_combinatorial_3seeds.jpg",
+      "size_bytes": 578863,
+      "sha256": "8d27872fb33d60a9cce4011547e0e020e7ebd2078d785c55096ec111bfe97239",
+      "width": 2340,
+      "height": 1560
+    },
+    "tutorial/skills/client-scene-recreation/assets/template-previews/21_mp_morning_checkoff.png": {
+      "vault_rel_path": "01_真机UI实截母库/母版标准答案预览/21_mp_morning_checkoff.png",
+      "size_bytes": 469968,
+      "sha256": "781a82b9a5c6766f987e0efdccf19cd28d4dee2e9b7f79fc6d7b123fd1332f11",
+      "width": 1080,
+      "height": 1920
+    }
+  }
+}

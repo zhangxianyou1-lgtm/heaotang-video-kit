@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="zh-CN" data-device="mobile">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1080,height=1920,initial-scale=1">
+  <title>小程序商户微信支付 · 收银台与结果回跳</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #f6f7f9;
+      color: #191919;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", sans-serif;
+      font-size: 29px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      cursor: none;
+    }
+    button {
+      font: inherit;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      cursor: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #app {
+      width: 1080px;
+      height: 1920px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Shared Mini-Program Store Order Body (sheet & merchant states) */
+    .mp-body {
+      flex: 1;
+      padding: 28px 32px 190px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      overflow: hidden;
+      background: #f6f7f9;
+    }
+    .mp-card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 32px 34px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04);
+    }
+    .mp-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 16px;
+      border-radius: 8px;
+      font-size: 24px;
+      font-weight: 600;
+      background: #fff3eb;
+      color: #ea580c;
+    }
+    .mp-tag.is-green {
+      background: #e8f8ef;
+      color: #07c160;
+    }
+
+    /* Store Info Header inside Order Page */
+    .mp-store-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .mp-store-title {
+      font-size: 34px;
+      font-weight: 700;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .mp-store-sub {
+      margin-top: 8px;
+      font-size: 26px;
+      color: #6b7280;
+    }
+    .mp-circle-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+    .mp-circle-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #f3f4f6;
+      color: #1f2937;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Product SKU List */
+    .mp-section-title {
+      font-size: 31px;
+      font-weight: 700;
+      color: #111827;
+      padding-bottom: 22px;
+      border-bottom: 1px solid #f0f2f5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mp-sku-list {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding-top: 24px;
+    }
+    .mp-sku-item {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+    .mp-sku-thumb {
+      width: 112px;
+      height: 112px;
+      border-radius: 16px;
+      object-fit: cover;
+      background: #f3f4f6;
+      border: 1px solid #eef0f4;
+      flex-shrink: 0;
+      display: block;
+    }
+    .mp-sku-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .mp-sku-name {
+      font-size: 30px;
+      font-weight: 600;
+      color: #111827;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mp-sku-spec {
+      margin-top: 6px;
+      font-size: 25px;
+      color: #6b7280;
+    }
+    .mp-sku-price {
+      font-size: 33px;
+      font-weight: 700;
+      color: #111827;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .mp-total-bar {
+      margin-top: 26px;
+      padding-top: 24px;
+      border-top: 1px dashed #e5e7eb;
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-end;
+      gap: 12px;
+      font-size: 28px;
+      color: #4b5563;
+    }
+    .mp-total-bar strong {
+      font-size: 40px;
+      font-weight: 700;
+      color: #111827;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sticky Bottom Checkout Bar (underneath cashier sheet on step=sheet) */
+    .mp-checkout-dock {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 154px;
+      padding: 0 36px;
+      background: #ffffff;
+      border-top: 1px solid #ebedf0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mp-checkout-sum {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      font-size: 28px;
+      color: #4b5563;
+    }
+    .mp-checkout-sum strong {
+      font-size: 48px;
+      font-weight: 700;
+      color: #111827;
+      font-variant-numeric: tabular-nums;
+    }
+    .mp-pay-trigger {
+      height: 96px;
+      padding: 0 54px;
+      border-radius: 48px;
+      background: #07c160;
+      color: #ffffff;
+      font-size: 33px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* Half-Screen WeChat Pay Cashier Sheet (step=sheet) */
+    .wxpay-mask {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.52);
+      display: flex;
+      align-items: flex-end;
+      z-index: 40;
+    }
+    .wxpay-mask[hidden] {
+      display: none;
+    }
+    .wxpay-sheet {
+      width: 100%;
+      background: #ffffff;
+      border-radius: 34px 34px 0 0;
+      padding: 36px 48px 72px;
+      box-shadow: 0 -14px 48px rgba(0, 0, 0, 0.16);
+      position: relative;
+    }
+    .wxpay-sheet-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      height: 62px;
+    }
+    .wxpay-close {
+      width: 60px;
+      height: 60px;
+      display: grid;
+      place-items: center;
+      color: #191919;
+      margin-left: -10px;
+    }
+    .wxpay-brand {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 34px;
+      font-weight: 600;
+      color: #191919;
+      white-space: nowrap;
+    }
+    .wxpay-pwd-hint {
+      font-size: 27px;
+      color: #576b95;
+      font-weight: 500;
+    }
+    .wxpay-merchant-name {
+      margin-top: 44px;
+      text-align: center;
+      font-size: 35px;
+      font-weight: 500;
+      color: #191919;
+    }
+    .wxpay-sheet-amount {
+      margin-top: 16px;
+      text-align: center;
+      font-family: "WeChat Sans Std", "DIN Alternate", Arial, "Segoe UI", sans-serif;
+      font-size: 94px;
+      font-weight: 700;
+      line-height: 1.18;
+      color: #111111;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -1.2px;
+    }
+    .wxpay-sheet-amount .sheet-yen {
+      font-size: 64px;
+      font-weight: 600;
+      margin-right: 10px;
+    }
+    .wxpay-method-row {
+      margin-top: 48px;
+      padding: 34px 4px;
+      border-top: 1px solid #ededed;
+      border-bottom: 1px solid #ededed;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 31px;
+    }
+    .wxpay-method-key {
+      color: #7f7f7f;
+    }
+    .wxpay-method-val {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #191919;
+      font-weight: 500;
+    }
+    .wxpay-confirm-btn {
+      margin-top: 56px;
+      width: 100%;
+      height: 112px;
+      border-radius: 18px;
+      background: #07c160;
+      color: #ffffff;
+      font-size: 36px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+    }
+    .wxpay-spinner {
+      width: 38px;
+      height: 38px;
+      border: 4px solid rgba(255, 255, 255, 0.34);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: mp-spin 0.65s linear infinite;
+    }
+    @keyframes mp-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Standalone White WeChat Pay Merchant Result Screen (step=paid, exact 1080x1920 reference match) */
+    .wxpay-standalone-result {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      background: #ffffff;
+      color: #111111;
+      overflow: hidden;
+    }
+    .wxpay-result-statusbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+    }
+    .wxpay-result-heading {
+      position: absolute;
+      top: 8.3%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      white-space: nowrap;
+    }
+    .wxpay-result-heading h1 {
+      font-size: 48px;
+      line-height: 1.3;
+      font-weight: 500;
+      color: #07b75b;
+      margin: 0;
+    }
+    .wxpay-result-merchant {
+      position: absolute;
+      top: 19%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 46px;
+      line-height: 1.3;
+      font-weight: 400;
+      color: #252525;
+      white-space: nowrap;
+    }
+    .wxpay-result-amount {
+      position: absolute;
+      top: 25%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font: 600 132px/1.25 Arial, "Helvetica Neue", "Segoe UI", sans-serif;
+      letter-spacing: -2.6px;
+      color: #080808;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .wxpay-result-amount .paid-yen {
+      font-size: 95px;
+      margin-right: 16px;
+      letter-spacing: 0;
+    }
+    .wxpay-result-return {
+      position: absolute;
+      top: 86.2%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 46%;
+      height: 5.5%;
+      border: 0;
+      border-radius: 18px;
+      background: #f2f2f2;
+      color: #161616;
+      font-size: 48px;
+      font-weight: 500;
+      line-height: 1.3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wxpay-result-return:active {
+      background: #e6e6e6;
+    }
+
+    /* Merchant Mini-Program Order Detail / Self-Pickup Page (step=merchant) */
+    .mp-pickup-hero {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 36px 36px 32px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04);
+      text-align: center;
+    }
+    .mp-pickup-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 34px;
+      font-weight: 700;
+      color: #07c160;
+    }
+    .mp-pickup-code-label {
+      margin-top: 22px;
+      font-size: 26px;
+      color: #6b7280;
+    }
+    .mp-pickup-code {
+      margin-top: 6px;
+      font-family: "DIN Alternate", "Segoe UI", Arial, sans-serif;
+      font-size: 84px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: #111827;
+      line-height: 1.15;
+    }
+    .mp-pickup-tip {
+      margin-top: 14px;
+      font-size: 26px;
+      color: #4b5563;
+    }
+    .mp-pickup-actions {
+      margin-top: 28px;
+      padding-top: 26px;
+      border-top: 1px solid #f0f2f5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+    }
+    .mp-meta-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding-top: 22px;
+    }
+    .mp-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 27px;
+    }
+    .mp-meta-row span:first-child {
+      color: #6b7280;
+    }
+    .mp-meta-row span:last-child {
+      color: #111827;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+    .mp-finish-pickup-btn {
+      height: 82px;
+      padding: 0 34px;
+      border-radius: 14px;
+      background: #07c160;
+      color: #ffffff;
+      font-size: 28px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .mp-finish-pickup-btn.is-picked {
+      background: #f3f4f6;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script src="../../shells/chrome-kit.js"></script>
+  <script src="./phone-statusbars.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const params = new URLSearchParams(window.location.search);
+      const osMode = params.get('os') === 'ios' ? 'ios' : 'android';
+      let currentStep = ['sheet', 'paid', 'merchant'].includes(params.get('step')) ? params.get('step') : 'sheet';
+      let sheetOpen = true;
+      let isPaying = false;
+      let isPickedUp = false;
+
+      const ORDER_ITEMS = [
+        {
+          name: '农夫山泉饮用天然水 550ml*12瓶',
+          spec: '整提半箱装 · 数量 ×1',
+          price: '19.60',
+          photo: '../../photos/item-water.jpg'
+        },
+        {
+          name: '公牛 E27 螺口 LED 球泡灯 15W',
+          spec: '6500K 正白光 · 数量 ×1',
+          price: '15.00',
+          photo: '../../photos/item-bulb.jpg'
+        },
+        {
+          name: '现萃冰拿铁（大杯·少冰）',
+          spec: '门店鲜奶现制 · 数量 ×1',
+          price: '13.90',
+          photo: '../../photos/item-latte.jpg'
+        }
+      ];
+
+      const TOTAL_AMOUNT = ORDER_ITEMS.reduce((acc, item) => acc + Math.round(parseFloat(item.price) * 100), 0);
+      const TOTAL_STR = (TOTAL_AMOUNT / 100).toFixed(2); // 48.50
+
+      function renderOSBar(bg) {
+        if (osMode === 'ios') {
+          return PhoneBars.renderIOSBar({ time: '09:41', theme: 'light', bg });
+        }
+        return PhoneBars.renderAndroidBar({ time: '09:41', battery: 81, bg });
+      }
+
+      function wechatPayBubbleSvg(size) {
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 32 32" style="display:block;flex-shrink:0;" aria-hidden="true">
+            <path fill="#07b75b" d="M16 2C7.7 2 1 7.5 1 14.3c0 3.4 1.7 6.5 4.5 8.8L4 29l6.1-3.3c1.8.6 3.8.9 5.9.9 8.3 0 15-5.5 15-12.3S24.3 2 16 2Z"/>
+            <path fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m7.5 13.5 5.2 4.2L26 9.5"/>
+          </svg>`;
+      }
+
+      function renderSkuListHtml(labelPrefix) {
+        const rows = ORDER_ITEMS.map(item => `
+          <div class="mp-sku-item">
+            <img class="mp-sku-thumb" src="${item.photo}" alt="${item.name}">
+            <div class="mp-sku-info">
+              <div class="mp-sku-name">${item.name}</div>
+              <div class="mp-sku-spec">${item.spec}</div>
+            </div>
+            <div class="mp-sku-price">¥${item.price}</div>
+          </div>`).join('');
+
+        return `
+          <section class="mp-card">
+            <div class="mp-section-title">
+              <span>商品明细</span>
+              <span style="font-size:26px;color:#6b7280;font-weight:500;">共 ${ORDER_ITEMS.length} 件</span>
+            </div>
+            <div class="mp-sku-list">${rows}</div>
+            <div class="mp-total-bar">
+              <span>${labelPrefix}</span>
+              <strong>¥${TOTAL_STR}</strong>
+            </div>
+          </section>`;
+      }
+
+      function renderSheetStep() {
+        return `
+          ${renderOSBar('#ffffff')}
+          ${PhoneBars.renderWeChatCapsule({ title: '确认订单', bg: '#ffffff', textColor: '#111111', showBack: true })}
+
+          <main class="mp-body">
+            <section class="mp-card">
+              <div class="mp-store-row">
+                <div>
+                  <div class="mp-store-title">
+                    <span class="mp-tag">到店自提</span>
+                    <span><span data-mosaic>槐里</span>便利（<span data-mosaic>梧桐</span>街店）</span>
+                  </div>
+                  <div class="mp-store-sub">距您 180m · 付款后约 8 分钟备齐货品</div>
+                </div>
+                <div class="mp-circle-actions">
+                  <span class="mp-circle-btn" aria-hidden="true">${ShellKit.icon('location', 34, '#1f2937')}</span>
+                </div>
+              </div>
+            </section>
+
+            ${renderSkuListHtml('小计')}
+
+            <section class="mp-card">
+              <div class="mp-store-row">
+                <span style="color:#6b7280;font-size:28px;">预留自提电话</span>
+                <span style="color:#111827;font-weight:600;font-size:29px;">13851926920</span>
+              </div>
+            </section>
+          </main>
+
+          <footer class="mp-checkout-dock">
+            <div class="mp-checkout-sum">
+              <span>待支付</span>
+              <strong>¥${TOTAL_STR}</strong>
+            </div>
+            <button type="button" class="mp-pay-trigger" data-action="reopen-sheet">
+              <span>立即支付</span>
+            </button>
+          </footer>
+
+          <div class="wxpay-mask" ${sheetOpen ? '' : 'hidden'} role="dialog" aria-modal="true" aria-label="微信支付收银台">
+            <section class="wxpay-sheet">
+              <div class="wxpay-sheet-top">
+                <button type="button" class="wxpay-close" data-action="close-sheet" aria-label="关闭收银台">
+                  <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
+                    <path d="M18 6 6 18M6 6l12 12"/>
+                  </svg>
+                </button>
+                <div class="wxpay-brand">
+                  ${wechatPayBubbleSvg(42)}
+                  <span>微信支付</span>
+                </div>
+                <span class="wxpay-pwd-hint">使用密码</span>
+              </div>
+
+              <div class="wxpay-merchant-name"><span data-mosaic>槐里</span>便利</div>
+              <div class="wxpay-sheet-amount"><span class="sheet-yen">¥</span>${TOTAL_STR}</div>
+
+              <div class="wxpay-method-row">
+                <span class="wxpay-method-key">付款方式</span>
+                <span class="wxpay-method-val">
+                  <svg width="38" height="38" viewBox="0 0 32 32" aria-hidden="true">
+                    <circle cx="16" cy="16" r="14" fill="#f59e0b"/>
+                    <path d="M11.5 11h9M11.5 15.5h9M16 11v11M12.5 10l3.5 3.5 3.5-3.5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span>零钱</span>
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m9 6 6 6-6 6"/>
+                  </svg>
+                </span>
+              </div>
+
+              <button type="button" class="wxpay-confirm-btn" id="btn-confirm-pay" data-action="confirm-pay">
+                ${isPaying ? '<span class="wxpay-spinner" aria-hidden="true"></span><span>正在支付...</span>' : '<span>确认支付</span>'}
+              </button>
+            </section>
+          </div>`;
+      }
+
+      function renderPaidStep() {
+        return `
+          <section class="wxpay-standalone-result" aria-label="微信支付成功">
+            <div class="wxpay-result-statusbar">
+              ${renderOSBar('#ffffff')}
+            </div>
+
+            <div class="wxpay-result-heading">
+              ${wechatPayBubbleSvg(57)}
+              <h1>支付成功</h1>
+            </div>
+
+            <div class="wxpay-result-merchant"><span data-mosaic>槐里</span>便利</div>
+
+            <div class="wxpay-result-amount"><span class="paid-yen">¥</span>${TOTAL_STR}</div>
+
+            <button type="button" class="wxpay-result-return" id="btn-return-merchant" data-action="return-merchant">返回商家</button>
+          </section>`;
+      }
+
+      function renderMerchantStep() {
+        const statusHeadline = isPickedUp ? '已完成 · 已取货' : '已完成付款 · 待取货';
+        const tipLine = isPickedUp
+          ? '已于 09:46 当面核销提货 · 感谢光临'
+          : '店员已接单拣货完成 · 请凭取货码到收银台自提';
+
+        return `
+          ${renderOSBar('#ffffff')}
+          ${PhoneBars.renderWeChatCapsule({ title: '订单详情', bg: '#ffffff', textColor: '#111111', showBack: true })}
+
+          <main class="mp-body" style="padding-bottom:44px;">
+            <section class="mp-pickup-hero">
+              <div class="mp-pickup-status">
+                ${ShellKit.icon('check-circle', 40, '#07c160', 2.4)}
+                <span>${statusHeadline}</span>
+              </div>
+              <div class="mp-pickup-code-label">自提取货码</div>
+              <div class="mp-pickup-code">B026</div>
+              <div class="mp-pickup-tip">${tipLine}</div>
+
+              <div class="mp-pickup-actions">
+                <div>
+                  <div style="font-size:30px;font-weight:700;color:#111827;"><span data-mosaic>槐里</span>便利（<span data-mosaic>梧桐</span>街店）</div>
+                  <div style="font-size:25px;color:#6b7280;margin-top:4px;">营业中 07:00-23:30 · 距您 180m</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:14px;">
+                  <button type="button" class="mp-circle-btn" data-action="call-store" aria-label="致电门店">
+                    ${ShellKit.icon('phone', 32, '#1f2937')}
+                  </button>
+                  <button type="button" class="mp-finish-pickup-btn ${isPickedUp ? 'is-picked' : ''}" id="btn-pickup-done" data-action="toggle-pickup">
+                    ${isPickedUp ? '已核销取货' : '确认已取货'}
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            ${renderSkuListHtml('实付合计')}
+
+            <section class="mp-card">
+              <div class="mp-section-title">
+                <span>订单信息</span>
+                <span class="mp-tag is-green">微信支付已结清</span>
+              </div>
+              <div class="mp-meta-rows">
+                <div class="mp-meta-row"><span>订单编号</span><span>HL20261117094108</span></div>
+                <div class="mp-meta-row"><span>下单时间</span><span>2026-11-17 09:40:52</span></div>
+                <div class="mp-meta-row"><span>支付方式</span><span>微信支付（零钱）</span></div>
+                <div class="mp-meta-row"><span>支付时间</span><span>2026-11-17 09:41:08</span></div>
+                <div class="mp-meta-row"><span>预留手机</span><span>13851926920</span></div>
+              </div>
+            </section>
+          </main>`;
+      }
+
+      function syncUrl() {
+        const next = new URL(window.location.href);
+        next.searchParams.set('step', currentStep);
+        try {
+          window.history.replaceState(null, '', next.toString());
+        } catch (_) {}
+      }
+
+      function render() {
+        const root = document.getElementById('app');
+        if (currentStep === 'paid') {
+          root.innerHTML = renderPaidStep();
+        } else if (currentStep === 'merchant') {
+          root.innerHTML = renderMerchantStep();
+        } else {
+          root.innerHTML = renderSheetStep();
+        }
+        if (typeof window.refreshMosaic === 'function') {
+          window.refreshMosaic();
+        }
+      }
+
+      document.addEventListener('click', function (e) {
+        const trigger = e.target.closest('[data-action]');
+        if (!trigger) return;
+        const action = trigger.getAttribute('data-action');
+
+        if (action === 'close-sheet') {
+          if (isPaying) return;
+          sheetOpen = false;
+          render();
+        } else if (action === 'reopen-sheet') {
+          sheetOpen = true;
+          render();
+        } else if (action === 'confirm-pay') {
+          if (isPaying) return;
+          isPaying = true;
+          render();
+          setTimeout(function () {
+            isPaying = false;
+            currentStep = 'paid';
+            syncUrl();
+            render();
+          }, 480);
+        } else if (action === 'return-merchant') {
+          currentStep = 'merchant';
+          syncUrl();
+          render();
+        } else if (action === 'toggle-pickup') {
+          if (!isPickedUp) {
+            isPickedUp = true;
+            render();
+            ShellKit.showToast('已确认到店取货，订单已完成');
+          }
+        } else if (action === 'call-store') {
+          ShellKit.showToast('正在呼叫门店值班电话');
+        } else if (action === 'nav-back') {
+          if (currentStep === 'merchant') {
+            currentStep = 'sheet';
+            sheetOpen = false;
+            syncUrl();
+            render();
+          }
+        }
+      });
+
+      render();
+      ShellKit.enablePrivacyMosaic({ prefixes: ['槐里', '梧桐'], maskPhones: true });
+      ShellKit.enableTouchRipple();
+    })();
+  </script>
+</body>
+</html>

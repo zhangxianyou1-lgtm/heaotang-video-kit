@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="zh-CN" data-device="mobile">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080,height=1920,initial-scale=1">
+<title>早班开门核查清单小程序</title>
+<style>
+  :root {
+    --wx-green: #07C160;
+    --wx-green-dark: #059669;
+    --wx-green-soft: #E8F8F0;
+    --forest-start: #0B3D2E;
+    --forest-end: #0F543E;
+    --amber: #D97706;
+    --amber-soft: #FFFBEB;
+    --amber-pill: #FEF3C7;
+    --amber-border: #F59E0B;
+    --surface: #F4F6F8;
+    --card: #FFFFFF;
+    --ink: #111827;
+    --ink-sub: #374151;
+    --ink-muted: #6B7280;
+    --line: #E5E7EB;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", sans-serif;
+    font-size: 26px;
+    line-height: 1.38;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    cursor: none;
+  }
+  button {
+    font: inherit;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* 1. Top Shift Progress Ring Hero Card */
+  .morning-hero {
+    margin: 20px 30px 0;
+    padding: 26px 32px;
+    border-radius: 26px;
+    background-color: #0D4B38;
+    background-image: linear-gradient(135deg, var(--forest-start) 0%, var(--forest-end) 62%, #11694B 100%);
+    color: #FFFFFF;
+    box-shadow: 0 12px 28px rgba(11, 61, 46, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .morning-hero::after {
+    content: "";
+    position: absolute;
+    right: -48px;
+    top: -56px;
+    width: 250px;
+    height: 250px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(52, 211, 153, 0.18) 0%, rgba(52, 211, 153, 0) 70%);
+    pointer-events: none;
+  }
+  .hero-left {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .shift-pill-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .shift-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    font-size: 22px;
+    font-weight: 600;
+    color: #ECFDF5;
+    font-variant-numeric: tabular-nums;
+  }
+  .live-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #34D399;
+    box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.26);
+  }
+  .store-lead-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .lead-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    object-fit: cover;
+    border: 2px solid rgba(255, 255, 255, 0.42);
+    flex-shrink: 0;
+    background: #1F2937;
+  }
+  .store-lead-title {
+    font-size: 30px;
+    font-weight: 700;
+    color: #FFFFFF;
+    line-height: 1.25;
+  }
+  .store-lead-sub {
+    margin-top: 3px;
+    font-size: 22px;
+    color: rgba(236, 253, 245, 0.84);
+  }
+  .hero-kpis {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 2px;
+  }
+  .hero-kpi-chip {
+    padding: 7px 15px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.20);
+    font-size: 22px;
+    font-weight: 600;
+    color: #F0FDF4;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .hero-kpi-chip strong {
+    color: #6EE7B7;
+    font-weight: 700;
+  }
+
+  /* SVG Circular Progress Ring */
+  .ring-box {
+    width: 156px;
+    height: 156px;
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    z-index: 1;
+  }
+  .ring-svg {
+    transform: rotate(-90deg);
+  }
+  .ring-track {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.18);
+    stroke-width: 12;
+  }
+  .ring-progress {
+    fill: none;
+    stroke: #34D399;
+    stroke-width: 12;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .ring-caption {
+    font-size: 22px;
+    font-weight: 600;
+    color: rgba(236, 253, 245, 0.88);
+    line-height: 1.15;
+  }
+  .ring-fraction {
+    margin-top: 2px;
+    font-size: 38px;
+    font-weight: 800;
+    color: #FFFFFF;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 2. Section Header Strip */
+  .section-bar {
+    margin: 22px 32px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .section-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-heading {
+    font-size: 29px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .remain-pill {
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: var(--amber-pill);
+    color: #B45309;
+    font-size: 22px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .remain-pill.all-clear {
+    background: var(--wx-green-soft);
+    color: var(--wx-green-dark);
+  }
+  .batch-check-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1.5px solid #D1D5DB;
+    color: var(--ink-sub);
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  /* 3. Three Core Morning Checkoff Cards */
+  .checklist-stack {
+    padding: 0 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .check-card {
+    background: var(--card);
+    border-radius: 22px;
+    border: 1.5px solid #E5E7EB;
+    padding: 22px 26px;
+    box-shadow: 0 4px 14px rgba(17, 24, 39, 0.035);
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.12s ease;
+  }
+  .check-card.is-pending {
+    background: linear-gradient(180deg, #FFFDF7 0%, #FFFFFF 100%);
+    border-color: var(--amber-border);
+    box-shadow: 0 8px 22px rgba(217, 119, 6, 0.09);
+  }
+  .check-card.is-checked {
+    background: #FFFFFF;
+    border-color: #D1FAE5;
+  }
+
+  /* Crisp Interactive Checkbox */
+  .wx-checkbox {
+    width: 52px;
+    height: 52px;
+    margin-top: 2px;
+    border-radius: 14px;
+    border: 3px solid #D97706;
+    background: #FFFFFF;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition: all 0.16s ease;
+  }
+  .wx-checkbox.checked {
+    background: var(--wx-green);
+    border-color: var(--wx-green);
+    box-shadow: 0 4px 10px rgba(7, 193, 96, 0.25);
+  }
+
+  .check-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .check-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .check-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.32;
+    font-variant-numeric: tabular-nums;
+  }
+  .check-card.is-checked .check-title {
+    color: #1F2937;
+  }
+  .state-chip {
+    padding: 4px 13px;
+    border-radius: 8px;
+    font-size: 22px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .state-chip.done {
+    background: var(--wx-green-soft);
+    color: var(--wx-green-dark);
+  }
+  .state-chip.due {
+    background: #FEF3C7;
+    color: #B45309;
+  }
+
+  .check-detail-box {
+    background: #F8FAFC;
+    border: 1px solid #EEF2F6;
+    border-radius: 16px;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .check-card.is-pending .check-detail-box {
+    background: #FFFBEB;
+    border-color: #FDE68A;
+  }
+  .detail-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .item-thumb {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 1px solid #E5E7EB;
+    flex-shrink: 0;
+    background: #FFFFFF;
+  }
+  .item-icon-badge {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    background: #FEF3C7;
+    color: #B45309;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .detail-texts {
+    min-width: 0;
+  }
+  .detail-primary {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--ink-sub);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+  .detail-secondary {
+    margin-top: 2px;
+    font-size: 22px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card-cta {
+    height: 56px;
+    padding: 0 20px;
+    border-radius: 14px;
+    font-size: 23px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .card-cta.done-pill {
+    background: #ECFDF5;
+    color: #059669;
+    border: 1px solid #A7F3D0;
+  }
+  .card-cta.action-green {
+    background: var(--wx-green);
+    color: #FFFFFF;
+    box-shadow: 0 6px 14px rgba(7, 193, 96, 0.24);
+  }
+
+  /* 4. Shift Handover Log Card */
+  .handover-card {
+    margin: 20px 30px 0;
+    background: #FFFFFF;
+    border-radius: 22px;
+    border: 1px solid #E5E7EB;
+    padding: 20px 26px 22px;
+    box-shadow: 0 4px 14px rgba(17, 24, 39, 0.03);
+  }
+  .handover-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #F1F5F9;
+  }
+  .handover-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .handover-tag {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .log-list {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .log-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .log-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 1px solid #E5E7EB;
+  }
+  .log-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .log-text {
+    font-size: 23px;
+    color: var(--ink-sub);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+  .log-text strong {
+    color: var(--ink);
+    font-weight: 700;
+    margin-right: 6px;
+  }
+  .log-time {
+    font-size: 22px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* 5. Shift Sign-Off Summary Bar */
+  .signoff-strip {
+    margin: 18px 30px 0;
+    padding: 20px 26px;
+    border-radius: 20px;
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .signoff-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .signoff-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: var(--wx-green-soft);
+    color: var(--wx-green);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .signoff-title {
+    font-size: 25px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .signoff-sub {
+    margin-top: 2px;
+    font-size: 22px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .signoff-btn {
+    height: 62px;
+    padding: 0 24px;
+    border-radius: 16px;
+    background: #111827;
+    color: #FFFFFF;
+    font-size: 24px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .signoff-btn.is-ready {
+    background: var(--wx-green);
+  }
+</style>
+</head>
+<body>
+  <div id="mp-header"></div>
+
+  <!-- 1. Hero Progress Ring Card (07:05, 已完成 2/3) -->
+  <section class="morning-hero" aria-label="早班核查总览">
+    <div class="hero-left">
+      <div class="shift-pill-row">
+        <span class="shift-live-pill">
+          <span class="live-dot"></span>
+          <span>11月17日 周二 · 早班开门核查</span>
+        </span>
+      </div>
+      <div class="store-lead-row">
+        <img class="lead-avatar" src="../../photos/avatar-advisor.jpg" alt="店主头像">
+        <div>
+          <div class="store-lead-title"><span data-mosaic>槐里</span>便利（<span data-mosaic>梧桐</span>街店）</div>
+          <div class="store-lead-sub">当班核查：王姐 · 昨夜闭店盘点：晚班 小刘</div>
+        </div>
+      </div>
+      <div class="hero-kpis">
+        <span class="hero-kpi-chip">夜盘商品 <strong>186项</strong></span>
+        <span class="hero-kpi-chip">急补缺口 <strong>1项</strong></span>
+        <span class="hero-kpi-chip">今日待结 <strong>¥2,360.50</strong></span>
+      </div>
+    </div>
+
+    <div class="ring-box" aria-label="已完成进度">
+      <svg class="ring-svg" width="156" height="156" viewBox="0 0 156 156">
+        <circle class="ring-track" cx="78" cy="78" r="64"/>
+        <circle class="ring-progress" id="progress-arc" cx="78" cy="78" r="64" stroke-dasharray="402.12" stroke-dashoffset="134.04"/>
+      </svg>
+      <div class="ring-center">
+        <span class="ring-caption">已完成</span>
+        <span class="ring-fraction" id="progress-text">2/3</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Section Bar -->
+  <div class="section-bar">
+    <div class="section-bar-left">
+      <h2 class="section-heading">开门必核清单</h2>
+      <span class="remain-pill" id="remain-pill">待核收 1 项</span>
+    </div>
+    <button type="button" class="batch-check-btn" id="btn-complete-all">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+      <span>一键核毕交班</span>
+    </button>
+  </div>
+
+  <!-- 3. Three Core Interactive Checkoff Cards -->
+  <main class="checklist-stack" id="checklist-stack"></main>
+
+  <!-- 4. Shift Handover Log -->
+  <section class="handover-card" aria-label="交接班日志">
+    <div class="handover-head">
+      <div class="handover-title">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#07C160" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+        <span>交接班与早盘核查日志</span>
+      </div>
+      <span class="handover-tag" id="handover-count">最新 4 条记录</span>
+    </div>
+    <div class="log-list" id="log-list"></div>
+  </section>
+
+  <!-- 5. Bottom Shift Sign-Off Bar -->
+  <section class="signoff-strip" aria-label="早班归档栏">
+    <div class="signoff-left">
+      <div class="signoff-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      </div>
+      <div>
+        <div class="signoff-title" id="signoff-title">还差 1 项核查即可签章开班</div>
+        <div class="signoff-sub">核完自动生成 11月17日 早班交接存档单</div>
+      </div>
+    </div>
+    <button type="button" class="signoff-btn" id="btn-signoff">
+      <span>签章归档</span>
+    </button>
+  </section>
+
+  <div id="mp-tabbar"></div>
+
+  <script src="../../shells/chrome-kit.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      document.getElementById('mp-header').innerHTML = ShellKit.renderWeChatHeader({
+        title: '早班开门核查清单',
+        bg: '#0B3D2E',
+        textColor: '#FFFFFF',
+        capsuleTheme: 'dark',
+        time: '07:05'
+      });
+
+      document.getElementById('mp-tabbar').innerHTML = ShellKit.renderTabBar([
+        { icon: 'check-circle', label: '早班核查', active: true },
+        { icon: 'package', label: '库存补货', active: false },
+        { icon: 'file-text', label: '交接日志', active: false }
+      ], '#07C160');
+
+      const CIRCUMFERENCE = 2 * Math.PI * 64; // 402.12
+
+      const state = {
+        tasks: [
+          {
+            id: 'water',
+            checked: true,
+            doneTime: '07:02',
+            title: '饮用水补货核对（剩19瓶 · 一键生成24瓶订货单）',
+            thumb: '../../photos/item-water.jpg',
+            primary: '农夫山泉饮用天然水 550ml · 仅够卖1.8天',
+            secondary: '补货单 #PO-1117（24瓶整箱装）已发供货商',
+            doneBtn: '订货单已生成',
+            todoBtn: '一键生成24瓶订货单'
+          },
+          {
+            id: 'umbrella',
+            checked: true,
+            doneTime: '07:04',
+            title: '90天滞销晴雨伞摆促清仓（98把 · ¥3,920）',
+            iconType: 'umbrella',
+            primary: '三折黑胶晴雨伞 · 压货占款 ¥3,920.00',
+            secondary: '收银台侧促销筐已摆出 · 清仓特价 ¥29.9/把',
+            doneBtn: '特价签已上架',
+            todoBtn: '确认摆促上架'
+          },
+          {
+            id: 'supplier',
+            checked: false,
+            doneTime: '07:05',
+            title: '老李月结货款今日到期核收（¥2,360.50）',
+            thumb: '../../photos/avatar-mountain.jpg',
+            primary: '供应商老李 · 饮料与日杂两车送货单已对账',
+            secondary: '纸质单压收银台下 · 到期应结 ¥2,360.50',
+            doneBtn: '已核销 ¥2,360.50',
+            todoBtn: '确认核收货款'
+          }
+        ],
+        logs: [
+          {
+            avatar: '../../photos/avatar-advisor.jpg',
+            actor: '王姐',
+            text: '完成90天滞销晴雨伞（98把）门口摆促特价上架',
+            time: '07:04'
+          },
+          {
+            avatar: '../../photos/avatar-advisor.jpg',
+            actor: '王姐',
+            text: '核对饮用水库存剩19瓶，已一键生成24瓶订货单',
+            time: '07:02'
+          },
+          {
+            avatar: '../../photos/avatar-cat.jpg',
+            actor: '晚班 小刘',
+            text: '夜盘186项扫码无误，老李两车货单已压收银台下',
+            time: '昨晚 22:14'
+          },
+          {
+            avatar: '../../photos/avatar-cat.jpg',
+            actor: '晚班 小刘',
+            text: '冰柜补满排面，临期鲜奶2盒已按规下架登记',
+            time: '昨晚 21:50'
+          }
+        ]
+      };
+
+      function checkSvg() {
+        return `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.6 4.6L19.2 7.5"/></svg>`;
+      }
+
+      function umbrellaSvg() {
+        return `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10.06 10.06 0 0 0-20 0Z"/><path d="M12 12v8a2 2 0 0 0 4 0"/><path d="M12 2v1"/></svg>`;
+      }
+
+      function updateProgressUI() {
+        const doneCount = state.tasks.filter(t => t.checked).length;
+        const total = state.tasks.length;
+        const remain = total - doneCount;
+        const offset = CIRCUMFERENCE * (1 - doneCount / total);
+
+        document.getElementById('progress-arc').setAttribute('stroke-dashoffset', offset.toFixed(2));
+        document.getElementById('progress-text').textContent = `${doneCount}/${total}`;
+
+        const remainPill = document.getElementById('remain-pill');
+        const signoffTitle = document.getElementById('signoff-title');
+        const signoffBtn = document.getElementById('btn-signoff');
+        if (remain === 0) {
+          remainPill.textContent = '早班 3 项已全部核毕';
+          remainPill.className = 'remain-pill all-clear';
+          signoffTitle.textContent = '今日 3 项开门核查已全部达标';
+          signoffBtn.className = 'signoff-btn is-ready';
+        } else {
+          remainPill.textContent = `待核收 ${remain} 项`;
+          remainPill.className = 'remain-pill';
+          signoffTitle.textContent = `还差 ${remain} 项核查即可签章开班`;
+          signoffBtn.className = 'signoff-btn';
+        }
+      }
+
+      function renderTasks() {
+        const container = document.getElementById('checklist-stack');
+        container.innerHTML = state.tasks.map(t => {
+          const cardCls = t.checked ? 'check-card is-checked' : 'check-card is-pending';
+          const boxCls = t.checked ? 'wx-checkbox checked' : 'wx-checkbox';
+          const stateChip = t.checked
+            ? `<span class="state-chip done">${t.doneTime} 已核</span>`
+            : `<span class="state-chip due">今日到期 · 待办</span>`;
+
+          const visualLeft = t.thumb
+            ? `<img class="item-thumb" src="${t.thumb}" alt="">`
+            : `<div class="item-icon-badge">${umbrellaSvg()}</div>`;
+
+          const ctaBtn = t.checked
+            ? `<button type="button" class="card-cta done-pill" data-toggle="${t.id}">
+                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                 <span>${t.doneBtn}</span>
+               </button>`
+            : `<button type="button" class="card-cta action-green" data-toggle="${t.id}">
+                 <span>${t.todoBtn}</span>
+               </button>`;
+
+          return `
+            <article class="${cardCls}" data-card="${t.id}">
+              <button type="button" class="${boxCls}" data-toggle="${t.id}" role="checkbox" aria-checked="${t.checked}" aria-label="${t.title}">
+                ${t.checked ? checkSvg() : ''}
+              </button>
+              <div class="check-main">
+                <div class="check-title-row">
+                  <h3 class="check-title">${t.title}</h3>
+                  ${stateChip}
+                </div>
+                <div class="check-detail-box">
+                  <div class="detail-left">
+                    ${visualLeft}
+                    <div class="detail-texts">
+                      <div class="detail-primary">${t.primary}</div>
+                      <div class="detail-secondary">${t.secondary}</div>
+                    </div>
+                  </div>
+                  ${ctaBtn}
+                </div>
+              </div>
+            </article>`;
+        }).join('');
+
+        container.querySelectorAll('[data-toggle]').forEach(el => {
+          el.addEventListener('click', () => {
+            const id = el.getAttribute('data-toggle');
+            const task = state.tasks.find(x => x.id === id);
+            if (!task) return;
+            task.checked = !task.checked;
+            if (task.id === 'supplier' && task.checked && !state.logs.some(l => l.id === 'supplier-done')) {
+              state.logs.unshift({
+                id: 'supplier-done',
+                avatar: '../../photos/avatar-advisor.jpg',
+                actor: '王姐',
+                text: '已核收老李到期月结货款 ¥2,360.50，早班清单全部核毕',
+                time: '07:05'
+              });
+            }
+            updateProgressUI();
+            renderTasks();
+            renderLogs();
+            ShellKit.showToast(task.checked ? `已勾选完成：${task.title.split('（')[0]}` : `已重新标记待办：${task.title.split('（')[0]}`);
+          });
+        });
+      }
+
+      function renderLogs() {
+        const listEl = document.getElementById('log-list');
+        const visible = state.logs.slice(0, 4);
+        document.getElementById('handover-count').textContent = `最新 ${state.logs.length} 条记录`;
+        listEl.innerHTML = visible.map(item => `
+          <div class="log-row">
+            <img class="log-avatar" src="${item.avatar}" alt="">
+            <div class="log-body">
+              <div class="log-text"><strong>${item.actor}</strong>${item.text}</div>
+              <span class="log-time">${item.time}</span>
+            </div>
+          </div>`).join('');
+      }
+
+      document.getElementById('btn-signoff').addEventListener('click', () => {
+        const remain = state.tasks.filter(t => !t.checked).length;
+        if (remain > 0) {
+          ShellKit.showToast(`请先完成剩余 ${remain} 项开门核查后再签章归档`);
+        } else {
+          ShellKit.showToast('11月17日 早班开门核查单已签章归档');
+        }
+      });
+
+      document.getElementById('btn-complete-all').addEventListener('click', () => {
+        state.tasks.forEach(t => { t.checked = true; });
+        if (!state.logs.some(l => l.id === 'supplier-done')) {
+          state.logs.unshift({
+            id: 'supplier-done',
+            avatar: '../../photos/avatar-advisor.jpg',
+            actor: '王姐',
+            text: '已核收老李到期月结货款 ¥2,360.50，早班清单全部核毕',
+            time: '07:05'
+          });
+        }
+        updateProgressUI();
+        renderTasks();
+        renderLogs();
+        ShellKit.showToast('早班 3 项开门核查已全部完成并记入交接班台账');
+      });
+
+      updateProgressUI();
+      renderTasks();
+      renderLogs();
+      ShellKit.enablePrivacyMosaic({ prefixes: ['槐里', '梧桐'], maskPhones: true });
+      ShellKit.enableTouchRipple('rgba(7, 193, 96, 0.24)');
+    })();
+  </script>
+</body>
+</html>

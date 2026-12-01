@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="zh-CN" data-device="mobile">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>改衣洗护工时排单小程序</title>
+<style>
+  :root {
+    --amber: #D97706;
+    --amber-dark: #B45309;
+    --amber-soft: #FFFBEB;
+    --amber-pill: #FEF3C7;
+    --slate: #1F2937;
+    --slate-dark: #111827;
+    --surface: #F5F5F2;
+    --card: #FFFFFF;
+    --ink: #111827;
+    --ink-sub: #374151;
+    --ink-muted: #6B7280;
+    --line: #E5E7EB;
+    --danger: #DC2626;
+    --danger-soft: #FEE2E2;
+    --emerald: #059669;
+    --emerald-soft: #ECFDF5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", -apple-system, sans-serif;
+    font-size: 26px;
+    line-height: 1.36;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  a { text-decoration: none; color: inherit; }
+  button { font-family: inherit; border: none; cursor: none; background: none; }
+
+  /* Top Daily Capacity Warning Card */
+  .capacity-card {
+    margin: 16px 28px 0;
+    padding: 20px 26px;
+    border-radius: 24px;
+    background-color: #FFFFFF;
+    border: 1.5px solid #FDE68A;
+    box-shadow: 0 8px 24px rgba(31, 41, 55, 0.06);
+  }
+  .cap-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .cap-title-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .tailor-avatar {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    object-fit: cover;
+    border: 1.5px solid #FDE68A;
+    flex-shrink: 0;
+    background: #E5E7EB;
+  }
+  .cap-headline {
+    font-size: 27px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .cap-subline {
+    margin-top: 2px;
+    font-size: 21px;
+    color: var(--ink-muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .cap-warn-badge {
+    padding: 6px 15px;
+    border-radius: 999px;
+    background: var(--amber-pill);
+    color: var(--amber-dark);
+    border: 1px solid #FCD34D;
+    font-size: 22px;
+    font-weight: 700;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 13-Segment Capacity Progress Bar */
+  .segment-bar-wrap {
+    margin-top: 14px;
+  }
+  .segment-track {
+    display: grid;
+    grid-template-columns: repeat(13, 1fr);
+    gap: 7px;
+    height: 20px;
+  }
+  .seg {
+    border-radius: 6px;
+    background: #E5E7EB;
+    transition: background-color 0.2s ease;
+  }
+  .seg.regular { background: #10B981; }
+  .seg.urgent { background: #D97706; }
+  .seg.critical { background: #DC2626; }
+
+  .cap-toggle-row {
+    margin-top: 14px;
+    padding-top: 13px;
+    border-top: 1px solid #F3F4F6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .toggle-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--slate);
+  }
+  .rush-disabled-pill {
+    padding: 4px 12px;
+    border-radius: 8px;
+    background: #F3F4F6;
+    color: #9CA3AF;
+    font-size: 20px;
+    font-weight: 600;
+    border: 1px solid #E5E7EB;
+  }
+  .rush-disabled-pill.open {
+    background: var(--amber-pill);
+    color: var(--amber-dark);
+    border-color: #FCD34D;
+  }
+  .wx-switch {
+    width: 96px;
+    height: 52px;
+    border-radius: 999px;
+    background: #D1D5DB;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    transition: background-color 0.18s ease;
+    flex-shrink: 0;
+  }
+  .wx-switch.on {
+    background: var(--amber);
+  }
+  .wx-switch-knob {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.20);
+    transition: transform 0.18s ease;
+  }
+  .wx-switch.on .wx-switch-knob {
+    transform: translateX(44px);
+  }
+
+  /* Filter Pills Strip */
+  .filter-strip {
+    margin: 14px 28px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .pills-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .q-pill {
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 23px;
+    font-weight: 600;
+    background: #FFFFFF;
+    color: var(--ink-sub);
+    border: 1px solid var(--line);
+    font-variant-numeric: tabular-nums;
+    transition: all 0.15s ease;
+  }
+  .q-pill.active {
+    background: var(--slate);
+    color: #FFFFFF;
+    border-color: var(--slate);
+    box-shadow: 0 4px 12px rgba(31, 41, 55, 0.18);
+  }
+  .scan-hangtag-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: #FFFBEB;
+    border: 1.5px solid #F59E0B;
+    color: var(--amber-dark);
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  /* 6 Realistic Garment Hangtag Cards */
+  .tag-cards-list {
+    padding: 0 28px;
+    height: 1252px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+  .garment-card {
+    height: 194px;
+    background: #FFFFFF;
+    border-radius: 22px;
+    border: 1px solid #E5E7EB;
+    box-shadow: 0 4px 14px rgba(17, 24, 39, 0.035);
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* Left Perforated Hangtag Stub */
+  .hangtag-stub {
+    width: 184px;
+    background: var(--slate);
+    color: #F9FAFB;
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    flex-shrink: 0;
+    border-right: 2px dashed rgba(255, 255, 255, 0.28);
+  }
+  .hangtag-stub.rush {
+    background: #991B1B;
+  }
+  .hangtag-stub.sewing {
+    background: #92400E;
+  }
+  .hangtag-stub.notified {
+    background: #065F46;
+  }
+  .punch-hole {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+  .stub-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .stub-label {
+    font-size: 20px;
+    font-weight: 600;
+    opacity: 0.85;
+  }
+  .stub-code {
+    font-size: 35px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    font-variant-numeric: tabular-nums;
+    color: #FFFFFF;
+  }
+  .stub-rack {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.15);
+    font-size: 20px;
+    font-weight: 600;
+    color: #F3F4F6;
+    align-self: flex-start;
+    white-space: nowrap;
+  }
+
+  /* Middle Craft & Customer Details */
+  .garment-body {
+    flex: 1;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+  }
+  .garment-customer-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .badge-rush {
+    padding: 3px 12px;
+    border-radius: 7px;
+    background: var(--danger-soft);
+    color: var(--danger);
+    font-size: 21px;
+    font-weight: 700;
+  }
+  .badge-ready {
+    padding: 3px 12px;
+    border-radius: 7px;
+    background: var(--amber-pill);
+    color: var(--amber-dark);
+    font-size: 21px;
+    font-weight: 700;
+  }
+  .badge-sewing {
+    padding: 3px 12px;
+    border-radius: 7px;
+    background: #E0F2FE;
+    color: #0369A1;
+    font-size: 21px;
+    font-weight: 700;
+  }
+  .badge-sent {
+    padding: 3px 12px;
+    border-radius: 7px;
+    background: var(--emerald-soft);
+    color: var(--emerald);
+    font-size: 21px;
+    font-weight: 700;
+  }
+  .customer-info {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--ink-sub);
+    font-variant-numeric: tabular-nums;
+  }
+  .garment-title {
+    font-size: 27px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .garment-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 22px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .pickup-due {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--amber-dark);
+    font-weight: 700;
+  }
+
+  /* Right Price & Interactive Notify Action */
+  .garment-action-col {
+    width: 232px;
+    padding: 16px 20px 16px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .price-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .pay-flag {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+  .garment-price {
+    font-size: 33px;
+    font-weight: 800;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .notify-btn {
+    height: 62px;
+    padding: 0 18px;
+    border-radius: 15px;
+    background: var(--amber);
+    color: #FFFFFF;
+    font-size: 23px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 6px 16px rgba(217, 119, 6, 0.25);
+    transition: transform 0.14s ease, background-color 0.16s ease;
+    white-space: nowrap;
+  }
+  .notify-btn.secondary {
+    background: #F3F4F6;
+    color: var(--slate);
+    border: 1.5px solid #D1D5DB;
+    box-shadow: none;
+  }
+  .notify-btn.done {
+    background: var(--emerald-soft);
+    color: var(--emerald);
+    border: 1px solid #A7F3D0;
+    box-shadow: none;
+  }
+</style>
+</head>
+<body>
+  <div id="mp-header"></div>
+
+  <!-- Top Daily Capacity Warning Card -->
+  <section class="capacity-card">
+    <div class="cap-top-row">
+      <div class="cap-title-group">
+        <img class="tailor-avatar" src="../../photos/avatar-advisor.jpg" alt="主理改衣师">
+        <div>
+          <div class="cap-headline" id="cap-headline">今日改衣工时负荷 85%（已排 11 单 / 上限 13 单）</div>
+          <div class="cap-subline">
+            <span>主理张师傅 + 2号平车工位 · 常规8单 / 加急3单</span>
+          </div>
+        </div>
+      </div>
+      <span class="cap-warn-badge" id="cap-remain-badge">余量 2 单</span>
+    </div>
+
+    <div class="segment-bar-wrap">
+      <div class="segment-track" id="segment-track"></div>
+    </div>
+
+    <div class="cap-toggle-row">
+      <div class="toggle-left">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.3" stroke-linecap="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
+        <span>满负荷自动暂停接急单</span>
+        <span class="rush-disabled-pill" id="rush-pill">小程序端今日特快已置灰</span>
+      </div>
+      <button type="button" class="wx-switch on" id="auto-pause-switch" role="switch" aria-checked="true">
+        <span class="wx-switch-knob"></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Filter Pills -->
+  <div class="filter-strip">
+    <div class="pills-group">
+      <button type="button" class="q-pill active" data-tab="all" id="tab-all">全部在架 (14)</button>
+      <button type="button" class="q-pill" data-tab="todo" id="tab-todo">待完工 (5)</button>
+      <button type="button" class="q-pill" data-tab="pickup" id="tab-pickup">待取衣 (9)</button>
+      <button type="button" class="q-pill" data-tab="done" id="tab-done">今日已完成 (8)</button>
+    </div>
+    <button type="button" class="scan-hangtag-btn" id="scan-btn">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 5v14M7 5v14M10 5v14M14 5v14M17 5v14M21 5v14"/></svg>
+      <span>扫挂衣号</span>
+    </button>
+  </div>
+
+  <!-- 6 Realistic Garment Tag Cards -->
+  <main class="tag-cards-list" id="orders-list"></main>
+
+  <div id="mp-tabbar"></div>
+
+  <script src="../../shells/chrome-kit.js"></script>
+  <script>
+    (function () {
+      document.getElementById('mp-header').innerHTML = ShellKit.renderWeChatHeader({
+        title: '<span data-mosaic>巧手</span>改衣洗护坊（<span data-mosaic>春风</span>里店）',
+        bg: '#1F2937',
+        textColor: '#F9FAFB',
+        capsuleTheme: 'dark',
+        time: '14:26'
+      });
+
+      document.getElementById('mp-tabbar').innerHTML = ShellKit.renderTabBar([
+        { icon: 'ruler', label: '排单看板', active: true },
+        { icon: 'tag', label: '接单打牌', active: false },
+        { icon: 'users', label: '会员储值', active: false }
+      ], '#D97706');
+
+      const state = {
+        autoPauseRush: true,
+        activeTab: 'all',
+        todoCount: 5,
+        pickupCount: 9,
+        doneTodayCount: 8,
+        orders: [
+          {
+            code: '#A038',
+            rack: 'A区·12号杆',
+            customer: '王女士 139****4821',
+            item: 'MaxMara款双面羊绒大衣改袖长+收腰',
+            craft: '手工剖缝暗缲 · 90分钟',
+            due: '明晚18:00取',
+            price: 85.00,
+            payFlag: '微信已付',
+            rush: false,
+            stage: 'ready' // ready -> notify customer
+          },
+          {
+            code: '#A039',
+            rack: 'B区·快改03',
+            customer: '陈先生 138****9064',
+            item: '西裤裁裤脚（保留原装防磨贴边）',
+            craft: '定型蒸汽整烫 · 20分钟',
+            due: '今日17:30取',
+            price: 20.00,
+            payFlag: '微信已付',
+            rush: true,
+            stage: 'ready'
+          },
+          {
+            code: '#A040',
+            rack: '1号平车工位',
+            customer: '林小姐 150****3318',
+            item: '重磅真丝连衣裙换隐形拉链+收胸省',
+            craft: 'YKK同色水滴拉链 · 65分钟',
+            due: '周四19:00取',
+            price: 68.00,
+            payFlag: '储值抵扣',
+            rush: false,
+            stage: 'sewing'
+          },
+          {
+            code: '#A041',
+            rack: 'C区·08号杆',
+            customer: '赵叔 136****7752',
+            item: '鹅绒服袖口刮破无痕织补+局部去渍',
+            craft: '防钻绒内衬压胶 · 50分钟',
+            due: '今日19:00取',
+            price: 55.00,
+            payFlag: '到店付',
+            rush: false,
+            stage: 'ready'
+          },
+          {
+            code: '#A042',
+            rack: '2号锁边工位',
+            customer: '周女士 186****2109',
+            item: '高腰直筒牛仔裤收腰围+留原磨边改短',
+            craft: '粗股金黄牛仔线 · 35分钟',
+            due: '今日18:30取',
+            price: 38.00,
+            payFlag: '微信已付',
+            rush: true,
+            stage: 'sewing'
+          },
+          {
+            code: '#A043',
+            rack: 'A区·05号杆',
+            customer: '孙阿姨 135****6490',
+            item: '香云纱改良旗袍放腰省2cm+盘扣加固',
+            craft: '真丝滚边原位复原 · 75分钟',
+            due: '明日11:00取',
+            price: 75.00,
+            payFlag: '微信已付',
+            rush: false,
+            stage: 'notified'
+          }
+        ]
+      };
+
+      function renderSegments() {
+        const track = document.getElementById('segment-track');
+        let html = '';
+        for (let i = 1; i <= 13; i++) {
+          let cls = 'seg';
+          if (i <= 8) cls += ' regular';
+          else if (i <= 11) cls += ' urgent';
+          html += `<span class="${cls}"></span>`;
+        }
+        track.innerHTML = html;
+      }
+
+      function updateFilterLabels() {
+        const totalOnRack = state.todoCount + state.pickupCount;
+        document.getElementById('tab-all').textContent = `全部在架 (${totalOnRack})`;
+        document.getElementById('tab-todo').textContent = `待完工 (${state.todoCount})`;
+        document.getElementById('tab-pickup').textContent = `待取衣 (${state.pickupCount})`;
+        document.getElementById('tab-done').textContent = `今日已完成 (${state.doneTodayCount})`;
+      }
+
+      function renderOrders() {
+        const listEl = document.getElementById('orders-list');
+        const filtered = state.orders.filter(o => {
+          if (state.activeTab === 'all') return true;
+          if (state.activeTab === 'todo') return o.stage === 'sewing';
+          if (state.activeTab === 'pickup') return o.stage === 'ready' || o.stage === 'notified';
+          if (state.activeTab === 'done') return o.stage === 'ready' || o.stage === 'notified';
+          return true;
+        });
+
+        listEl.innerHTML = filtered.map(o => {
+          let stubClass = 'hangtag-stub';
+          if (o.rush) stubClass += ' rush';
+          else if (o.stage === 'sewing') stubClass += ' sewing';
+          else if (o.stage === 'notified') stubClass += ' notified';
+
+          let badgeHtml = '';
+          if (o.rush) {
+            badgeHtml = `<span class="badge-rush">加急</span>`;
+          }
+          if (o.stage === 'ready') {
+            badgeHtml += `<span class="badge-ready">待取衣</span>`;
+          } else if (o.stage === 'sewing') {
+            badgeHtml += `<span class="badge-sewing">精改车缝中</span>`;
+          } else if (o.stage === 'notified') {
+            badgeHtml += `<span class="badge-sent">已微信通知</span>`;
+          }
+
+          let actionBtn = '';
+          if (o.stage === 'ready') {
+            actionBtn = `
+              <button type="button" class="notify-btn" data-notify="${o.code}">
+                <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span>通知顾客取衣</span>
+              </button>`;
+          } else if (o.stage === 'sewing') {
+            actionBtn = `
+              <button type="button" class="notify-btn secondary" data-finish="${o.code}">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                <span>完工并上杆</span>
+              </button>`;
+          } else {
+            actionBtn = `
+              <button type="button" class="notify-btn done" data-remind="${o.code}">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                <span>已发取衣码</span>
+              </button>`;
+          }
+
+          return `
+            <article class="garment-card">
+              <div class="${stubClass}">
+                <div class="stub-top">
+                  <span class="punch-hole"></span>
+                  <span class="stub-label">挂衣号</span>
+                </div>
+                <div class="stub-code">${o.code}</div>
+                <span class="stub-rack">${o.rack}</span>
+              </div>
+
+              <div class="garment-body">
+                <div class="garment-customer-row">
+                  ${badgeHtml}
+                  <span class="customer-info">${o.customer}</span>
+                </div>
+                <div class="garment-title">${o.item}</div>
+                <div class="garment-meta-row">
+                  <span class="pickup-due">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>
+                    <span>${o.due}</span>
+                  </span>
+                  <span>·</span>
+                  <span>${o.craft}</span>
+                </div>
+              </div>
+
+              <div class="garment-action-col">
+                <div class="price-wrap">
+                  <span class="pay-flag">${o.payFlag}</span>
+                  <span class="garment-price">¥${o.price.toFixed(2)}</span>
+                </div>
+                ${actionBtn}
+              </div>
+            </article>`;
+        }).join('');
+
+        listEl.querySelectorAll('[data-notify]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ord = state.orders.find(x => x.code === btn.dataset.notify);
+            if (!ord) return;
+            ord.stage = 'notified';
+            renderOrders();
+            const custName = ord.customer.split(' ')[0];
+            ShellKit.showToast(`已向${custName}发送取衣服务通知（挂衣号 ${ord.code}）`);
+          });
+        });
+
+        listEl.querySelectorAll('[data-finish]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ord = state.orders.find(x => x.code === btn.dataset.finish);
+            if (!ord) return;
+            ord.stage = 'ready';
+            ord.rack = 'A区·待取专杆';
+            state.todoCount = Math.max(0, state.todoCount - 1);
+            state.pickupCount += 1;
+            state.doneTodayCount += 1;
+            updateFilterLabels();
+            renderOrders();
+            ShellKit.showToast(`${ord.code} 已标记完工，可点击通知顾客取衣`);
+          });
+        });
+
+        listEl.querySelectorAll('[data-remind]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ord = state.orders.find(x => x.code === btn.dataset.remind);
+            if (!ord) return;
+            ShellKit.showToast(`已再次提醒 ${ord.customer.split(' ')[0]} 凭码 ${ord.code} 取衣`);
+          });
+        });
+      }
+
+      // Toggle Switch for Auto-Pausing Rush Orders
+      const switchBtn = document.getElementById('auto-pause-switch');
+      const rushPill = document.getElementById('rush-pill');
+      switchBtn.addEventListener('click', () => {
+        state.autoPauseRush = !state.autoPauseRush;
+        switchBtn.classList.toggle('on', state.autoPauseRush);
+        switchBtn.setAttribute('aria-checked', String(state.autoPauseRush));
+        if (state.autoPauseRush) {
+          rushPill.className = 'rush-disabled-pill';
+          rushPill.textContent = '小程序端今日特快已置灰';
+          ShellKit.showToast('已开启满负荷保护：满13单自动停接今日急单');
+        } else {
+          rushPill.className = 'rush-disabled-pill open';
+          rushPill.textContent = '当前允许顾客加价下急单';
+          ShellKit.showToast('已临时开放今日急单预约入口');
+        }
+      });
+
+      document.querySelectorAll('.q-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('.q-pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          state.activeTab = pill.dataset.tab;
+          renderOrders();
+        });
+      });
+
+      document.getElementById('scan-btn').addEventListener('click', () => {
+        ShellKit.showToast('摄像头对准水洗唛条码即可调出挂衣号');
+      });
+
+      renderSegments();
+      updateFilterLabels();
+      renderOrders();
+      ShellKit.enableTouchRipple('rgba(217, 119, 6, 0.24)');
+      ShellKit.enablePrivacyMosaic({ maskPhones: true });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN" data-device="wechat-push">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1080,height=1920,initial-scale=1">
+  <title>微信服务通知 · 日结与补货订阅消息</title>
+  <link rel="stylesheet" href="wechat-native.css">
+</head>
+<body>
+  <div class="wx-screen">
+    <!-- 1. iOS Light Status Bar (126px, 44px SemiBold clock, #EDEDED) -->
+    <div class="wx-statusbar">
+      <span class="wx-statusbar__time">07:12</span>
+      <div class="wx-statusbar__icons" aria-hidden="true">
+        <svg width="48" height="31" viewBox="0 0 20 13">
+          <rect x="0.5" y="8.5" width="3.2" height="4" rx="1" fill="currentColor"/>
+          <rect x="5.6" y="6.2" width="3.2" height="6.3" rx="1" fill="currentColor"/>
+          <rect x="10.7" y="3.5" width="3.2" height="9" rx="1" fill="currentColor"/>
+          <rect x="15.8" y="0.8" width="3.2" height="11.7" rx="1" fill="currentColor"/>
+        </svg>
+        <svg width="44" height="31" viewBox="0 0 20 14">
+          <path d="M1.8 4.4a13 13 0 0 1 16.4 0M5 7.9a8.4 8.4 0 0 1 10 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="10" cy="11.6" r="1.5" fill="currentColor"/>
+        </svg>
+        <svg width="68" height="31" viewBox="0 0 31 14">
+          <rect x="0.8" y="1.2" width="25.4" height="11.6" rx="3.4" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.42"/>
+          <rect x="2.8" y="3.1" width="20.2" height="7.8" rx="1.8" fill="currentColor"/>
+          <path d="M27.8 4.8v4.4a2.2 2.2 0 0 0 0-4.4Z" fill="currentColor" opacity="0.45"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 2. Official WeChat 服务通知 Navigation Bar (126px, < 服务通知 🔍 •••) -->
+    <header class="wx-navbar">
+      <div class="wx-navbar__left" id="btn-back" role="button" aria-label="返回微信首页">
+        <svg width="58" height="58" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15.2 19.5 7.8 12l7.4-7.5" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h1 class="wx-navbar__title">服务通知</h1>
+      <div class="wx-navbar__right">
+        <button class="wx-nav-btn" id="btn-search" type="button" aria-label="搜索服务通知">
+          <svg width="54" height="54" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.8" stroke="#111111" stroke-width="1.95"/>
+            <path d="m15.8 15.8 4.4 4.4" stroke="#111111" stroke-width="1.95" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button class="wx-nav-btn" id="btn-more" type="button" aria-label="服务通知设置">
+          <svg width="58" height="58" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="5" cy="12" r="2.1" fill="#111111"/>
+            <circle cx="12" cy="12" r="2.1" fill="#111111"/>
+            <circle cx="19" cy="12" r="2.1" fill="#111111"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 3. Stacked Official Subscription Notification Cards (375pt×2.88 iPhone proportions) -->
+    <main class="wx-svc-stream">
+      <!-- Card 1: 昨天 21:40 · 闭店日结完成通知 -->
+      <div class="wx-time">昨天 21:40</div>
+      <section class="wx-svc-card" aria-label="闭店日结完成通知">
+        <div class="wx-svc-card__header">
+          <div class="wx-svc-card__brand">
+            <span class="wx-svc-card__logo" style="background:#0022AB;" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+                <path d="M3 8h14v7a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8Z"/>
+                <path d="M6 3v2M10 3v2M14 3v2"/>
+              </svg>
+            </span>
+            <span class="wx-svc-card__name"><span data-mosaic>禾巷</span>咖啡店务助手</span>
+          </div>
+          <span class="wx-svc-card__more" aria-hidden="true">
+            <svg width="46" height="46" viewBox="0 0 24 24">
+              <circle cx="6" cy="12" r="1.9" fill="currentColor"/>
+              <circle cx="12" cy="12" r="1.9" fill="currentColor"/>
+              <circle cx="18" cy="12" r="1.9" fill="currentColor"/>
+            </svg>
+          </span>
+        </div>
+
+        <h2 class="wx-svc-card__title">闭店日结完成通知</h2>
+
+        <div class="wx-svc-card__body">
+          <div class="wx-svc-kv">
+            <span class="wx-svc-key">盘点门店</span>
+            <span class="wx-svc-val"><span data-mosaic>禾巷</span>咖啡（<span data-mosaic>青年</span>路店）</span>
+          </div>
+          <div class="wx-svc-kv">
+            <span class="wx-svc-key">实收营业额</span>
+            <span class="wx-svc-val">¥1,268.50</span>
+          </div>
+          <div class="wx-svc-kv">
+            <span class="wx-svc-key">出品杯数</span>
+            <span class="wx-svc-val">71杯</span>
+          </div>
+          <div class="wx-svc-kv">
+            <span class="wx-svc-key">预估毛利</span>
+            <span class="wx-svc-val">¥970.30</span>
+          </div>
+        </div>
+
+        <div class="wx-svc-card__footer" id="link-closeout" role="button" tabindex="0">
+          <span class="wx-svc-card__footer-left">
+            <svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M14.8 7.2A3.2 3.2 0 1 0 12 12a3.2 3.2 0 1 1-2.8 4.8" fill="none" stroke="#6467F0" stroke-width="2.1" stroke-linecap="round" transform="rotate(45 12 12)"/>
+            </svg>
+            <span>进入小程序查看</span>
+          </span>
+          <svg width="38" height="38" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m9 6 6 6-6 6" fill="none" stroke="#B2B2B2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Card 2: 07:00 · 库存不足补货提醒 -->
+      <div class="wx-time" style="margin-top:8px;">07:00</div>
+      <section class="wx-svc-card" aria-label="库存不足补货提醒">
+        <div class="wx-svc-card__header">
+          <div class="wx-svc-card__brand">
+            <span class="wx-svc-card__logo" style="background:#07C160;" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m12 2 8 4.5v11L12 22l-8-4.5v-11L12 2Z"/>
+                <path d="m12 12 8-4.5M12 12v10M12 12 4 7.5"/>
+              </svg>
+            </span>
+            <span class="wx-svc-card__name"><span data-mosaic>槐里</span>库存管家</span>
+          </div>
+          <span class="wx-svc-card__more" aria-hidden="true">
+            <svg width="46" height="46" viewBox="0 0 24 24">
+              <circle cx="6" cy="12" r="1.9" fill="currentColor"/>
+              <circle cx="12" cy="12" r="1.9" fill="currentColor"/>
+              <circle cx="18" cy="12" r="1.9" fill="currentColor"/>
+            </svg>
+          </span>
+        </div>
+
+        <h2 class="wx-svc-card__title">库存不足补货提醒</h2>
+
+        <div class="wx-svc-card__body">
+          <div class="wx-svc-kv">
+            <span class="wx-svc-key">预警门店</span>
+            <span class="wx-svc-val"><span data-mosaic>槐里</span>便利（<span data-mosaic>梧桐</span>街店）</span>
+          </div>
+          <div class="wx-svc-kv">
+            <span class="wx-svc-key">缺货商品</span>
+            <span class="wx-svc-val">农夫山泉550ml*24瓶 等3项</span>
+          </div>
+          <div class="wx-svc-kv">
+            <span class="wx-svc-key">剩余库存</span>
+            <span class="wx-svc-val">19瓶（按日均仅够卖1.8天）</span>
+          </div>
+          <div class="wx-svc-kv">
+            <span class="wx-svc-key">建议补货</span>
+            <span class="wx-svc-val">15箱（预估进货款 ¥427.50）</span>
+          </div>
+        </div>
+
+        <div class="wx-svc-card__footer" id="link-restock" role="button" tabindex="0">
+          <span class="wx-svc-card__footer-left">
+            <svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M14.8 7.2A3.2 3.2 0 1 0 12 12a3.2 3.2 0 1 1-2.8 4.8" fill="none" stroke="#6467F0" stroke-width="2.1" stroke-linecap="round" transform="rotate(45 12 12)"/>
+            </svg>
+            <span>查看补货清单</span>
+          </span>
+          <svg width="38" height="38" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m9 6 6 6-6 6" fill="none" stroke="#B2B2B2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </section>
+    </main>
+
+    <!-- 4. Bottom 64px iOS Home Indicator on #EDEDED (No text input bar in 服务通知!) -->
+    <div class="wx-homebar-wrap wx-homebar-wrap--chatbg" aria-hidden="true">
+      <div class="wx-homebar"></div>
+    </div>
+  </div>
+
+  <script src="../../shells/chrome-kit.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      ShellKit.enablePrivacyMosaic({ prefixes: ['禾巷', '青年', '槐里', '梧桐'], maskPhones: true });
+      ShellKit.enableTouchRipple();
+
+      function bindCardFooter(id, msg) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('click', function () {
+          el.classList.add('is-tapped');
+          setTimeout(function () { el.classList.remove('is-tapped'); }, 240);
+          ShellKit.showToast(msg);
+        });
+      }
+
+      bindCardFooter('link-closeout', '正在进入「禾巷咖啡」闭店日结账本…');
+      bindCardFooter('link-restock', '正在打开「槐里库存管家」补货清单…');
+    })();
+  </script>
+</body>
+</html>

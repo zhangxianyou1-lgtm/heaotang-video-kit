@@ -1,0 +1,1031 @@
+<!doctype html>
+<html lang="zh-CN" data-device="mobile">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080,initial-scale=1">
+<title>门店预约</title>
+<style>
+  :root {
+    --bg: #F7F8FA;
+    --card: #FFFFFF;
+    --charcoal: #18181B;
+    --charcoal-soft: #27272A;
+    --teal: #0D9488;
+    --teal-dark: #0F766E;
+    --teal-soft: #F0FDFA;
+    --teal-pill: #CCFBF1;
+    --amber: #FF6B00;
+    --amber-soft: #FFF4EB;
+    --amber-border: #FFD6B8;
+    --text-main: #18181B;
+    --text-sub: #52525B;
+    --text-muted: #9CA3AF;
+    --border: #E5E7EB;
+    --slot-disabled-bg: #F3F4F6;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    text-decoration: none;
+  }
+
+  [data-mosaic] {
+    vertical-align: -5px !important;
+  }
+
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background-color: var(--bg);
+    color: var(--text-main);
+    font-family: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 26px;
+    line-height: 1.4;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button {
+    font-family: inherit;
+    border: 0;
+    background: none;
+    color: inherit;
+    outline: none;
+  }
+
+  .mp-scroll {
+    height: calc(1920px - 180px - 134px - 166px);
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding-bottom: 24px;
+  }
+  .mp-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* 1. Real Salon Interior Header Photo + Overlay Floating Store Card */
+  .hero-banner {
+    position: relative;
+    width: 1080px;
+    height: 290px;
+    background-color: #27272A;
+    overflow: hidden;
+  }
+  .hero-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .hero-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.14) 0%, rgba(15, 23, 42, 0.05) 45%, rgba(15, 23, 42, 0.44) 100%);
+    pointer-events: none;
+  }
+  .hero-live-pill {
+    position: absolute;
+    top: 22px;
+    left: 32px;
+    z-index: 2;
+    background-color: rgba(24, 24, 27, 0.72);
+    backdrop-filter: blur(8px);
+    color: #FFFFFF;
+    padding: 8px 20px;
+    border-radius: 30px;
+    font-size: 21px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hero-live-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: #10B981;
+  }
+  .hero-photo-count {
+    position: absolute;
+    right: 32px;
+    bottom: 98px;
+    z-index: 2;
+    background-color: rgba(24, 24, 27, 0.66);
+    color: #FFFFFF;
+    padding: 6px 18px;
+    border-radius: 24px;
+    font-size: 20px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .store-card {
+    position: relative;
+    z-index: 5;
+    margin: -82px 28px 0;
+    background-color: #FFFFFF;
+    border-radius: 26px;
+    padding: 26px 30px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .store-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .store-title {
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--charcoal);
+    letter-spacing: 0.2px;
+    line-height: 1.28;
+  }
+  .store-rating-row {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .rating-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #FF6B00;
+    font-size: 26px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .rating-stars {
+    letter-spacing: 1px;
+    color: #FF6B00;
+    font-size: 24px;
+  }
+  .review-count {
+    font-size: 23px;
+    color: var(--text-sub);
+    font-weight: 500;
+  }
+  .rank-tag {
+    background-color: #FFF7ED;
+    color: #EA580C;
+    border: 1px solid #FFEDD5;
+    padding: 4px 14px;
+    border-radius: 10px;
+    font-size: 20px;
+    font-weight: 600;
+  }
+  .store-hours-row {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 22px;
+    color: var(--text-sub);
+  }
+  .open-pill {
+    background-color: #ECFDF5;
+    color: #059669;
+    font-size: 20px;
+    font-weight: 600;
+    padding: 3px 12px;
+    border-radius: 8px;
+  }
+
+  .store-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-shrink: 0;
+    padding-left: 20px;
+    border-left: 1.5px solid #F1F5F9;
+  }
+  .circle-action-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .circle-action-btn {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background-color: #F4F5F7;
+    color: var(--charcoal);
+    display: grid;
+    place-items: center;
+    transition: transform 0.14s ease, background-color 0.14s ease;
+  }
+  .circle-action-btn.is-map {
+    background-color: var(--teal-soft);
+    color: var(--teal);
+  }
+  .circle-action-label {
+    font-size: 20px;
+    color: var(--text-sub);
+    font-weight: 500;
+  }
+
+  /* 2. Section Cards */
+  .section-card {
+    margin: 18px 28px 0;
+    background-color: #FFFFFF;
+    border-radius: 26px;
+    padding: 24px 28px;
+    box-shadow: 0 6px 22px rgba(15, 23, 42, 0.035);
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .section-title {
+    font-size: 29px;
+    font-weight: 700;
+    color: var(--charcoal);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-sub {
+    font-size: 22px;
+    color: var(--teal);
+    font-weight: 600;
+    background-color: var(--teal-soft);
+    padding: 5px 16px;
+    border-radius: 20px;
+  }
+
+  /* Stylist Horizontal Selector */
+  .stylist-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .stylist-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 18px 20px;
+    border-radius: 20px;
+    background-color: #F8FAFC;
+    border: 2.5px solid #EEF2F6;
+    text-align: left;
+    transition: all 0.16s ease;
+  }
+  .stylist-card.is-active {
+    background-color: var(--teal-soft);
+    border-color: var(--teal);
+    box-shadow: 0 6px 18px rgba(13, 148, 136, 0.10);
+  }
+  .stylist-avatar-wrap {
+    position: relative;
+    width: 92px;
+    height: 92px;
+    flex-shrink: 0;
+  }
+  .stylist-avatar {
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    background-color: #E2E8F0;
+    border: 3px solid #FFFFFF;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.10);
+  }
+  .stylist-card.is-active .stylist-avatar {
+    border-color: var(--teal);
+  }
+  .stylist-meta {
+    flex: 1;
+    min-width: 0;
+  }
+  .stylist-name-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .stylist-name {
+    font-size: 27px;
+    font-weight: 700;
+    color: var(--charcoal);
+  }
+  .stylist-exp {
+    font-size: 20px;
+    font-weight: 600;
+    color: #FFFFFF;
+    background-color: var(--charcoal);
+    padding: 2px 10px;
+    border-radius: 8px;
+  }
+  .stylist-desc {
+    margin-top: 8px;
+    font-size: 22px;
+    color: var(--text-sub);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .stylist-quota {
+    margin-top: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--teal-dark);
+  }
+  .stylist-check {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: var(--teal);
+    color: #FFFFFF;
+    display: none;
+    place-items: center;
+  }
+  .stylist-card.is-active .stylist-check {
+    display: grid;
+  }
+
+  /* 3. 7-Day Date Strip */
+  .date-strip {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  .date-pill {
+    padding: 12px 4px;
+    border-radius: 18px;
+    background-color: #F8FAFC;
+    border: 2px solid transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+  }
+  .date-pill .wk {
+    font-size: 22px;
+    color: var(--text-sub);
+    font-weight: 500;
+  }
+  .date-pill .dt {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--charcoal);
+    font-variant-numeric: tabular-nums;
+  }
+  .date-pill .st {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--teal);
+    padding: 2px 8px;
+    border-radius: 8px;
+  }
+  .date-pill.is-tight .st {
+    color: #EA580C;
+    background-color: #FFF7ED;
+  }
+  .date-pill.is-active {
+    background-color: var(--charcoal);
+    border-color: var(--charcoal);
+    box-shadow: 0 6px 16px rgba(24, 24, 27, 0.18);
+  }
+  .date-pill.is-active .wk,
+  .date-pill.is-active .dt {
+    color: #FFFFFF;
+  }
+  .date-pill.is-active .st {
+    color: #FDE68A;
+    background-color: rgba(255, 255, 255, 0.14);
+  }
+
+  /* 4. 3x4 Time-Slot Matrix */
+  .slot-legend {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    font-size: 21px;
+    color: var(--text-sub);
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .legend-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
+  }
+
+  .slot-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .slot-btn {
+    position: relative;
+    height: 112px;
+    border-radius: 18px;
+    background-color: #FFFFFF;
+    border: 2px solid #E4E7EC;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: all 0.14s ease;
+    overflow: hidden;
+  }
+  .slot-time {
+    font-size: 31px;
+    font-weight: 700;
+    color: var(--charcoal);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.3px;
+  }
+  .slot-state {
+    font-size: 21px;
+    font-weight: 500;
+    color: var(--teal);
+  }
+  .slot-state.is-few {
+    color: #D97706;
+    font-weight: 600;
+  }
+
+  /* Off-peak orange corner tag */
+  .slot-corner-tag {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: linear-gradient(135deg, #FF7A18, #FF5500);
+    color: #FFFFFF;
+    font-size: 20px;
+    font-weight: 700;
+    padding: 3px 13px;
+    border-radius: 0 15px 0 14px;
+    line-height: 1.25;
+  }
+
+  /* Selected slot */
+  .slot-btn.is-selected {
+    background-color: var(--teal-soft);
+    border: 3px solid var(--teal);
+    box-shadow: 0 6px 18px rgba(13, 148, 136, 0.14);
+  }
+  .slot-btn.is-selected .slot-time {
+    color: var(--teal-dark);
+  }
+  .slot-btn.is-selected .slot-state {
+    color: var(--teal-dark);
+    font-weight: 700;
+  }
+  .slot-selected-mark {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    background-color: var(--teal);
+    color: #FFFFFF;
+    width: 34px;
+    height: 28px;
+    border-radius: 0 12px 0 14px;
+    display: none;
+    place-items: center;
+  }
+  .slot-btn.is-selected .slot-selected-mark {
+    display: grid;
+  }
+
+  /* Realistic Disabled Prime Slots (已约满) */
+  .slot-btn.is-disabled {
+    background-color: var(--slot-disabled-bg);
+    border-color: #EBEDF0;
+  }
+  .slot-btn.is-disabled .slot-time {
+    color: #A1A1AA;
+    font-weight: 600;
+  }
+  .slot-btn.is-disabled .slot-state {
+    color: #9CA3AF;
+    font-weight: 500;
+  }
+
+  /* 5. Sticky Bottom Booking Bar (sits cleanly above 166px WeChat TabBar) */
+  .booking-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 166px;
+    height: 134px;
+    background-color: #FFFFFF;
+    border-top: 1px solid #E5E7EB;
+    box-shadow: 0 -8px 26px rgba(15, 23, 42, 0.05);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 45;
+  }
+  .dock-price-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .dock-price-top {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .dock-price-label {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--charcoal);
+  }
+  .dock-price-val {
+    font-size: 44px;
+    font-weight: 800;
+    color: #EA580C;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .dock-price-val .yen {
+    font-size: 28px;
+    margin-right: 2px;
+  }
+  .dock-discount-pill {
+    background-color: var(--amber-soft);
+    color: #EA580C;
+    border: 1px solid var(--amber-border);
+    font-size: 20px;
+    font-weight: 700;
+    padding: 3px 12px;
+    border-radius: 10px;
+    transform: translateY(-4px);
+  }
+  .dock-summary-sub {
+    font-size: 22px;
+    color: var(--text-sub);
+    font-weight: 500;
+  }
+
+  .book-submit-btn {
+    height: 90px;
+    padding: 0 54px;
+    border-radius: 45px;
+    background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%);
+    color: #FFFFFF;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    box-shadow: 0 10px 24px rgba(13, 148, 136, 0.28);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: transform 0.14s ease;
+  }
+  .book-submit-btn:active {
+    transform: scale(0.97);
+  }
+
+  /* 6. Confirmation Voucher Modal */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.52);
+    z-index: 120;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 48px;
+  }
+  .modal-mask.is-open {
+    display: flex;
+  }
+  .voucher-dialog {
+    width: 100%;
+    max-width: 880px;
+    background-color: #FFFFFF;
+    border-radius: 32px;
+    padding: 40px 42px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
+  }
+  .voucher-top {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding-bottom: 26px;
+    border-bottom: 2px dashed #E5E7EB;
+  }
+  .voucher-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background-color: #ECFDF5;
+    color: #059669;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .voucher-title {
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--charcoal);
+  }
+  .voucher-sub {
+    font-size: 23px;
+    color: var(--text-sub);
+    margin-top: 4px;
+  }
+  .voucher-rows {
+    padding: 26px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .voucher-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 25px;
+  }
+  .voucher-row .k {
+    color: var(--text-sub);
+  }
+  .voucher-row .v {
+    color: var(--charcoal);
+    font-weight: 600;
+  }
+  .voucher-row .v.highlight {
+    color: #EA580C;
+    font-size: 32px;
+    font-weight: 800;
+  }
+  .voucher-close-btn {
+    width: 100%;
+    height: 86px;
+    border-radius: 43px;
+    background-color: var(--charcoal);
+    color: #FFFFFF;
+    font-size: 28px;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+  <div id="wx-header-mount"></div>
+
+  <main class="mp-scroll">
+    <!-- Real Salon Interior Banner -->
+    <section class="hero-banner">
+      <img src="../../photos/banner-salon.jpg" alt="门店实景">
+      <div class="hero-live-pill">
+        <span class="hero-live-dot"></span>
+        <span>今日实时工位 · 免办卡透明消费</span>
+      </div>
+      <div class="hero-photo-count" id="hero-cam-badge">
+        <span>实景 1/6</span>
+      </div>
+    </section>
+
+    <!-- Floating White Store Card -->
+    <section class="store-card">
+      <div class="store-info">
+        <h1 class="store-title"><span data-mosaic>艺剪</span>造型（<span data-mosaic>梧桐</span>路店）</h1>
+        <div class="store-rating-row">
+          <span class="rating-badge"><span class="rating-stars">★★★★★</span> 4.9</span>
+          <span class="review-count">680+条评价</span>
+          <span class="rank-tag">社区洗剪口碑店</span>
+        </div>
+        <div class="store-hours-row">
+          <span class="open-pill">营业中</span>
+          <span>10:00-21:30 · 距您360m</span>
+        </div>
+      </div>
+      <div class="store-actions">
+        <div class="circle-action-wrap">
+          <button type="button" class="circle-action-btn" id="btn-call-salon" aria-label="拨打门店电话"></button>
+          <span class="circle-action-label">电话</span>
+        </div>
+        <div class="circle-action-wrap">
+          <button type="button" class="circle-action-btn is-map" id="btn-map-salon" aria-label="查看门店位置"></button>
+          <span class="circle-action-label">导航</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stylist Horizontal Selector -->
+    <section class="section-card">
+      <div class="section-head">
+        <div class="section-title" id="stylist-sec-title">选择发型师</div>
+        <span class="section-sub">工作日下午闲时立减 ¥5</span>
+      </div>
+      <div class="stylist-row" id="stylist-list">
+        <button type="button" class="stylist-card is-active" data-stylist="he" data-name="何店长" data-base="40">
+          <div class="stylist-avatar-wrap">
+            <img class="stylist-avatar" src="../../photos/avatar-barber-he.jpg" alt="何店长">
+          </div>
+          <div class="stylist-meta">
+            <div class="stylist-name-line">
+              <span class="stylist-name">何店长</span>
+              <span class="stylist-exp">从业9年</span>
+            </div>
+            <div class="stylist-desc">精剪洗吹 ¥40</div>
+            <div class="stylist-quota">今日余3位</div>
+          </div>
+          <span class="stylist-check" aria-hidden="true"></span>
+        </button>
+
+        <button type="button" class="stylist-card" data-stylist="jie" data-name="阿杰老师" data-base="38">
+          <div class="stylist-avatar-wrap">
+            <img class="stylist-avatar" src="../../photos/avatar-barber-jie.jpg" alt="阿杰老师">
+          </div>
+          <div class="stylist-meta">
+            <div class="stylist-name-line">
+              <span class="stylist-name">阿杰老师</span>
+              <span class="stylist-exp">高级造型</span>
+            </div>
+            <div class="stylist-desc">洗剪吹 ¥38</div>
+            <div class="stylist-quota">今日余5位</div>
+          </div>
+          <span class="stylist-check" aria-hidden="true"></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 7-Day Date Strip + 3x4 Time-Slot Matrix -->
+    <section class="section-card">
+      <div class="section-head">
+        <div class="section-title" id="slot-sec-title">选择到店时段</div>
+        <div class="slot-legend">
+          <span class="legend-item"><i class="legend-dot" style="background:#0D9488;"></i>可约</span>
+          <span class="legend-item"><i class="legend-dot" style="background:#FF6B00;"></i>闲时特惠</span>
+          <span class="legend-item"><i class="legend-dot" style="background:#D4D4D8;"></i>已约满</span>
+        </div>
+      </div>
+
+      <div class="date-strip" id="date-strip">
+        <button type="button" class="date-pill is-active" data-date="周二 11/17">
+          <span class="wk">周二</span>
+          <span class="dt">11/17</span>
+          <span class="st">闲时惠</span>
+        </button>
+        <button type="button" class="date-pill" data-date="周三 11/18">
+          <span class="wk">周三</span>
+          <span class="dt">11/18</span>
+          <span class="st">闲时惠</span>
+        </button>
+        <button type="button" class="date-pill" data-date="周四 11/19">
+          <span class="wk">周四</span>
+          <span class="dt">11/19</span>
+          <span class="st">可约</span>
+        </button>
+        <button type="button" class="date-pill" data-date="周五 11/20">
+          <span class="wk">周五</span>
+          <span class="dt">11/20</span>
+          <span class="st">余4位</span>
+        </button>
+        <button type="button" class="date-pill is-tight" data-date="周六 11/21">
+          <span class="wk">周六</span>
+          <span class="dt">11/21</span>
+          <span class="st">紧张</span>
+        </button>
+        <button type="button" class="date-pill is-tight" data-date="周日 11/22">
+          <span class="wk">周日</span>
+          <span class="dt">11/22</span>
+          <span class="st">紧张</span>
+        </button>
+        <button type="button" class="date-pill" data-date="周一 11/23">
+          <span class="wk">周一</span>
+          <span class="dt">11/23</span>
+          <span class="st">可约</span>
+        </button>
+      </div>
+
+      <div class="slot-grid" id="slot-grid"></div>
+    </section>
+  </main>
+
+  <!-- Sticky Bottom Booking Bar -->
+  <div class="booking-dock">
+    <div class="dock-price-col">
+      <div class="dock-price-top">
+        <span class="dock-price-label">到手价</span>
+        <span class="dock-price-val" id="dock-price"><span class="yen">¥</span>35</span>
+        <span class="dock-discount-pill" id="dock-discount-tag">闲时已减 ¥5</span>
+      </div>
+      <div class="dock-summary-sub" id="dock-summary">已选：周二 11/17 14:00 · 何店长</div>
+    </div>
+    <button type="button" class="book-submit-btn" id="btn-book-now">
+      <span>立即预约</span>
+    </button>
+  </div>
+
+  <div id="wx-tabbar-mount"></div>
+
+  <!-- Booking Voucher Confirmation Modal -->
+  <div class="modal-mask" id="booking-modal">
+    <div class="voucher-dialog">
+      <div class="voucher-top">
+        <div class="voucher-icon" id="voucher-check-icon"></div>
+        <div>
+          <div class="voucher-title">预约成功 · 到店免排队</div>
+          <div class="voucher-sub">已同步至发型师排班表，请准时到店核销</div>
+        </div>
+      </div>
+      <div class="voucher-rows">
+        <div class="voucher-row">
+          <span class="k">预约门店</span>
+          <span class="v"><span data-mosaic>艺剪</span>造型（<span data-mosaic>梧桐</span>路店）</span>
+        </div>
+        <div class="voucher-row">
+          <span class="k">预约时段</span>
+          <span class="v" id="modal-slot-text">周二 11/17 14:00</span>
+        </div>
+        <div class="voucher-row">
+          <span class="k">服务发型师</span>
+          <span class="v" id="modal-stylist-text">何店长 · 精剪洗吹</span>
+        </div>
+        <div class="voucher-row">
+          <span class="k">取号凭证</span>
+          <span class="v">#B208（无需预付定金）</span>
+        </div>
+        <div class="voucher-row">
+          <span class="k">到店实付</span>
+          <span class="v highlight" id="modal-price-text">¥35.00</span>
+        </div>
+      </div>
+      <button type="button" class="voucher-close-btn" id="btn-close-modal">我知道了</button>
+    </div>
+  </div>
+
+  <script src="../../shells/chrome-kit.js"></script>
+  <script>
+    (function () {
+      document.getElementById('wx-header-mount').innerHTML = ShellKit.renderWeChatHeader({
+        title: '门店分时预约',
+        bg: '#FFFFFF',
+        textColor: '#18181B',
+        time: '13:24'
+      });
+
+      document.getElementById('wx-tabbar-mount').innerHTML = ShellKit.renderTabBar([
+        { icon: 'scissors', label: '预约剪发', active: true },
+        { icon: 'sparkles', label: '价目作品', active: false },
+        { icon: 'calendar', label: '我的预约', active: false }
+      ], '#0D9488');
+
+      document.getElementById('btn-call-salon').innerHTML = ShellKit.icon('phone', 30, '#18181B', 2.2);
+      document.getElementById('btn-map-salon').innerHTML = ShellKit.icon('location', 30, '#0D9488', 2.2);
+      document.getElementById('hero-cam-badge').insertAdjacentHTML('afterbegin', ShellKit.icon('camera', 22, '#FFFFFF', 2));
+      document.getElementById('stylist-sec-title').insertAdjacentHTML('afterbegin', ShellKit.icon('user-check', 30, '#0D9488', 2.2));
+      document.getElementById('slot-sec-title').insertAdjacentHTML('afterbegin', ShellKit.icon('clock', 30, '#0D9488', 2.2));
+      document.getElementById('voucher-check-icon').innerHTML = ShellKit.icon('check-circle', 42, '#059669', 2.4);
+      document.querySelectorAll('.stylist-check').forEach(function (el) {
+        el.innerHTML = ShellKit.icon('check', 18, '#FFFFFF', 3);
+      });
+
+      var SLOTS = [
+        { time: '10:30', booked: true, offpeak: false, note: '已约满' },
+        { time: '11:00', booked: false, offpeak: false, note: '可约' },
+        { time: '11:30', booked: true, offpeak: false, note: '已约满' },
+        { time: '14:00', booked: false, offpeak: true, note: '可约' },
+        { time: '14:30', booked: false, offpeak: true, note: '可约' },
+        { time: '15:00', booked: false, offpeak: true, note: '可约' },
+        { time: '16:00', booked: false, offpeak: false, note: '可约' },
+        { time: '17:00', booked: false, offpeak: false, note: '余1位', few: true },
+        { time: '18:30', booked: true, offpeak: false, note: '已约满' },
+        { time: '19:30', booked: true, offpeak: false, note: '已约满' },
+        { time: '20:00', booked: false, offpeak: false, note: '可约' },
+        { time: '20:30', booked: false, offpeak: false, note: '可约' }
+      ];
+
+      var state = {
+        stylistId: 'he',
+        stylistName: '何店长',
+        basePrice: 40,
+        dateLabel: '周二 11/17',
+        selectedTime: '14:00',
+        isOffPeak: true
+      };
+
+      var slotGrid = document.getElementById('slot-grid');
+
+      function renderSlots() {
+        slotGrid.innerHTML = SLOTS.map(function (s) {
+          var isSel = (!s.booked && s.time === state.selectedTime);
+          var cls = 'slot-btn' + (s.booked ? ' is-disabled' : '') + (isSel ? ' is-selected' : '');
+          var corner = s.offpeak ? '<span class="slot-corner-tag">闲时-¥5</span>' : '';
+          var mark = '<span class="slot-selected-mark">' + ShellKit.icon('check', 18, '#FFFFFF', 2.8) + '</span>';
+          var stCls = 'slot-state' + (s.few ? ' is-few' : '');
+          return '<button type="button" class="' + cls + '" data-time="' + s.time + '" data-offpeak="' + (s.offpeak ? '1' : '0') + '" ' + (s.booked ? 'disabled' : '') + '>' +
+            corner +
+            '<span class="slot-time">' + s.time + '</span>' +
+            '<span class="' + stCls + '">' + s.note + '</span>' +
+            mark +
+            '</button>';
+        }).join('');
+      }
+
+      function updateDock() {
+        var finalPrice = state.basePrice - (state.isOffPeak ? 5 : 0);
+        document.getElementById('dock-price').innerHTML = '<span class="yen">¥</span>' + finalPrice;
+        var tagEl = document.getElementById('dock-discount-tag');
+        if (state.isOffPeak) {
+          tagEl.style.display = 'inline-block';
+          tagEl.textContent = '闲时已减 ¥5';
+        } else {
+          tagEl.style.display = 'inline-block';
+          tagEl.textContent = '门店标准价';
+        }
+        document.getElementById('dock-summary').textContent =
+          '已选：' + state.dateLabel + ' ' + state.selectedTime + ' · ' + state.stylistName;
+        document.getElementById('modal-slot-text').textContent = state.dateLabel + ' ' + state.selectedTime;
+        document.getElementById('modal-stylist-text').textContent = state.stylistName + ' · 洗剪吹';
+        document.getElementById('modal-price-text').textContent = '¥' + finalPrice.toFixed(2);
+      }
+
+      slotGrid.addEventListener('click', function (e) {
+        var btn = e.target.closest('.slot-btn');
+        if (!btn || btn.disabled) return;
+        state.selectedTime = btn.getAttribute('data-time');
+        state.isOffPeak = btn.getAttribute('data-offpeak') === '1';
+        renderSlots();
+        updateDock();
+      });
+
+      document.getElementById('stylist-list').addEventListener('click', function (e) {
+        var card = e.target.closest('.stylist-card');
+        if (!card) return;
+        document.querySelectorAll('.stylist-card').forEach(function (c) { c.classList.remove('is-active'); });
+        card.classList.add('is-active');
+        state.stylistId = card.getAttribute('data-stylist');
+        state.stylistName = card.getAttribute('data-name');
+        state.basePrice = parseInt(card.getAttribute('data-base'), 10);
+        updateDock();
+      });
+
+      document.getElementById('date-strip').addEventListener('click', function (e) {
+        var pill = e.target.closest('.date-pill');
+        if (!pill) return;
+        document.querySelectorAll('.date-pill').forEach(function (p) { p.classList.remove('is-active'); });
+        pill.classList.add('is-active');
+        state.dateLabel = pill.getAttribute('data-date');
+        updateDock();
+      });
+
+      document.getElementById('btn-call-salon').addEventListener('click', function () {
+        ShellKit.showToast('正在呼叫门店前台 138****6420');
+      });
+
+      document.getElementById('btn-map-salon').addEventListener('click', function () {
+        ShellKit.showToast('距您 360m · 步行约 4 分钟');
+      });
+
+      var modal = document.getElementById('booking-modal');
+      document.getElementById('btn-book-now').addEventListener('click', function () {
+        updateDock();
+        modal.classList.add('is-open');
+        if (window.refreshMosaic) window.refreshMosaic();
+        ShellKit.showToast('预约成功 · 已锁定 ' + state.selectedTime + ' 工位');
+      });
+
+      document.getElementById('btn-close-modal').addEventListener('click', function () {
+        modal.classList.remove('is-open');
+      });
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) modal.classList.remove('is-open');
+      });
+
+      renderSlots();
+      updateDock();
+
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('modal') === 'confirm') {
+        modal.classList.add('is-open');
+      }
+
+      ShellKit.enablePrivacyMosaic({ prefixes: ['艺剪', '梧桐'] });
+      ShellKit.enableTouchRipple('rgba(13, 148, 136, 0.24)');
+    })();
+  </script>
+</body>
+</html>

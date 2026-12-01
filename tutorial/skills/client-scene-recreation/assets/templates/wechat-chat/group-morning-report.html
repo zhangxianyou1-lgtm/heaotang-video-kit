@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-CN" data-device="wechat-push">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1080,height=1920,initial-scale=1">
+  <title>微信店务群早报与小程序卡片</title>
+  <link rel="stylesheet" href="wechat-native.css">
+  <style>
+    /* Authentic WeChat Mini-Program 5:4 Cropped Live-Page UI Snapshot (edge-to-edge WeUI cells, ZERO floating nested boxes) */
+    .mp-ui-crop {
+      width: 100%;
+      height: 304px;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .mp-ui-crop__kpis {
+      background: linear-gradient(180deg, #07C160 0%, #06AD56 100%);
+      color: #FFFFFF;
+      padding: 15px 22px 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.15fr;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .mp-ui-crop__kpi {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 0 12px;
+      border-right: 1px solid rgba(255, 255, 255, 0.24);
+    }
+    .mp-ui-crop__kpi:first-child {
+      padding-left: 2px;
+    }
+    .mp-ui-crop__kpi:last-child {
+      border-right: 0;
+      padding-right: 0;
+    }
+    .mp-ui-crop__kpi-label {
+      font-size: 23px;
+      opacity: 0.92;
+      line-height: 1.2;
+    }
+    .mp-ui-crop__kpi-num {
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+    .mp-ui-crop__sec {
+      height: 42px;
+      padding: 0 22px;
+      background: #F7F7F7;
+      border-bottom: 1px solid #ECECEC;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 23px;
+      color: #7F7F7F;
+      flex-shrink: 0;
+    }
+    .mp-ui-crop__cell {
+      padding: 12px 22px;
+      background: #FFFFFF;
+      border-bottom: 1px solid #F0F0F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .mp-ui-crop__cell-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .mp-ui-crop__thumb {
+      width: 58px;
+      height: 58px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid #ECEEF2;
+      flex-shrink: 0;
+    }
+    .mp-ui-crop__tag {
+      width: 58px;
+      height: 58px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .mp-ui-crop__info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .mp-ui-crop__name {
+      font-size: 28px;
+      font-weight: 500;
+      color: #191919;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
+    }
+    .mp-ui-crop__sub {
+      font-size: 24px;
+      color: #888888;
+      white-space: nowrap;
+      line-height: 1.25;
+      font-variant-numeric: tabular-nums;
+    }
+    .mp-ui-crop__right {
+      font-size: 28px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <div class="wx-screen">
+    <!-- 1. iOS Light Status Bar (126px, 44px SemiBold clock, #EDEDED) -->
+    <div class="wx-statusbar">
+      <span class="wx-statusbar__time">07:08</span>
+      <div class="wx-statusbar__icons" aria-hidden="true">
+        <svg width="48" height="31" viewBox="0 0 20 13">
+          <rect x="0.5" y="8.5" width="3.2" height="4" rx="1" fill="currentColor"/>
+          <rect x="5.6" y="6.2" width="3.2" height="6.3" rx="1" fill="currentColor"/>
+          <rect x="10.7" y="3.5" width="3.2" height="9" rx="1" fill="currentColor"/>
+          <rect x="15.8" y="0.8" width="3.2" height="11.7" rx="1" fill="currentColor"/>
+        </svg>
+        <svg width="44" height="31" viewBox="0 0 20 14">
+          <path d="M1.8 4.4a13 13 0 0 1 16.4 0M5 7.9a8.4 8.4 0 0 1 10 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="10" cy="11.6" r="1.5" fill="currentColor"/>
+        </svg>
+        <svg width="68" height="31" viewBox="0 0 31 14">
+          <rect x="0.8" y="1.2" width="25.4" height="11.6" rx="3.4" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.42"/>
+          <rect x="2.8" y="3.1" width="20.2" height="7.8" rx="1.8" fill="currentColor"/>
+          <path d="M27.8 4.8v4.4a2.2 2.2 0 0 0 0-4.4Z" fill="currentColor" opacity="0.45"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 2. Authentic 126px #EDEDED WeChat Navigation Bar (48px SemiBold title) -->
+    <header class="wx-navbar">
+      <div class="wx-navbar__left" id="btn-back" role="button" aria-label="返回聊天列表">
+        <svg width="58" height="58" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15.2 19.5 7.8 12l7.4-7.5" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="wx-navbar__unread">(3)</span>
+      </div>
+      <h1 class="wx-navbar__title"><span data-mosaic>槐里</span>便利·店务群(5)</h1>
+      <div class="wx-navbar__right">
+        <button class="wx-nav-btn" id="btn-more" type="button" aria-label="聊天信息">
+          <svg width="58" height="58" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="5" cy="12" r="2.1" fill="#111111"/>
+            <circle cx="12" cy="12" r="2.1" fill="#111111"/>
+            <circle cx="19" cy="12" r="2.1" fill="#111111"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 3. Authentic 375pt×2.88 Personal WeChat Store Group Stream (ZERO fake robot icons!) -->
+    <main class="wx-chat-stream" id="chat-stream">
+      <div class="wx-time">昨天 22:14</div>
+
+      <!-- Clerk message (left, young cute hand-drawn cartoon puppy avatar, 14 chars/line) -->
+      <div class="wx-row wx-row--left wx-row--group">
+        <img class="wx-avatar" src="avatar-doodle-pup.png" alt="">
+        <div class="wx-msg-col">
+          <div class="wx-sender-name">晚班 小刘</div>
+          <div class="wx-bubble">王姐，冰柜排面理好了，夜盘数刚扫进台账，明早直接看早报。</div>
+        </div>
+      </div>
+
+      <!-- Boss reply (right, 1-line 114px #95EC69 green bubble aligned dead-center with 114px avatar) -->
+      <div class="wx-row wx-row--right">
+        <img class="wx-avatar" src="../../photos/avatar-lotus.jpg" alt="">
+        <div class="wx-msg-col">
+          <div class="wx-bubble">收到，辛苦小刘啦，早点休息</div>
+        </div>
+      </div>
+
+      <div class="wx-time">07:02</div>
+
+      <!-- Front-desk tablet WeChat account 1: Plain-text morning check summary -->
+      <div class="wx-row wx-row--left wx-row--group">
+        <img class="wx-avatar" src="../../photos/avatar-cat.jpg" alt="">
+        <div class="wx-msg-col">
+          <div class="wx-sender-name">前台收银机</div>
+          <div class="wx-bubble">@王姐 早盘核完：矿泉水剩19瓶急补，老李¥2,360.50今到期</div>
+        </div>
+      </div>
+
+      <!-- Front-desk tablet WeChat account 2: Authentic 720px WeChat Mini-Program Share Card with 5:4 UI Snapshot -->
+      <div class="wx-row wx-row--left wx-row--group">
+        <img class="wx-avatar" src="../../photos/avatar-cat.jpg" alt="">
+        <div class="wx-msg-col">
+          <div class="wx-sender-name">前台收银机</div>
+          <article class="wx-mp-card" id="mp-morning-card" role="button" tabindex="0" aria-label="打开11月17日缺货补货单与应收核对小程序">
+            <div class="wx-mp-card__source">
+              <span class="wx-mp-card__badge" aria-hidden="true">
+                <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m3 9 2.4-5h13.2L21 9v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0V9Z"/>
+                  <path d="M5 14v6h14v-6"/>
+                </svg>
+              </span>
+              <span class="wx-mp-card__appname"><span data-mosaic>槐里</span>经营簿</span>
+            </div>
+            <h2 class="wx-mp-card__title">11月17日 门店急补货清单与今日到期账款核对</h2>
+            <div class="wx-mp-card__preview">
+              <div class="mp-ui-crop">
+                <div class="mp-ui-crop__kpis">
+                  <div class="mp-ui-crop__kpi">
+                    <span class="mp-ui-crop__kpi-label">急需补货</span>
+                    <span class="mp-ui-crop__kpi-num">3 项</span>
+                  </div>
+                  <div class="mp-ui-crop__kpi">
+                    <span class="mp-ui-crop__kpi-label">压货清仓</span>
+                    <span class="mp-ui-crop__kpi-num">¥3,920</span>
+                  </div>
+                  <div class="mp-ui-crop__kpi">
+                    <span class="mp-ui-crop__kpi-label">今日到期</span>
+                    <span class="mp-ui-crop__kpi-num">¥2,360.5</span>
+                  </div>
+                </div>
+                <div class="mp-ui-crop__sec">
+                  <span>早盘异常台账 · 已核186项</span>
+                  <span>07:00 更新</span>
+                </div>
+                <div class="mp-ui-crop__cell">
+                  <div class="mp-ui-crop__cell-left">
+                    <img class="mp-ui-crop__thumb" src="../../photos/item-water.jpg" alt="">
+                    <div class="mp-ui-crop__info">
+                      <span class="mp-ui-crop__name">农夫山泉饮用水 550ml</span>
+                      <span class="mp-ui-crop__sub">在库仅剩 19 瓶 · 日均销10.5瓶</span>
+                    </div>
+                  </div>
+                  <span class="mp-ui-crop__right" style="color:#FA5151;">仅够1.8天</span>
+                </div>
+                <div class="mp-ui-crop__cell">
+                  <div class="mp-ui-crop__cell-left">
+                    <span class="mp-ui-crop__tag" style="background:#FFF3E0;color:#D97706;">滞销</span>
+                    <div class="mp-ui-crop__info">
+                      <span class="mp-ui-crop__name">三折黑胶晴雨伞</span>
+                      <span class="mp-ui-crop__sub">积压 98 把 · 超90天未动销</span>
+                    </div>
+                  </div>
+                  <span class="mp-ui-crop__right" style="color:#D97706;">¥3,920.00</span>
+                </div>
+                <div class="mp-ui-crop__cell">
+                  <div class="mp-ui-crop__cell-left">
+                    <span class="mp-ui-crop__tag" style="background:#EBF3FF;color:#2563EB;">应收</span>
+                    <div class="mp-ui-crop__info">
+                      <span class="mp-ui-crop__name">老李副食批发行</span>
+                      <span class="mp-ui-crop__sub">月结货款今日到期核对</span>
+                    </div>
+                  </div>
+                  <span class="mp-ui-crop__right" style="color:#2563EB;">¥2,360.50</span>
+                </div>
+              </div>
+            </div>
+            <div class="wx-mp-card__footer">
+              <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14.8 7.2A3.2 3.2 0 1 0 12 12a3.2 3.2 0 1 1-2.8 4.8" fill="none" stroke="#6467F0" stroke-width="2.1" stroke-linecap="round" transform="rotate(45 12 12)"/>
+              </svg>
+              <span>小程序</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+
+    <!-- 4. Authentic 158px #F7F7F7 Bottom Input Bar + 64px Home Strip (ZERO green [发送] button!) -->
+    <footer class="wx-footer">
+      <div class="wx-inputbar">
+        <button class="wx-bar-icon" type="button" aria-label="切换语音输入">
+          <svg width="80" height="80" viewBox="0 0 28 28" aria-hidden="true">
+            <circle cx="14" cy="14" r="11.8" fill="none" stroke="#181818" stroke-width="1.7"/>
+            <path d="M9.0 14 L10.85 12.15 A2.6 2.6 0 0 1 10.85 15.85 Z" fill="#181818"/>
+            <path d="M13.1 10.35 A5.45 5.45 0 0 1 13.1 17.65" fill="none" stroke="#181818" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M15.65 8.1 A8.85 8.85 0 0 1 15.65 19.9" fill="none" stroke="#181818" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div class="wx-input-box" id="chat-input" role="textbox" aria-label="聊天输入框"></div>
+        <button class="wx-bar-icon" type="button" aria-label="表情">
+          <svg width="80" height="80" viewBox="0 0 28 28" aria-hidden="true">
+            <circle cx="14" cy="14" r="11.8" fill="none" stroke="#181818" stroke-width="1.7"/>
+            <circle cx="10.3" cy="11.6" r="1.4" fill="#181818"/>
+            <circle cx="17.7" cy="11.6" r="1.4" fill="#181818"/>
+            <path d="M9.2 15.6a5.4 5.4 0 0 0 9.6 0" fill="none" stroke="#181818" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button class="wx-bar-icon" type="button" aria-label="更多功能">
+          <svg width="80" height="80" viewBox="0 0 28 28" aria-hidden="true">
+            <circle cx="14" cy="14" r="11.8" fill="none" stroke="#181818" stroke-width="1.7"/>
+            <path d="M14 8.2v11.6M8.2 14h11.6" fill="none" stroke="#181818" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="wx-homebar-wrap" aria-hidden="true">
+        <div class="wx-homebar"></div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="../../shells/chrome-kit.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      /* Strictly mosaic ONLY proprietary brand prefix ('槐里'), NEVER spoken nicknames ('王姐', '小刘')! */
+      ShellKit.enablePrivacyMosaic({ prefixes: ['槐里'], maskPhones: true });
+      ShellKit.enableTouchRipple();
+
+      var mpCard = document.getElementById('mp-morning-card');
+      mpCard.addEventListener('click', function () {
+        mpCard.classList.add('is-tapped');
+        setTimeout(function () {
+          mpCard.classList.remove('is-tapped');
+        }, 260);
+        ShellKit.showToast('正在打开「槐里经营簿」急补货与应收核对单…');
+      });
+    })();
+  </script>
+</body>
+</html>

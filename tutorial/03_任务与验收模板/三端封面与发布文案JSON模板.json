@@ -1,0 +1,55 @@
+{
+  "is_template": true,
+  "episode_id": "【填写期号，如 ep18_bakery，创建真实发布包时请删除 is_template】",
+  "track": "story_host",
+  "has_ai_generated_visuals": true,
+  "video": {
+    "path": "【待发布的最终成片.mp4，路径相对于本表】",
+    "sha256": "【填写定稿视频的64位小写 SHA-256】"
+  },
+  "covers": {
+    "cover_mode": "C_split_world",
+    "note_modes": "story_host 可选 A_studio_card / B_story_dof / C_split_world（配男女双主播多穿搭×多动作RGBA母片）；mastermind_desk 主力用 minimal_high_contrast_type（极简高反差大字封）或 whiteboard_logic_card（白板逻辑卡），也可用 zoomed_screen_capture / mac_angle_photo，不硬卡实拍屏幕比例",
+    "host_cutout_id": "【story_host填母片ID如 male_cutout_01；mastermind_desk填 null】",
+    "cover_text_lines": [
+      "【上行5-7字：反差痛点/荒诞死账（忌顺拐表彰汇报）】",
+      "【下行5-8字：逆转结果/未解怪事（忌生造黑话与网课词）】"
+    ],
+    "douyin_vertical_3x4": {
+      "sha256": "【填写此竖封的审定 SHA-256】",
+      "path": "【如 covers/douyin_3x4.jpg（严禁传9:16防止抖音主页九宫格上下裁字！）】",
+      "width": 1080,
+      "height": 1440
+    },
+    "douyin_horizontal_4x3": {
+      "sha256": "【填写此横封的审定 SHA-256】",
+      "path": "【如 covers/douyin_4x3.jpg（抖音后台独立上传横版双封面 OR=6.80）】",
+      "width": 1440,
+      "height": 1080
+    },
+    "xiaohongshu_3x4": {
+      "sha256": "【填写小红书竖封的审定 SHA-256；沿用抖音竖封时两项填同一值】",
+      "path": "【如 covers/xhs_3x4.jpg】",
+      "width": 1080,
+      "height": 1440
+    }
+  },
+  "douyin": {
+    "title": "【≤30字，反差痛点＋阿拉伯数字确定性结果＋｜栏目标号，慎用空泛问号】",
+    "description": "【22-30字：前句反常识暴论立靶＋后句未解怪事数字留白；禁复读标题、禁“怎么用AI省掉？”软弱设问、禁剧透谜底】",
+    "hashtags": ["#实体店经营", "#生意经", "#AI商业实战", "#行业词"],
+    "declaration": "内容为个人观点或见解"
+  },
+  "xiaohongshu": {
+    "title": "【≤20字（推荐14-19字），反差痛点＋数字结果断言】",
+    "body": "【纯正文40-65字（不含末尾括号栏目标号）：戳中90%人踩坑通病＋挂双悬念钩，严禁剧透正片核心解法底牌！】（小店实录0X）",
+    "hashtags": ["#行业词", "#开店干货", "#实体店经营", "#小店算账", "#AI办公效率"],
+    "declaration": "笔记含AI合成内容"
+  },
+  "channels": {
+    "short_title": "【12-15字 空格断句 零逗号顿号井号 反差痛点加结果】",
+    "description": "【24-38字一行半全露不折叠：前句扎心生意真相触发老板转发＋后句真账结果】",
+    "hashtags": ["#实体店经营", "#生意经", "#开店干货"],
+    "declaration": "含AI生成内容"
+  }
+}

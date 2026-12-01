@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="zh-CN" data-device="mobile">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>企业微信与门店顾问工作台高拟真母壳</title>
+<style>
+  :root {
+    --qw-blue: #296bef;
+    --qw-blue-soft: #edf3ff;
+    --qw-header: #1e3a6e;
+    --qw-bg: #f3f5f9;
+    --qw-card: #ffffff;
+    --qw-text: #141824;
+    --qw-sub: #596275;
+    --qw-border: #e4e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: var(--qw-bg);
+    color: var(--qw-text);
+    font-family: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 28px;
+    line-height: 1.45;
+    cursor: none;
+  }
+  .qw-statusbar {
+    height: 86px;
+    padding: 0 48px;
+    background: var(--qw-header);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 30px;
+    font-weight: 600;
+  }
+  .qw-status-icons { display: flex; align-items: center; gap: 16px; }
+  .qw-status-icons svg { width: 36px; height: 28px; }
+
+  .qw-topbar {
+    height: 112px;
+    padding: 0 36px;
+    background: var(--qw-header);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .qw-brand { display: flex; align-items: center; gap: 18px; }
+  .qw-corp-tag {
+    font-size: 22px;
+    background: rgba(255, 255, 255, 0.18);
+    padding: 4px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+  .qw-staff {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(255, 255, 255, 0.12);
+    padding: 8px 20px 8px 10px;
+    border-radius: 36px;
+    font-size: 26px;
+  }
+  .qw-staff-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #fbbf24;
+    color: #1f2937;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+  }
+
+  .qw-seg-tabs {
+    height: 96px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--qw-border);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 16px;
+  }
+  .qw-seg {
+    flex: 1;
+    height: 68px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 28px;
+    color: var(--qw-sub);
+    font-weight: 500;
+  }
+  .qw-seg.active {
+    background: var(--qw-blue-soft);
+    color: var(--qw-blue);
+    font-weight: 700;
+  }
+
+  .qw-main { padding: 28px 32px; display: flex; flex-direction: column; gap: 24px; }
+  .qw-search-box {
+    height: 88px;
+    background: #ffffff;
+    border-radius: 20px;
+    border: 2px solid var(--qw-border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .qw-search-input {
+    flex: 1;
+    border: 0;
+    outline: none;
+    font-size: 30px;
+    color: var(--qw-text);
+    background: transparent;
+  }
+  .qw-pills { display: flex; gap: 16px; flex-wrap: wrap; }
+  .qw-pill {
+    padding: 12px 26px;
+    border-radius: 32px;
+    background: #ffffff;
+    border: 1px solid var(--qw-border);
+    font-size: 26px;
+    color: var(--qw-sub);
+    font-weight: 500;
+  }
+  .qw-pill.active {
+    background: var(--qw-blue);
+    color: #ffffff;
+    border-color: var(--qw-blue);
+    font-weight: 600;
+  }
+
+  .qw-card {
+    background: var(--qw-card);
+    border-radius: 24px;
+    padding: 32px;
+    box-shadow: 0 8px 26px rgba(20, 24, 36, 0.05);
+    border: 1px solid #eef1f6;
+  }
+  .qw-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .qw-q-title { font-size: 34px; font-weight: 700; display: flex; align-items: center; gap: 12px; }
+  .qw-status-ok {
+    font-size: 24px;
+    color: #059669;
+    background: #ecfdf5;
+    padding: 6px 18px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+  .qw-answer {
+    font-size: 30px;
+    line-height: 1.55;
+    color: #1f2937;
+    background: #f8fafc;
+    border-left: 6px solid var(--qw-blue);
+    padding: 22px 24px;
+    border-radius: 0 16px 16px 0;
+    margin-bottom: 22px;
+  }
+  .qw-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 18px;
+    border-top: 1px solid #f1f4f9;
+    font-size: 26px;
+    color: var(--qw-sub);
+  }
+  .qw-send-btn {
+    height: 68px;
+    padding: 0 32px;
+    border-radius: 14px;
+    border: 0;
+    background: var(--qw-blue);
+    color: #ffffff;
+    font-size: 28px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .qw-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 164px;
+    padding-bottom: 34px;
+    background: #ffffff;
+    border-top: 1px solid var(--qw-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+  }
+  .qw-tab { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 24px; color: #7b8499; }
+  .qw-tab.active { color: var(--qw-blue); font-weight: 600; }
+  .qw-home-bar {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 280px;
+    height: 10px;
+    border-radius: 6px;
+    background: #1f2329;
+  }
+  .qw-touch-dot {
+    position: fixed;
+    width: 76px;
+    height: 76px;
+    margin-left: -38px;
+    margin-top: -38px;
+    border-radius: 50%;
+    background: rgba(41, 107, 239, 0.24);
+    border: 3px solid rgba(255, 255, 255, 0.9);
+    pointer-events: none;
+    transform: scale(0);
+    opacity: 0;
+    z-index: 200;
+    transition: transform 0.2s ease-out, opacity 0.2s ease-out;
+  }
+  .qw-touch-dot.is-active { transform: scale(1); opacity: 1; }
+</style>
+</head>
+<body>
+  <div class="qw-statusbar">
+    <span>14:26</span>
+    <div class="qw-status-icons" aria-hidden="true">
+      <svg viewBox="0 0 24 18"><rect x="1" y="11" width="4" height="6" rx="1" fill="currentColor"/><rect x="7" y="8" width="4" height="9" rx="1" fill="currentColor"/><rect x="13" y="4" width="4" height="13" rx="1" fill="currentColor"/><rect x="19" y="1" width="4" height="16" rx="1" fill="currentColor"/></svg>
+      <svg viewBox="0 0 24 18"><path d="M2 6c5.5-5 14.5-5 20 0M6 10.5c3.5-3.2 8.5-3.2 12 0M10.5 15a2.2 2.2 0 0 1 3 0" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 30 16"><rect x="1" y="2" width="24" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="5" width="18" height="6" rx="1.5" fill="currentColor"/></svg>
+    </div>
+  </div>
+
+  <header class="qw-topbar">
+    <div class="qw-brand">
+      <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span style="font-size:36px;font-weight:700">校区顾问话术台</span>
+      <span class="qw-corp-tag">企微侧边栏</span>
+    </div>
+    <div class="qw-staff">
+      <span class="qw-staff-avatar">李</span>
+      <span>李敏老师</span>
+    </div>
+  </header>
+
+  <nav class="qw-seg-tabs">
+    <div class="qw-seg">会话待办 (4)</div>
+    <div class="qw-seg active">标准答复库 (150)</div>
+    <div class="qw-seg">试听排课</div>
+  </nav>
+
+  <main class="qw-main">
+    <div class="qw-search-box">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2.3"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input class="qw-search-input" value="五岁零基础选什么班" readonly />
+    </div>
+
+    <div class="qw-pills">
+      <span class="qw-pill active">适龄分班 (38)</span>
+      <span class="qw-pill">课时报价 (26)</span>
+      <span class="qw-pill">请假补课 (19)</span>
+      <span class="qw-pill">试听改期 (22)</span>
+    </div>
+
+    <article class="qw-card">
+      <div class="qw-card-top">
+        <div class="qw-q-title">家长问：五岁零基础报哪个班？</div>
+        <span class="qw-status-ok">店长已核准</span>
+      </div>
+      <div class="qw-answer">
+        5—6岁优先安排【周六上午创想涂鸦小班（满6人封班）】。先问清孩子之前有没有拿过马克笔、坐不坐得住40分钟，再发周六10:00体验名额。
+      </div>
+      <div class="qw-card-foot">
+        <span>录音整理自：李敏 11月12日复盘</span>
+        <button class="qw-send-btn" id="send-reply" type="button">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+          一键填入聊天框
+        </button>
+      </div>
+    </article>
+  </main>
+
+  <nav class="qw-tabbar">
+    <div class="qw-tab"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>消息</span></div>
+    <div class="qw-tab active"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>工作台</span></div>
+    <div class="qw-tab"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>家长簿</span></div>
+  </nav>
+  <div class="qw-home-bar" aria-hidden="true"></div>
+  <div class="qw-touch-dot" id="touch-dot" aria-hidden="true"></div>
+</body>
+</html>

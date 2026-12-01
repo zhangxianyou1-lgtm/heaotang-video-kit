@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="zh-CN" data-device="mobile">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1080,height=1920,initial-scale=1">
+  <title>微信个人转账 · 聊天与收款流程</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #EDEDED;
+      color: #111111;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "HarmonyOS Sans SC", "Microsoft YaHei UI", sans-serif;
+      font-size: 47px;
+      line-height: 1.42;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      cursor: none;
+    }
+    button {
+      font: inherit;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      cursor: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #app {
+      width: 1080px;
+      height: 1920px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 0. True 375pt x 2.88 = 1080px iOS Status Bar (44pt = 126px) */
+    .wx-ios-statusbar {
+      width: 100%;
+      height: 126px;
+      padding: 18px 64px 0 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      user-select: none;
+      color: #111111;
+    }
+    .wx-ios-statusbar__time {
+      font-size: 44px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.8px;
+      font-variant-numeric: tabular-nums;
+      color: #111111;
+    }
+    .wx-ios-statusbar__icons {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: #111111;
+    }
+
+    /* 1. Authentic WeChat 8.0 1-on-1 Chat Navigation Bar (44pt = 128px) */
+    .wx-chat-nav {
+      height: 128px;
+      padding: 0 36px 0 22px;
+      background: #EDEDED;
+      border-bottom: 1px solid #DCDCDC;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      flex-shrink: 0;
+      z-index: 5;
+    }
+    .wx-nav-btn {
+      width: 72px;
+      height: 72px;
+      display: grid;
+      place-items: center;
+      color: #111111;
+    }
+    .wx-chat-title {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 49px;
+      font-weight: 600;
+      color: #111111;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+
+    /* 2. Chat Message Stream (True 375pt x 2.88 Proportions) */
+    .wx-chat-stream {
+      flex: 1;
+      min-height: 0;
+      background: #EDEDED;
+      padding: 24px 34px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .wx-chat-stream::-webkit-scrollbar {
+      display: none;
+    }
+    .wx-time-stamp {
+      align-self: center;
+      font-size: 35px;
+      color: #8C8C8C;
+      line-height: 1.25;
+      padding: 4px 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .wx-msg-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 26px;
+    }
+    .wx-msg-row.is-self {
+      flex-direction: row-reverse;
+    }
+    .wx-avatar {
+      width: 114px;
+      height: 114px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #D6DAE0;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    /* Text Bubbles (max-width 726px -> 13-14 Chinese chars/line, min-height 114px, tail top:49px) */
+    .wx-bubble {
+      position: relative;
+      max-width: 726px;
+      min-height: 114px;
+      padding: 23.5px 34px;
+      border-radius: 14px;
+      font-size: 47px;
+      line-height: 1.42;
+      color: #111111;
+      background: #FFFFFF;
+      word-break: break-word;
+    }
+    .wx-msg-row.is-peer .wx-bubble::before {
+      content: "";
+      position: absolute;
+      left: -7px;
+      top: 49px;
+      width: 16px;
+      height: 16px;
+      border-radius: 2px;
+      background: #FFFFFF;
+      transform: rotate(45deg);
+    }
+    .wx-msg-row.is-self .wx-bubble {
+      background: #95EC69;
+    }
+    .wx-msg-row.is-self .wx-bubble::before {
+      content: "";
+      position: absolute;
+      right: -7px;
+      top: 49px;
+      width: 16px;
+      height: 16px;
+      border-radius: 2px;
+      background: #95EC69;
+      transform: rotate(45deg);
+    }
+
+    /* 3. Authentic WeChat 8.0+ Orange Personal Transfer Bubble (240pt = 690px, #FA9D3B -> #F9D4AC) */
+    .wx-transfer-card {
+      position: relative;
+      width: 690px;
+      border-radius: 14px;
+      background: #FA9D3B;
+      text-align: left;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .wx-transfer-card.is-accepted {
+      background: #F9D4AC;
+    }
+    .wx-transfer-card:active {
+      transform: scale(0.988);
+    }
+    /* Pointer Triangle Centered on 114px Avatar (top: 49px) */
+    .wx-msg-row.is-self .wx-transfer-card::before {
+      content: "";
+      position: absolute;
+      right: -7px;
+      top: 49px;
+      width: 16px;
+      height: 16px;
+      border-radius: 2px;
+      background: #FA9D3B;
+      transform: rotate(45deg);
+    }
+    .wx-msg-row.is-self .wx-transfer-card.is-accepted::before {
+      background: #F9D4AC;
+    }
+    .wx-msg-row.is-peer .wx-transfer-card::before {
+      content: "";
+      position: absolute;
+      left: -7px;
+      top: 49px;
+      width: 16px;
+      height: 16px;
+      border-radius: 2px;
+      background: #F9D4AC;
+      transform: rotate(45deg);
+    }
+    .wx-transfer-top {
+      padding: 34px 36px 30px;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      color: #FFFFFF;
+    }
+    .wx-transfer-ring {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      border: 4.5px solid #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .wx-transfer-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .wx-transfer-amt {
+      font-size: 47px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: #FFFFFF;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.2px;
+    }
+    .wx-transfer-state {
+      font-size: 35px;
+      line-height: 1.3;
+      color: rgba(255, 255, 255, 0.94);
+    }
+    .wx-transfer-foot {
+      height: 64px;
+      margin: 0 36px;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      font-size: 32px;
+      color: rgba(255, 255, 255, 0.84);
+    }
+    .wx-transfer-card.is-accepted .wx-transfer-foot {
+      border-top-color: rgba(255, 255, 255, 0.38);
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    /* 4. Input Bar Zero-Defect Law (158px #F7F7F7 + 108px #FFFFFF border:0 + 80x80 SVGs + 64px Home Strip) */
+    .wx-footer {
+      background: #F7F7F7;
+      border-top: 1px solid #DCDCDC;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .wx-input-dock {
+      height: 158px;
+      padding: 0 26px;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+    .wx-dock-ico {
+      width: 80px;
+      height: 80px;
+      display: grid;
+      place-items: center;
+      color: #181818;
+      flex-shrink: 0;
+    }
+    input.wx-input-box,
+    .wx-input-box {
+      flex: 1;
+      height: 108px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 0 !important;
+      outline: 0 !important;
+      box-shadow: none !important;
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 0 26px;
+      font-size: 46px;
+      color: #111111;
+    }
+    .wx-homebar-wrap {
+      height: 64px;
+      background: #F7F7F7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .wx-homebar-wrap.is-white {
+      background: #FFFFFF;
+    }
+    .wx-home-indicator {
+      width: 384px;
+      height: 14px;
+      border-radius: 7px;
+      background: #111111;
+    }
+
+    /* 5. Standalone Personal Transfer Detail Pages (pending & done, 375pt x 2.88 Scale) */
+    .wx-detail-page {
+      flex: 1;
+      min-height: 0;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .wx-detail-nav {
+      height: 128px;
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      background: #FFFFFF;
+      flex-shrink: 0;
+    }
+    .wx-detail-hero {
+      padding: 84px 64px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .wx-status-circle {
+      width: 168px;
+      height: 168px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      margin-bottom: 56px;
+    }
+    .wx-status-circle.is-pending {
+      background: #10AEFF;
+    }
+    .wx-status-circle.is-done {
+      background: #07C160;
+    }
+    .wx-detail-heading {
+      font-size: 48px;
+      font-weight: 500;
+      color: #191919;
+      line-height: 1.35;
+    }
+    .wx-detail-money {
+      margin-top: 30px;
+      font-family: "WeChat Sans Std", "DIN Alternate", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Arial, sans-serif;
+      font-size: 116px;
+      font-weight: 700;
+      color: #111111;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -1px;
+    }
+    .wx-detail-money .yen-mark {
+      font-size: 82px;
+      font-weight: 600;
+      margin-right: 10px;
+      vertical-align: baseline;
+    }
+    .wx-detail-hint {
+      margin-top: 34px;
+      font-size: 38px;
+      color: #888888;
+      line-height: 1.48;
+    }
+    .wx-link-action {
+      color: #576B95;
+      font-weight: 500;
+      margin-left: 10px;
+    }
+    .wx-detail-list {
+      margin: 84px 76px 0;
+      padding-top: 48px;
+      border-top: 1px solid #EDEDED;
+      display: flex;
+      flex-direction: column;
+      gap: 34px;
+    }
+    .wx-kv-row {
+      display: flex;
+      align-items: flex-start;
+      font-size: 38px;
+      line-height: 1.44;
+    }
+    .wx-kv-key {
+      width: 224px;
+      color: #888888;
+      flex-shrink: 0;
+    }
+    .wx-kv-val {
+      flex: 1;
+      color: #191919;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Bottom Action Area on Personal Transfer Detail Pages */
+    .wx-detail-footer {
+      margin-top: auto;
+      padding: 0 76px 112px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+    }
+    .wx-btn-green {
+      width: 528px;
+      height: 128px;
+      border-radius: 20px;
+      background: #07C160;
+      color: #FFFFFF;
+      font-size: 46px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+    }
+    .wx-btn-done {
+      width: 528px;
+      height: 128px;
+      border-radius: 20px;
+      background: #F2F2F2;
+      color: #07C160;
+      font-size: 46px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wx-mini-spinner {
+      width: 44px;
+      height: 44px;
+      border: 4.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: wx-spin 0.65s linear infinite;
+    }
+    @keyframes wx-spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script src="../../shells/chrome-kit.js"></script>
+  <script src="./phone-statusbars.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const params = new URLSearchParams(window.location.search);
+      const osMode = params.get('os') === 'android' ? 'android' : 'ios';
+      let currentStep = ['chat', 'pending', 'done'].includes(params.get('step')) ? params.get('step') : 'chat';
+      let role = params.get('role') === 'receiver' ? 'receiver' : 'sender';
+      let isAccepted = params.get('accepted') === '1' || currentStep === 'done';
+      let isReceiving = false;
+
+      const TRANSFER_DATA = {
+        peerAlias: '老李',
+        peerVerified: '老李（*建国）',
+        amount: '2,360.50',
+        note: '本周饮料与日杂两车货款',
+        sendTime: '2026年11月17日 09:41:12',
+        acceptTime: '2026年11月17日 09:41:38'
+      };
+
+      function statusBar(bg) {
+        if (osMode === 'android' && typeof PhoneBars !== 'undefined') {
+          return PhoneBars.renderAndroidBar({ time: '09:41', battery: 81, bg });
+        }
+        return `
+          <div class="wx-ios-statusbar" style="background:${bg};" aria-label="状态栏">
+            <span class="wx-ios-statusbar__time">09:41</span>
+            <div class="wx-ios-statusbar__icons" aria-hidden="true">
+              <svg width="48" height="32" viewBox="0 0 36 24">
+                <rect x="1" y="15" width="5.8" height="8" rx="1.8" fill="currentColor"/>
+                <rect x="9.8" y="11" width="5.8" height="12" rx="1.8" fill="currentColor"/>
+                <rect x="18.6" y="6.5" width="5.8" height="16.5" rx="1.8" fill="currentColor"/>
+                <rect x="27.4" y="2" width="5.8" height="21" rx="1.8" fill="currentColor"/>
+              </svg>
+              <svg width="44" height="32" viewBox="0 0 33 24">
+                <path d="M2.6 7.4a20.2 20.2 0 0 1 27.8 0M7.6 12.8a13.1 13.1 0 0 1 17.8 0" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round"/>
+                <circle cx="16.5" cy="19.2" r="2.55" fill="currentColor"/>
+              </svg>
+              <svg width="70" height="32" viewBox="0 0 52 24">
+                <rect x="1.5" y="2.5" width="43" height="19" rx="5.6" fill="none" stroke="currentColor" stroke-width="2.1" opacity="0.38"/>
+                <rect x="5" y="6" width="30.2" height="12" rx="3" fill="currentColor"/>
+                <path d="M47 8.4v7.2a3.6 3.6 0 0 0 0-7.2Z" fill="currentColor" opacity="0.42"/>
+              </svg>
+            </div>
+          </div>`;
+      }
+
+      function homeIndicator(isWhiteBg) {
+        if (osMode !== 'ios') return '';
+        return `
+          <div class="wx-homebar-wrap${isWhiteBg ? ' is-white' : ''}" aria-hidden="true">
+            <div class="wx-home-indicator"></div>
+          </div>`;
+      }
+
+      function transferArrowsIcon() {
+        return `
+          <svg width="58" height="58" viewBox="0 0 32 32" fill="none" stroke="#FFFFFF" stroke-width="2.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6.5 12.5h19l-5-5"/>
+            <path d="M25.5 19.5h-19l5 5"/>
+          </svg>`;
+      }
+
+      function transferCheckIcon() {
+        return `
+          <svg width="56" height="56" viewBox="0 0 32 32" fill="none" stroke="#FFFFFF" stroke-width="2.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m7.5 16.5 5.6 5.6L24.8 10.4"/>
+          </svg>`;
+      }
+
+      function renderChatView() {
+        const sentCardClass = isAccepted ? 'wx-transfer-card is-accepted' : 'wx-transfer-card';
+        const sentStateLabel = isAccepted ? '已被接收' : '请收款';
+        const sentRingSvg = isAccepted ? transferCheckIcon() : transferArrowsIcon();
+
+        const acceptedPeerReply = isAccepted ? `
+          <div class="wx-msg-row is-peer">
+            <img class="wx-avatar" src="../../photos/avatar-mountain.jpg" alt="老李头像">
+            <button type="button" class="wx-transfer-card is-accepted" data-action="open-transfer" aria-label="微信转账已收款">
+              <div class="wx-transfer-top">
+                <div class="wx-transfer-ring">${transferCheckIcon()}</div>
+                <div class="wx-transfer-meta">
+                  <div class="wx-transfer-amt">¥${TRANSFER_DATA.amount}</div>
+                  <div class="wx-transfer-state">已收款</div>
+                </div>
+              </div>
+              <div class="wx-transfer-foot">微信转账</div>
+            </button>
+          </div>
+          <div class="wx-msg-row is-peer">
+            <img class="wx-avatar" src="../../photos/avatar-mountain.jpg" alt="老李头像">
+            <div class="wx-bubble">收到王姐，下午捎收银袋来！</div>
+          </div>` : '';
+
+        return `
+          ${statusBar('#EDEDED')}
+          <header class="wx-chat-nav">
+            <button type="button" class="wx-nav-btn" aria-label="返回会话列表">
+              <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15.2 19.5 7.8 12l7.4-7.5"/>
+              </svg>
+            </button>
+            <div class="wx-chat-title">${TRANSFER_DATA.peerAlias}</div>
+            <button type="button" class="wx-nav-btn" aria-label="聊天信息">
+              <svg width="52" height="52" viewBox="0 0 24 24" fill="#111111" aria-hidden="true">
+                <circle cx="5" cy="12" r="2.05"/>
+                <circle cx="12" cy="12" r="2.05"/>
+                <circle cx="19" cy="12" r="2.05"/>
+              </svg>
+            </button>
+          </header>
+
+          <main class="wx-chat-stream">
+            <div class="wx-time-stamp">昨天 18:26</div>
+            <div class="wx-msg-row is-peer">
+              <img class="wx-avatar" src="../../photos/avatar-mountain.jpg" alt="老李头像">
+              <div class="wx-bubble">王姐，<span data-mosaic>槐里</span>店这周两车饮料日杂送货单对完了，共2,360.50元。</div>
+            </div>
+
+            <div class="wx-msg-row is-self">
+              <img class="wx-avatar" src="../../photos/avatar-tea.jpg" alt="店主头像">
+              <div class="wx-bubble">好嘞李哥，昨晚闭店核对过了，现在转给你。</div>
+            </div>
+
+            <div class="wx-time-stamp">09:41</div>
+            <div class="wx-msg-row is-self">
+              <img class="wx-avatar" src="../../photos/avatar-tea.jpg" alt="店主头像">
+              <button type="button" id="transfer-bubble" class="${sentCardClass}" data-action="open-transfer" aria-label="查看转账详情">
+                <div class="wx-transfer-top">
+                  <div class="wx-transfer-ring">${sentRingSvg}</div>
+                  <div class="wx-transfer-meta">
+                    <div class="wx-transfer-amt">¥${TRANSFER_DATA.amount}</div>
+                    <div class="wx-transfer-state">${sentStateLabel}</div>
+                  </div>
+                </div>
+                <div class="wx-transfer-foot">微信转账</div>
+              </button>
+            </div>
+            ${acceptedPeerReply}
+          </main>
+
+          <footer class="wx-footer" aria-label="聊天输入栏">
+            <div class="wx-input-dock">
+              <span class="wx-dock-ico" aria-hidden="true">
+                <svg width="80" height="80" viewBox="0 0 28 28">
+                  <circle cx="14" cy="14" r="11.4" fill="none" stroke="#181818" stroke-width="1.65"/>
+                  <path d="M8.4 14 L10.18 12.39 A2.4 2.4 0 0 1 10.18 15.61 Z" fill="#181818"/>
+                  <path d="M12.69 10.40 A5.6 5.6 0 0 1 12.69 17.60" fill="none" stroke="#181818" stroke-width="1.75" stroke-linecap="round"/>
+                  <path d="M15.29 8.21 A9.0 9.0 0 0 1 15.29 19.79" fill="none" stroke="#181818" stroke-width="1.75" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <input type="text" class="wx-input-box" readonly aria-label="聊天输入框">
+              <span class="wx-dock-ico" aria-hidden="true">
+                <svg width="80" height="80" viewBox="0 0 28 28" fill="none">
+                  <circle cx="14" cy="14" r="11.4" stroke="#181818" stroke-width="1.65"/>
+                  <circle cx="10.3" cy="11.6" r="1.45" fill="#181818"/>
+                  <circle cx="17.7" cy="11.6" r="1.45" fill="#181818"/>
+                  <path d="M9.2 15.8a5.4 5.4 0 0 0 9.6 0" stroke="#181818" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="wx-dock-ico" aria-hidden="true">
+                <svg width="80" height="80" viewBox="0 0 28 28" fill="none">
+                  <circle cx="14" cy="14" r="11.4" stroke="#181818" stroke-width="1.65"/>
+                  <path d="M14 8.4v11.2M8.4 14h11.2" stroke="#181818" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+              </span>
+            </div>
+            ${homeIndicator(false)}
+          </footer>`;
+      }
+
+      function renderPendingView() {
+        const headingText = role === 'receiver' ? '待你收款' : `待${TRANSFER_DATA.peerAlias}确认收款`;
+        const hintHtml = role === 'receiver'
+          ? '1天内未确认，将退还给对方'
+          : `1天内未确认，将退还给对方。<button type="button" class="wx-link-action" id="btn-remind" data-action="confirm-receive">${isReceiving ? '正在同步收款状态...' : '提醒对方收款'}</button>`;
+
+        const footerHtml = role === 'receiver'
+          ? `
+            <footer class="wx-detail-footer">
+              <button type="button" class="wx-btn-green" id="btn-confirm-receive" data-action="confirm-receive">
+                ${isReceiving ? '<span class="wx-mini-spinner" aria-hidden="true"></span><span>正在收款...</span>' : '<span>收款</span>'}
+              </button>
+              <div style="font-size:36px;color:#888888;">1天内未确认，将退还给对方 · <span style="color:#576B95;">立即退还</span></div>
+            </footer>`
+          : '';
+
+        return `
+          ${statusBar('#FFFFFF')}
+          <div class="wx-detail-page">
+            <header class="wx-detail-nav">
+              <button type="button" class="wx-nav-btn" data-action="back-to-chat" aria-label="返回聊天">
+                <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M15.2 19.5 7.8 12l7.4-7.5"/>
+                </svg>
+              </button>
+            </header>
+
+            <section class="wx-detail-hero">
+              <div class="wx-status-circle is-pending" aria-hidden="true">
+                <svg width="92" height="92" viewBox="0 0 48 48" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M24 11v14l9.5 5.8"/>
+                </svg>
+              </div>
+              <h1 class="wx-detail-heading">${headingText}</h1>
+              <div class="wx-detail-money"><span class="yen-mark">¥</span>${TRANSFER_DATA.amount}</div>
+              <div class="wx-detail-hint">${hintHtml}</div>
+            </section>
+
+            <section class="wx-detail-list" aria-label="转账明细">
+              <div class="wx-kv-row">
+                <span class="wx-kv-key">转账说明</span>
+                <span class="wx-kv-val">${TRANSFER_DATA.note}</span>
+              </div>
+              <div class="wx-kv-row">
+                <span class="wx-kv-key">转账时间</span>
+                <span class="wx-kv-val">${TRANSFER_DATA.sendTime}</span>
+              </div>
+            </section>
+
+            ${footerHtml || '<div style="margin-top:auto;"></div>'}
+            ${homeIndicator(true)}
+          </div>`;
+      }
+
+      function renderDoneView() {
+        return `
+          ${statusBar('#FFFFFF')}
+          <div class="wx-detail-page">
+            <header class="wx-detail-nav">
+              <button type="button" class="wx-nav-btn" data-action="finish-to-chat" aria-label="返回聊天">
+                <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M15.2 19.5 7.8 12l7.4-7.5"/>
+                </svg>
+              </button>
+            </header>
+
+            <section class="wx-detail-hero">
+              <div class="wx-status-circle is-done" aria-hidden="true">
+                <svg width="92" height="92" viewBox="0 0 48 48" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m12 24.5 8.5 8.5L36.5 16"/>
+                </svg>
+              </div>
+              <h1 class="wx-detail-heading">${TRANSFER_DATA.peerVerified}已收款</h1>
+              <div class="wx-detail-money"><span class="yen-mark">¥</span>${TRANSFER_DATA.amount}</div>
+              <div class="wx-detail-hint">已存入对方零钱</div>
+            </section>
+
+            <section class="wx-detail-list" aria-label="收款明细">
+              <div class="wx-kv-row">
+                <span class="wx-kv-key">转账说明</span>
+                <span class="wx-kv-val">${TRANSFER_DATA.note}</span>
+              </div>
+              <div class="wx-kv-row">
+                <span class="wx-kv-key">转账时间</span>
+                <span class="wx-kv-val">${TRANSFER_DATA.sendTime}</span>
+              </div>
+              <div class="wx-kv-row">
+                <span class="wx-kv-key">收款时间</span>
+                <span class="wx-kv-val">${TRANSFER_DATA.acceptTime}</span>
+              </div>
+            </section>
+
+            <footer class="wx-detail-footer">
+              <button type="button" class="wx-btn-done" id="btn-transfer-done" data-action="finish-to-chat">完成</button>
+            </footer>
+            ${homeIndicator(true)}
+          </div>`;
+      }
+
+      function syncUrl() {
+        const next = new URL(window.location.href);
+        next.searchParams.set('step', currentStep);
+        if (isAccepted && currentStep === 'chat') next.searchParams.set('accepted', '1');
+        else next.searchParams.delete('accepted');
+        try {
+          window.history.replaceState(null, '', next.toString());
+        } catch (_) {}
+      }
+
+      function render() {
+        const root = document.getElementById('app');
+        if (currentStep === 'pending') {
+          root.innerHTML = renderPendingView();
+        } else if (currentStep === 'done') {
+          root.innerHTML = renderDoneView();
+        } else {
+          root.innerHTML = renderChatView();
+        }
+        if (typeof window.refreshMosaic === 'function') {
+          window.refreshMosaic();
+        }
+      }
+
+      document.addEventListener('click', function (e) {
+        const trigger = e.target.closest('[data-action]');
+        if (!trigger) return;
+        const action = trigger.getAttribute('data-action');
+
+        if (action === 'open-transfer') {
+          currentStep = isAccepted ? 'done' : 'pending';
+          syncUrl();
+          render();
+        } else if (action === 'back-to-chat') {
+          currentStep = 'chat';
+          syncUrl();
+          render();
+        } else if (action === 'confirm-receive') {
+          if (isReceiving) return;
+          isReceiving = true;
+          render();
+          setTimeout(function () {
+            isReceiving = false;
+            isAccepted = true;
+            currentStep = 'done';
+            syncUrl();
+            render();
+          }, 340);
+        } else if (action === 'finish-to-chat') {
+          isAccepted = true;
+          currentStep = 'chat';
+          syncUrl();
+          render();
+        }
+      });
+
+      render();
+      ShellKit.enablePrivacyMosaic({ prefixes: ['槐里', '梧桐'], maskPhones: true });
+      ShellKit.enableTouchRipple();
+    })();
+  </script>
+</body>
+</html>

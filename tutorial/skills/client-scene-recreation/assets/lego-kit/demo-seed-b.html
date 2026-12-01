@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN" data-device="mobile" data-genre="brutalist-pop" data-radius="soft">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1080,initial-scale=1">
+  <title>手作汉堡与特调</title>
+  <link rel="stylesheet" href="./bigtech-lego.css">
+</head>
+<body>
+  <div id="lego-app"></div>
+
+  <script src="../shells/chrome-kit.js"></script>
+  <script src="../templates/wechat-pay/phone-statusbars.js"></script>
+  <script src="./bigtech-lego.js"></script>
+  <script>
+    (function () {
+      var POP_BURGER_SVG = '<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="240" fill="#FFE8D6"/><circle cx="120" cy="120" r="88" fill="#FFD60A" stroke="#141414" stroke-width="5"/><path d="M58 108c0-38 124-38 124 0Z" fill="#EA580C" stroke="#141414" stroke-width="5" stroke-linejoin="round"/><circle cx="98" cy="88" r="3.5" fill="#FFFBEB"/><circle cx="122" cy="82" r="3.5" fill="#FFFBEB"/><circle cx="144" cy="90" r="3.5" fill="#FFFBEB"/><path d="M52 114q17 12 34 0t34 0 34 0 34 0" fill="none" stroke="#16A34A" stroke-width="9" stroke-linecap="round"/><polygon points="62,124 178,124 166,138 140,126 116,140 88,126" fill="#FACC15" stroke="#141414" stroke-width="3.5"/><rect x="56" y="130" width="128" height="22" rx="11" fill="#7C2D12" stroke="#141414" stroke-width="5"/><rect x="60" y="154" width="120" height="24" rx="12" fill="#EA580C" stroke="#141414" stroke-width="5"/></svg>';
+
+      var POP_FRIES_SVG = '<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="240" fill="#E0F2FE"/><circle cx="120" cy="124" r="86" fill="#FFFFFF" stroke="#141414" stroke-width="5"/><rect x="82" y="56" width="18" height="76" rx="6" transform="rotate(-10 82 56)" fill="#FACC15" stroke="#141414" stroke-width="4.5"/><rect x="104" y="48" width="18" height="84" rx="6" fill="#FDE047" stroke="#141414" stroke-width="4.5"/><rect x="126" y="52" width="18" height="80" rx="6" transform="rotate(6 126 52)" fill="#FACC15" stroke="#141414" stroke-width="4.5"/><rect x="146" y="60" width="18" height="74" rx="6" transform="rotate(14 146 60)" fill="#EAB308" stroke="#141414" stroke-width="4.5"/><path d="M68 112h104l-14 78H82L68 112Z" fill="#FF551A" stroke="#141414" stroke-width="5" stroke-linejoin="round"/><circle cx="120" cy="152" r="18" fill="#FFD60A" stroke="#141414" stroke-width="4"/></svg>';
+
+      var POP_COMBO_SVG = '<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="240" fill="#FCE7F3"/><rect x="44" y="54" width="152" height="136" rx="22" fill="#FFD60A" stroke="#141414" stroke-width="5"/><path d="M74 96h92l-10 74H84L74 96Z" fill="#FFFFFF" stroke="#141414" stroke-width="4.5"/><path d="M120 54V32l20-8" fill="none" stroke="#141414" stroke-width="5" stroke-linecap="round"/><circle cx="120" cy="134" r="20" fill="#FF551A" stroke="#141414" stroke-width="4"/></svg>';
+
+      BigTechLego.mount({
+        target: '#lego-app',
+        genre: 'brutalist-pop',
+        radius: 'soft',
+        statusOS: 'android',
+        statusTime: '12:26',
+        navTitle: '铁板手作汉堡局',
+        mosaicPrefixes: ['炙造', '青年'],
+        customTokens: {
+          primary: '#FF551A',
+          primarySoft: '#FFE8D9',
+          accent: '#FFD60A',
+          bg: '#FFFBEB',
+          cardBg: '#FFFFFF',
+          ink: '#141414',
+          muted: '#3F3F46',
+          border: '#141414'
+        },
+        cardVariant: {
+          imgPos: 'right',
+          ctaStyle: 'stepper',
+          statusOS: 'android'
+        },
+        header: {
+          type: 'compact-fulfillment-switch',
+          emblemIcon: 'flame',
+          storeHtml: '<span data-mosaic>炙造</span>手作汉堡局（<span data-mosaic>青年</span>路店）',
+          distance: '距您 180m · 现点现压焦边牛肉饼',
+          modes: ['堂食现煎', '同城热送'],
+          activeMode: 0,
+          notice: '午市暴击福利：点任意双层堡 +9.9 换购冰博客拿铁',
+          noticeTag: '立即换购'
+        },
+        nav: {
+          type: 'capsule-scroll-pills',
+          items: [
+            { id: 'burger', label: '招牌焦边堡', badge: '8', active: true },
+            { id: 'coffee', label: '冰博客特调' },
+            { id: 'snack', label: '现炸粗薯小食' },
+            { id: 'combo', label: '双人暴击餐' },
+            { id: 'sauce', label: '秘制灵魂酱' }
+          ]
+        },
+        body: {
+          type: 'sku-list-stepper',
+          sectionTitle: '铁板现压热销榜 (4)',
+          sectionHint: '安格斯谷饲鲜牛肉 · 拒绝冷冻饼',
+          items: [
+            {
+              id: 'smash-double',
+              title: '双层安格斯焦边芝士瀑布堡',
+              desc: '240g手打鲜牛肉饼+双倍车打芝士+焦糖洋葱',
+              thumbSvg: POP_BURGER_SVG,
+              ribbon: '镇店TOP1',
+              tags: ['肉汁暴击', '现压现烤'],
+              sales: '月售 1,420+',
+              price: 46,
+              origPrice: 58,
+              unit: '份',
+              qty: 1
+            },
+            {
+              id: 'iced-latte',
+              title: '海盐焦糖冰博客厚乳冰拿铁',
+              desc: '深烘拼配SOE浓缩+低温提纯厚乳 · 解腻绝配',
+              image: '../photos/item-latte.jpg',
+              ribbon: '+9.9换购',
+              tags: ['汉堡绝配', '少冰好喝'],
+              sales: '月售 980+',
+              price: 19,
+              origPrice: 28,
+              unit: '杯',
+              qty: 1
+            },
+            {
+              id: 'truffle-fries',
+              title: '黑松露帕玛森现炸带皮粗薯',
+              desc: '比利时宽切马铃薯+现刨干酪碎+黑松露蛋黄酱',
+              thumbSvg: POP_FRIES_SVG,
+              tags: ['外酥里糯', '赠双拼酱'],
+              sales: '月售 760+',
+              price: 22,
+              origPrice: 28,
+              unit: '份',
+              qty: 1
+            },
+            {
+              id: 'shake-cup',
+              title: '开心果海盐厚奶昔冷萃桶',
+              desc: '伊朗翠绿开心果酱手打 · 每日限量50桶',
+              thumbSvg: POP_COMBO_SVG,
+              tags: ['每日限量'],
+              sales: '月售 410+',
+              price: 26,
+              unit: '桶',
+              soldOut: true
+            }
+          ]
+        },
+        dock: {
+          type: 'floating-dark-pill-cart',
+          count: 3,
+          total: 87,
+          subtitle: '已选 3 件 · 铁板现煎预计 8 分钟出餐 · 取餐号排单中',
+          cta: '去买单'
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN" data-device="desktop-crop">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1080,height=1920,initial-scale=1">
+  <title>门店进销存工作台 · 局部框选实录样板</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px; height: 1920px; overflow: hidden;
+      background: #f3f4f6;
+      font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+      color: #1f2937; -webkit-font-smoothing: antialiased;
+    }
+    /* 1420px authentic Windows 150%-175% high-DPI workbench; [0..1080] enters frame, [1080..1420] naturally bleeds off-right! */
+    #desktop-canvas {
+      width: 1420px; height: 1920px;
+      display: grid; grid-template-columns: 74px 1346px;
+      background: #ffffff;
+    }
+    .side-rail {
+      background: #182232; color: #94a3b8;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 20px 0; gap: 14px; border-right: 1px solid #0f172a;
+    }
+    .brand-logo {
+      width: 46px; height: 46px; border-radius: 10px;
+      background: #2563eb; color: #ffffff;
+      display: grid; place-items: center; margin-bottom: 12px;
+    }
+    .nav-ico {
+      width: 52px; height: 52px; border-radius: 10px;
+      display: grid; place-items: center; cursor: pointer;
+    }
+    .nav-ico.active { background: rgba(59, 130, 246, 0.22); color: #ffffff; }
+    .main-area { display: flex; flex-direction: column; height: 1920px; background: #f8fafc; }
+    .top-header {
+      height: 76px; background: #ffffff; border-bottom: 1px solid #e2e8f0;
+      padding: 0 380px 0 26px; /* keeps right user badge visible near x=980 before crop edge */
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .crumb { display: flex; align-items: center; gap: 12px; font-size: 23px; color: #475569; }
+    .crumb strong { font-size: 26px; color: #0f172a; font-weight: 700; }
+    .live-dot { width: 10px; height: 10px; border-radius: 50%; background: #16a34a; display: inline-block; }
+    .staff-box { display: flex; align-items: center; gap: 16px; font-size: 22px; color: #334155; }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 50%; background: #dbeafe; color: #1d4ed8;
+      display: grid; place-items: center; font-weight: 700; font-size: 20px;
+    }
+    .toolbar {
+      height: 84px; background: #ffffff; border-bottom: 1px solid #e2e8f0;
+      padding: 0 26px; display: flex; align-items: center; gap: 14px;
+    }
+    .tool-btn {
+      height: 50px; padding: 0 18px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #ffffff; color: #1e293b; font-size: 22px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 9px; cursor: pointer;
+    }
+    .tool-btn.active-filter { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    .tool-btn.primary { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+    .search-box {
+      height: 50px; width: 290px; border: 1px solid #cbd5e1; border-radius: 8px;
+      padding: 0 14px; display: flex; align-items: center; gap: 10px; background: #f8fafc;
+      color: #64748b; font-size: 21px;
+    }
+    .table-viewport {
+      flex: 1; position: relative; overflow: hidden; background: #ffffff;
+    }
+    table.grid {
+      width: 1330px; border-collapse: collapse; table-layout: fixed;
+      font-variant-numeric: tabular-nums;
+    }
+    .grid th {
+      height: 60px; background: #f1f5f9; border-bottom: 1.5px solid #cbd5e1;
+      border-right: 1px solid #e2e8f0; padding: 0 14px;
+      font-size: 21px; font-weight: 700; color: #475569; text-align: left; white-space: nowrap;
+    }
+    .grid td {
+      height: 88px; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #eef2f6;
+      padding: 0 14px; font-size: 24px; color: #0f172a; vertical-align: middle; white-space: nowrap; overflow: hidden;
+    }
+    .grid tbody tr:hover { background: #f8fafc; }
+    .grid tbody tr.warn-row { background: #fff1f2; }
+    .sku-name { font-size: 24px; font-weight: 700; color: #0f172a; display: block; }
+    .sku-sub { font-size: 19px; color: #64748b; margin-top: 3px; display: block; }
+    .num-cell { text-align: right !important; font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif; font-size: 25px !important; font-weight: 600; }
+    .calc-col { background: #f0fdf4; font-weight: 700; color: #166534 !important; text-align: right !important; }
+    .warn-row .calc-col { background: #ffe4e6; color: #be123c !important; }
+    .pill-warn {
+      display: inline-block; padding: 3px 10px; border-radius: 6px;
+      background: #fecdd3; color: #9f1239; font-size: 19px; font-weight: 700; margin-left: 8px;
+    }
+    /* Authentic right-side scrollbar positioned at x=1066 (just inside the 1080 frame!) */
+    .v-scrollbar {
+      position: fixed; left: 1068px; top: 222px; bottom: 58px; width: 10px;
+      background: #f1f5f9; border-left: 1px solid #e2e8f0; z-index: 30;
+    }
+    .v-thumb {
+      width: 8px; height: 290px; margin: 18px 1px; border-radius: 4px; background: #94a3b8;
+    }
+    .status-footer {
+      position: fixed; left: 74px; right: 0; bottom: 0; height: 58px;
+      background: #f8fafc; border-top: 1px solid #cbd5e1;
+      padding: 0 36px 0 24px; width: 1006px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 21px; color: #475569; z-index: 40;
+    }
+    .spin {
+      width: 22px; height: 22px; border: 3px solid rgba(255,255,255,0.35);
+      border-top-color: #ffffff; border-radius: 50%; display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <div id="desktop-canvas">
+    <aside class="side-rail">
+      <div class="brand-logo" id="rail-logo"></div>
+      <div class="nav-ico active" data-ico="table"></div>
+      <div class="nav-ico" data-ico="package"></div>
+      <div class="nav-ico" data-ico="shopping-cart"></div>
+      <div class="nav-ico" data-ico="users"></div>
+      <div class="nav-ico" data-ico="bell"></div>
+      <div class="nav-ico" style="margin-top:auto" data-ico="sliders"></div>
+    </aside>
+    <div class="main-area">
+      <header class="top-header">
+        <div class="crumb">
+          <strong><span data-mosaic>槐里</span>便利 · <span data-mosaic>梧桐</span>街店</strong>
+          <span>/</span>
+          <span>库存与智能补货台账</span>
+          <span class="live-dot"></span>
+          <span style="font-size:20px;color:#16a34a;font-weight:600;">已同步 06:58</span>
+        </div>
+        <div class="staff-box">
+          <span id="bell-slot"></span>
+          <span class="avatar">王</span>
+          <span>店长 王<span data-mosaic>秀兰</span></span>
+        </div>
+      </header>
+      <div class="toolbar">
+        <div class="search-box" id="search-slot"><span>搜商品名 / 69条码...</span></div>
+        <button class="tool-btn active-filter" id="filter-btn">筛选: 饮品·纸品·粮油 (3)</button>
+        <button class="tool-btn primary" id="calc-btn">+ 计算「可售天数」</button>
+        <button class="tool-btn" id="export-btn">导出</button>
+      </div>
+      <div class="table-viewport">
+        <table class="grid">
+          <thead>
+            <tr id="thead-row">
+              <th style="width:36px;">#</th>
+              <th style="width:378px;">商品名称 / 箱规条码</th>
+              <th style="width:124px;text-align:right;">在库实盘</th>
+              <th style="width:126px;text-align:right;">近7日均售</th>
+              <th style="width:114px;text-align:right;">供货周期</th>
+              <th style="width:206px;text-align:right;" id="fx-head"><em>ƒx</em> 可售天数</th>
+              <th style="width:346px;">供货商 / 进货单价</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="v-scrollbar"><div class="v-thumb"></div></div>
+  <footer class="status-footer">
+    <span>共 <strong>186</strong> 项在售商品 · 当前视图 1–18 行</span>
+    <span style="color:#be123c;font-weight:700;" id="warn-summary">缺货风险：3 项低于到货周期</span>
+  </footer>
+
+  <script src="chrome-kit.js"></script>
+  <script>
+    document.getElementById('rail-logo').innerHTML = ShellKit.icon('store', 26, '#fff');
+    document.querySelectorAll('.nav-ico').forEach(el => { el.innerHTML = ShellKit.icon(el.dataset.ico, 26, 'currentColor'); });
+    document.getElementById('bell-slot').innerHTML = ShellKit.icon('bell', 25, '#475569');
+    document.getElementById('search-slot').insertAdjacentHTML('afterbegin', ShellKit.icon('search', 22, '#64748b'));
+    document.getElementById('filter-btn').insertAdjacentHTML('afterbegin', ShellKit.icon('filter', 21, '#1d4ed8'));
+    document.getElementById('export-btn').insertAdjacentHTML('afterbegin', ShellKit.icon('download', 21, '#475569'));
+
+    const rows = [
+      ['01', '农夫山泉饮用天然水 550ml*24瓶', '6921168509256 · 饮水A01', 19, '瓶', 10.5, 3, '城东副食批发行 · ¥1.18/瓶'],
+      ['02', '怡宝饮用纯净水 4.5L*4桶/箱', '6901285991240 · 饮水A02', 58, '桶', 9.6, 10, '城东副食批发行 · ¥6.80/桶'],
+      ['03', '心相印茶语丝享抽纸 3层*120抽', '6922266415281 · 纸品B01', 42, '包', 3.4, 4, '宏达日化配送 · ¥2.65/包'],
+      ['04', '统一阿萨姆原味奶茶 500ml*15瓶', '6925303721367 · 饮品A06', 14, '瓶', 6.2, 3, '城东副食批发行 · ¥3.15/瓶'],
+      ['05', '乐事美国经典原味薯片 70g/袋', '6924743910221 · 休食C03', 31, '袋', 4.1, 5, '欣荣休闲食品 · ¥4.35/袋'],
+      ['06', '金龙鱼阳光葵花籽油 900ml/瓶', '6948195801189 · 粮油D02', 24, '瓶', 1.8, 4, '恒丰粮油商行 · ¥13.90/瓶'],
+      ['07', '百岁山天然矿泉水 570ml*24瓶', '6922255466423 · 饮水A03', 66, '瓶', 8.5, 3, '城东副食批发行 · ¥1.85/瓶'],
+      ['08', '康师傅红烧牛肉面 105g*5连包', '6920459905018 · 速食C01', 27, '提', 3.2, 4, '欣荣休闲食品 · ¥11.20/提'],
+      ['09', '维达超韧无芯卷纸 140g*10卷/提', '6901028194228 · 纸品B04', 18, '提', 1.5, 4, '宏达日化配送 · ¥16.40/提'],
+      ['10', '东方树叶茉莉花茶无糖 500ml', '6921168593057 · 饮品A09', 49, '瓶', 7.8, 3, '城东副食批发行 · ¥3.60/瓶'],
+      ['11', '海天金标生抽酱油 500ml/玻璃瓶', '6902265210045 · 调味D05', 22, '瓶', 1.4, 5, '恒丰粮油商行 · ¥6.20/瓶'],
+      ['12', '奥利奥原味夹心饼干 116g/盒', '6901668002153 · 休食C08', 29, '盒', 2.6, 5, '欣荣休闲食品 · ¥5.10/盒'],
+      ['13', '脉动青柠味维生素饮料 600ml', '6902538005149 · 饮品A11', 38, '瓶', 5.4, 3, '城东副食批发行 · ¥3.25/瓶'],
+      ['14', '清风原木纯品金装抽纸 3层*130抽', '6923450656182 · 纸品B02', 53, '包', 4.0, 4, '宏达日化配送 · ¥2.80/包'],
+      ['15', '元气森林白桃味苏打气泡水 480ml', '6971494330064 · 饮品A14', 44, '瓶', 5.2, 3, '城东副食批发行 · ¥3.75/瓶'],
+      ['16', '洁柔Face古龙水香可湿水抽纸', '6901868621184 · 纸品B06', 35, '包', 2.8, 4, '宏达日化配送 · ¥3.10/包'],
+      ['17', '三得利无糖乌龙茶 500ml*15瓶', '6921294305166 · 饮品A15', 41, '瓶', 4.9, 3, '城东副食批发行 · ¥3.40/瓶'],
+      ['18', '双汇王中王优级火腿肠 240g/袋', '6902890236115 · 速食C09', 26, '袋', 2.3, 4, '欣荣休闲食品 · ¥7.60/袋']
+    ];
+
+    function renderRows(showCalc) {
+      document.getElementById('fx-head').style.display = showCalc ? '' : 'none';
+      document.getElementById('tbody').innerHTML = rows.map(([idx, name, sub, stock, unit, daily, lead, vendor]) => {
+        const d = (stock / daily).toFixed(1);
+        const warn = showCalc && (+d < lead);
+        return `<tr class="${warn ? 'warn-row' : ''}">
+          <td style="color:#94a3b8;font-size:20px;">${idx}</td>
+          <td><span class="sku-name">${name}</span><span class="sku-sub">${sub}</span></td>
+          <td class="num-cell">${stock} <span style="font-size:19px;color:#64748b;font-weight:400;">${unit}</span></td>
+          <td class="num-cell">${daily}</td>
+          <td class="num-cell">${lead} 天</td>
+          ${showCalc ? `<td class="calc-col">${d} 天${warn ? '<span class="pill-warn">需补货</span>' : ''}</td>` : ''}
+          <td style="color:#475569;font-size:21px;">${vendor}</td>
+        </tr>`;
+      }).join('');
+      if (window.refreshMosaic) window.refreshMosaic();
+    }
+
+    renderRows(true);
+    ShellKit.enablePrivacyMosaic({ prefixes: ['槐里', '梧桐', '城东', '宏达', '欣荣', '恒丰'] });
+    ShellKit.enableDesktopCursor();
+
+    document.getElementById('calc-btn').addEventListener('click', function () {
+      const btn = this;
+      btn.innerHTML = '<span class="spin"></span> 正在重算 186 项...';
+      setTimeout(() => {
+        renderRows(true);
+        btn.innerHTML = '✓ 已重算「可售天数」';
+        ShellKit.showToast('已完成 186 项库存重算，筛出 3 项缺货预警');
+      }, 210);
+    });
+  </script>
+</body>
+</html>

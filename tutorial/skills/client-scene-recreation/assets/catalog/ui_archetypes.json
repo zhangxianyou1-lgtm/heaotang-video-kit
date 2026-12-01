@@ -1,0 +1,1253 @@
+{
+  "version": "R6.2-UI-Catalog-v4-ParametricVault",
+  "description": "18 Chinese commercial UI archetypes backed by 15 pixel-accurate 1:1 Master Clone HTML templates (assets/templates/), 20 full-resolution 1080x1920 visual answer-key PNGs + 4 overview/combinatorial boards (assets/template-previews/), 22 captured official WeUI/Vant/TDesign/NutUI/AntD/ElementPlus reference PNGs (assets/real-app-references/), 16 Retina HD benchmark JPEGs incl. official WeChat default gray silhouette avatar (assets/photos/), and the 44,059,680-combination BigTechLego parametric UI & Mainland-China localized fresh-photo engine (tools/compose_ui_recipe.py + assets/lego-kit/). Multimodal Vision (view_image) is MANDATORY before editing and before delivery!",
+  "workflow_rule": "换打法＋参数化防撞衫＋真iPhone微信375pt锁死＋每期全新生图闭环：1) 动笔前必跑 python tools/query_r_ui_archetype.py \"<关键词>\"；凡自研行业小程序/门店工具，必接着跑 python tools/compose_ui_recipe.py --episode <EP> --query \"<KEYWORDS>\" 抽取超 4,405 万种参数化积木配方（挂载 assets/lego-kit/bigtech-lego.{css,js}）与 8 大流派 142 组多元生图提示词；2) 改任何代码前，强制调用多模态视觉（view_image）同时精看返回的 preview_png（1080x1920 母版标准答案图）、official_ref_png（官方组件库真机参考图）与 20_lego_combinatorial_3seeds.jpg；3) 国民级固定宿主（微信聊天 375pt×2.88 真iPhone比例每行13-14字 / 个人微信转账 / 小程序商户支付 / Notion / 飞书 / 企微）必须 1:1 锁死母版，严格区分个人微信转账与小程序商户支付；包内 assets/photos/ 仅作画质标尺，严禁跨期照搬复用，每期必须当场生成独享多元头像与商品图；4) 录屏交付前必过 check_r_sim_clean.py，并把实际录制抽帧与 preview_png 同屏逐项视觉比对！",
+  "combinatorial_recipe_cli": "python tools/compose_ui_recipe.py --episode <EP> --query \"<KEYWORDS>\"",
+  "lego_kit_dir": "tutorial/skills/client-scene-recreation/assets/lego-kit",
+  "lego_kit_preview": "tutorial/skills/client-scene-recreation/assets/template-previews/20_lego_combinatorial_3seeds.jpg",
+  "fresh_photo_spec": "tutorial/skills/client-scene-recreation/references/fresh-photo-generation-spec.md",
+  "photo_pack_dir": "tutorial/skills/client-scene-recreation/assets/photos",
+  "live_url_directory": "tutorial/skills/client-scene-recreation/references/live-ui-reference-urls.md",
+  "wechat_pay_spec": "tutorial/skills/client-scene-recreation/references/wechat-pay-vs-personal-spec.md",
+  "archetypes": [
+    {
+      "id": "wechat_personal_transfer",
+      "name": "个人微信 1v1 聊天转账 / 待确认收款 / 已收款闭环",
+      "keywords": [
+        "个人转账",
+        "微信转账",
+        "转给老李",
+        "结货款",
+        "待确认收款",
+        "请收款",
+        "已被接收",
+        "老李收款",
+        "转定金",
+        "私聊转账",
+        "橙色转账"
+      ],
+      "host_shell": "wechat_chat",
+      "master_template": "tutorial/skills/client-scene-recreation/assets/templates/wechat-pay/personal-transfer.html",
+      "url_states": [
+        "?step=chat",
+        "?step=pending",
+        "?step=pending&role=receiver",
+        "?step=done",
+        "?step=chat&accepted=1"
+      ],
+      "preview_png": "tutorial/skills/client-scene-recreation/assets/template-previews/04_pay_personal_chat_bubble.png",
+      "preview_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/template-previews/04_pay_personal_chat_bubble.png",
+        "tutorial/skills/client-scene-recreation/assets/template-previews/05_pay_personal_pending.png",
+        "tutorial/skills/client-scene-recreation/assets/template-previews/06_pay_personal_done.png"
+      ],
+      "official_ref_png": "tutorial/skills/client-scene-recreation/assets/real-app-references/04_weui_msg_success_result.png",
+      "official_ref_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/04_weui_msg_success_result.png",
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/01_weui_home_overview.png"
+      ],
+      "photo_assets": [
+        "tutorial/skills/client-scene-recreation/assets/photos/avatar-mountain.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/avatar-tea.jpg"
+      ],
+      "live_reference_url": "https://weui.io/",
+      "live_reference_urls": [
+        "https://weui.io/"
+      ],
+      "benchmark_apps": [
+        "微信个人聊天转账气泡",
+        "微信待确认收款详情页",
+        "微信已收款完成页"
+      ],
+      "palette": {
+        "header_bg": "#ededed",
+        "header_text": "#111111",
+        "transfer_pending_orange": "#fa9d3b",
+        "transfer_accepted_orange": "#f9dfc5",
+        "pending_clock_blue": "#10aeff",
+        "primary": "#07c160",
+        "done_btn_bg": "#f2f2f2",
+        "page_bg": "#ffffff"
+      },
+      "layout_skeleton": "【直接复制 wechat-pay/personal-transfer.html，严禁与小程序商户支付混用！】三态完整闭环：① ?step=chat：#EDEDED 1v1 微信聊天窗（< 老李 •••，真摄影头像 avatar-mountain.jpg / avatar-tea.jpg），右侧 #FA9D3B 橙色转账气泡（双向箭头 ⇄ ＋ ¥2,360.50 ＋ 请收款 ＋ 底白条 微信转账；收款后变 #F9DFC5 浅橙 已被接收）→ ② ?step=pending：顶部上下堆叠 136px #10AEFF 蓝底时钟圆标 ＋ 待老李确认收款 ＋ 大号金额 ＋ 转账时间（&role=receiver 切换收款方绿底 收款 按钮）→ ③ ?step=done：顶部 #07C160 绿底圆勾 ＋ 老李（*建国）已收款 ＋ 底部浅灰底绿字『完成』按钮（绝不写返回商家！）。",
+      "required_icons": [
+        "chevron-left",
+        "more-horizontal",
+        "clock",
+        "check-circle"
+      ],
+      "anti_fake_rules": [
+        "个人转账底部按钮永远是『完成』（绝不能写『返回商家』），顶部图标与标题为上下堆叠结构",
+        "必须使用真实摄影头像（avatar-mountain.jpg / avatar-tea.jpg），严禁彩色方块姓氏字头像",
+        "参照 references/wechat-pay-vs-personal-spec.md 严格区分付款方与收款方待确认视图"
+      ]
+    },
+    {
+      "id": "wechat_miniprogram_pay",
+      "name": "微信小程序半屏收银台 / 原生商户支付成功（返回商家）闭环",
+      "keywords": [
+        "小程序支付",
+        "商户支付",
+        "微信支付",
+        "半屏收银台",
+        "确认支付",
+        "支付成功",
+        "返回商家",
+        "订单买单",
+        "扫码付",
+        "缴费成功"
+      ],
+      "host_shell": "wechat_mp",
+      "master_template": "tutorial/skills/client-scene-recreation/assets/templates/wechat-pay/miniprogram-pay.html",
+      "combinatorial_recipe_cli": "python tools/compose_ui_recipe.py --episode <EP> --query \"<KEYWORDS>\"",
+      "lego_kit_preview": "tutorial/skills/client-scene-recreation/assets/template-previews/20_lego_combinatorial_3seeds.jpg",
+      "url_states": [
+        "?step=sheet",
+        "?step=paid",
+        "?step=merchant",
+        "?step=paid&os=ios"
+      ],
+      "preview_png": "tutorial/skills/client-scene-recreation/assets/template-previews/07_pay_mp_cashier_sheet.png",
+      "preview_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/template-previews/07_pay_mp_cashier_sheet.png",
+        "tutorial/skills/client-scene-recreation/assets/template-previews/08_pay_mp_result_paid.png",
+        "tutorial/skills/client-scene-recreation/assets/template-previews/09_pay_mp_merchant_order.png"
+      ],
+      "official_ref_png": "tutorial/skills/client-scene-recreation/assets/real-app-references/05_weui_half_screen_dialog.png",
+      "official_ref_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/05_weui_half_screen_dialog.png",
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/04_weui_msg_success_result.png",
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/14_tdesign_miniprogram_overview.png"
+      ],
+      "photo_assets": [
+        "tutorial/skills/client-scene-recreation/assets/photos/item-water.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/item-bulb.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/item-latte.jpg"
+      ],
+      "live_reference_url": "https://weui.io/#msg",
+      "live_reference_urls": [
+        "https://weui.io/#msg",
+        "https://tdesign.tencent.com/miniprogram/overview"
+      ],
+      "benchmark_apps": [
+        "微信支付半屏收银台",
+        "微信支付原生商户结果页",
+        "小程序订单待取货回执页"
+      ],
+      "palette": {
+        "header_bg": "#ffffff",
+        "header_text": "#111111",
+        "capsule_theme": "light",
+        "primary": "#07c160",
+        "return_btn_bg": "#f2f2f2",
+        "return_btn_text": "#161616",
+        "page_bg": "#ffffff"
+      },
+      "layout_skeleton": "【直接复制 wechat-pay/miniprogram-pay.html，1:1 对齐 success-portrait.jpg 比例！】三段式商户支付闭环：① ?step=sheet：小程序确认订单页（含右上 •••|⊙ 胶囊与实物商品图）叠半屏白底微信支付收银台（左上 ✕、绿气泡勾 微信支付、打码商户名、大号金额、付款方式：零钱 ›、绿色 确认支付）→ ② ?step=paid：独立纯白微信支付成功页（顶栏验证版安卓双卡状态栏 phone-statusbars.js，无小程序胶囊、无底部横条；8.3% 处左右横排绿气泡勾＋支付成功；19% 处打码商户名；25% 处粗黑金额；86.2% 处 46% 宽 #F2F2F2 灰底 #161616 黑字『返回商家』）→ ③ ?step=merchant：跳回商户小程序自身订单详情/取货码页。",
+      "required_icons": [
+        "check-circle",
+        "shopping-bag",
+        "chevron-right",
+        "x"
+      ],
+      "anti_fake_rules": [
+        "微信支付原生成功页（?step=paid）严禁挂右上角小程序胶囊，顶部为左右横排绿气泡勾＋支付成功，底部为灰底黑字『返回商家』",
+        "商品明细与取货码只出现在 ?step=sheet 与 ?step=merchant 商户自己的小程序页内，绝不塞进 ?step=paid 原生成功页"
+      ]
+    },
+    {
+      "id": "wechat_group_morning_report",
+      "name": "微信店务群 · 每日早报机器人与小程序分享卡片",
+      "keywords": [
+        "早报",
+        "早上7点",
+        "店务群",
+        "群机器人",
+        "自动推送",
+        "缺货提醒",
+        "小程序卡片",
+        "工作群",
+        "每日汇报",
+        "群通知"
+      ],
+      "host_shell": "wechat_push",
+      "master_template": "tutorial/skills/client-scene-recreation/assets/templates/wechat-chat/group-morning-report.html",
+      "url_states": [],
+      "preview_png": "tutorial/skills/client-scene-recreation/assets/template-previews/01_wechat_group_morning_report.png",
+      "preview_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/template-previews/01_wechat_group_morning_report.png"
+      ],
+      "official_ref_png": "tutorial/skills/client-scene-recreation/assets/real-app-references/07_weui_preview_bill_receipt.png",
+      "official_ref_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/07_weui_preview_bill_receipt.png",
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/01_weui_home_overview.png"
+      ],
+      "photo_assets": [
+        "tutorial/skills/client-scene-recreation/assets/photos/avatar-wx-default.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/avatar-cat.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/avatar-lotus.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/item-water.jpg"
+      ],
+      "live_reference_url": "https://weui.io/",
+      "live_reference_urls": [
+        "https://weui.io/"
+      ],
+      "benchmark_apps": [
+        "微信 iOS 原生群聊",
+        "企业/门店群早报机器人",
+        "微信小程序原生聊天分享卡片"
+      ],
+      "palette": {
+        "header_bg": "#ededed",
+        "header_text": "#111111",
+        "primary": "#07c160",
+        "bubble_self": "#95ec69",
+        "bubble_other": "#ffffff",
+        "input_bar_bg": "#f7f7f7",
+        "page_bg": "#ededed"
+      },
+      "layout_skeleton": "【直接复制 wechat-chat/group-morning-report.html（真 iPhone 375pt×2.88 像素比例）！若直接适合早班打钩核查而无需动用微信群，可选用 miniprogram-b/morning-check-mp.html！】1:1 锁定微信群聊（< [打码]便利·店务群(5) •••，48px 标题死居中，47px 正文严格一行 13–14 字，114×114px 大头像）：① 上方垫前晚 22:14 晚班小刘手绘卡通小狗头像与老板绿气泡交班对话 → ② 07:00 店里『前台收银机』微信号（严禁在普通个人微信群编造绿底『@机器人』！）发出真实早班提醒（@王姐 急补货/压货占款/今日到期货款，口播日常称呼严禁乱打马赛克）＋ 下接 720px 宽不裁切微信原生小程序白底分享卡片 → ③ 底部 #F7F7F7 左圆点双弧语音钮＋border:0 无边框白底空输入框＋笑脸＋圆圈加号（空框严禁出现绿色发送按钮！）。",
+      "required_icons": [
+        "chevron-left",
+        "more-horizontal",
+        "volume-2",
+        "smile",
+        "plus-circle"
+      ],
+      "anti_fake_rules": [
+        "严格遵循真 iPhone 375pt×2.88=1080px 比例（正文 46–48px 每行 13–14 汉字、头像 114×114px、单行气泡与头像等高且尖角正对头像中心、input border:0 !important、左实心扇形+双弧语音图标、空输入态绝无绿色『发送』钮）",
+        "普通个人微信群严禁画假绿底机器人图标或『@机器人』标签（改用前台微信号或独立『服务通知』），严禁给口播日常称呼（王姐/小刘/老李）乱打马赛克；跨期新做必须生成多元真实微信头像"
+      ]
+    },
+    {
+      "id": "wechat_service_notification",
+      "name": "微信官方「服务通知」订阅消息推送卡片流",
+      "keywords": [
+        "服务通知",
+        "订阅消息",
+        "日结完成通知",
+        "补货提醒",
+        "到账通知",
+        "预约成功通知",
+        "模板消息",
+        "自动提醒",
+        "催款通知"
+      ],
+      "host_shell": "wechat_push",
+      "master_template": "tutorial/skills/client-scene-recreation/assets/templates/wechat-chat/service-notification.html",
+      "url_states": [],
+      "preview_png": "tutorial/skills/client-scene-recreation/assets/template-previews/02_wechat_service_notification.png",
+      "preview_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/template-previews/02_wechat_service_notification.png"
+      ],
+      "official_ref_png": "tutorial/skills/client-scene-recreation/assets/real-app-references/07_weui_preview_bill_receipt.png",
+      "official_ref_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/07_weui_preview_bill_receipt.png",
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/03_weui_list_cells_swipe.png"
+      ],
+      "photo_assets": [
+        "tutorial/skills/client-scene-recreation/assets/photos/avatar-lotus.jpg"
+      ],
+      "live_reference_url": "https://weui.io/",
+      "live_reference_urls": [
+        "https://weui.io/"
+      ],
+      "benchmark_apps": [
+        "微信官方服务通知会话",
+        "微信小程序订阅消息卡片"
+      ],
+      "palette": {
+        "header_bg": "#ededed",
+        "header_text": "#111111",
+        "card_bg": "#ffffff",
+        "key_gray": "#7f7f7f",
+        "value_ink": "#111111",
+        "primary": "#07c160",
+        "page_bg": "#ededed"
+      },
+      "layout_skeleton": "【直接复制 wechat-chat/service-notification.html！】1:1 微信官方『服务通知』独立会话（< 服务通知 🔍 •••）：#EDEDED 灰底上纵向排列标准 14px 圆角白底官方订阅通知卡——顶栏小程序圆标与打码助手名＋右侧 ••• → 粗体通知标题（闭店日结完成通知 / 库存不足补货提醒）→ 4 行左固定 190px 灰字 Key + 右黑字 Value（实收营业额 ¥1,268.50、出品杯数 71杯、预估毛利 ¥970.30）→ 底部分割线『进入小程序查看 ›』。",
+      "required_icons": [
+        "chevron-left",
+        "search",
+        "more-horizontal",
+        "bell",
+        "chevron-right"
+      ],
+      "anti_fake_rules": [
+        "严格采用微信官方『左灰Key + 右黑Value + 底栏进入小程序查看 ›』订阅卡片排版，绝不在微信通知里自创花哨彩色表格"
+      ]
+    },
+    {
+      "id": "wechat_chat_service",
+      "name": "原生微信 1v1 客户私聊 · 语音条 / 实拍图问价 / 秒回小程序卡",
+      "keywords": [
+        "微信聊",
+        "没人回",
+        "秒回",
+        "私聊",
+        "发消息",
+        "聊天框",
+        "半夜问",
+        "语音条",
+        "问价",
+        "发图片"
+      ],
+      "host_shell": "wechat_chat",
+      "master_template": "tutorial/skills/client-scene-recreation/assets/templates/wechat-chat/customer-chat-quote.html",
+      "url_states": [],
+      "preview_png": "tutorial/skills/client-scene-recreation/assets/template-previews/03_wechat_customer_chat_quote.png",
+      "preview_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/template-previews/03_wechat_customer_chat_quote.png"
+      ],
+      "official_ref_png": "tutorial/skills/client-scene-recreation/assets/real-app-references/06_weui_actionsheet_menu.png",
+      "official_ref_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/06_weui_actionsheet_menu.png",
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/01_weui_home_overview.png"
+      ],
+      "photo_assets": [
+        "tutorial/skills/client-scene-recreation/assets/photos/avatar-mountain.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/avatar-shopkeeper.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/item-bulb.jpg"
+      ],
+      "live_reference_url": "https://weui.io/",
+      "live_reference_urls": [
+        "https://weui.io/"
+      ],
+      "benchmark_apps": [
+        "微信 iOS 原生 1v1 聊天界面"
+      ],
+      "palette": {
+        "header_bg": "#ededed",
+        "header_text": "#111111",
+        "primary": "#07c160",
+        "bubble_self": "#95ec69",
+        "bubble_other": "#ffffff",
+        "page_bg": "#ededed"
+      },
+      "layout_skeleton": "【直接复制 wechat-chat/customer-chat-quote.html！】100% 还原微信原生 #EDEDED 1v1 客户私聊（< 周师傅(水电) •••，真头像 avatar-mountain.jpg 与 avatar-shopkeeper.jpg）：① 客户发来带未读小红点 6\" 微信语音条（点击可播放消红点）＋ 实物灯泡照片消息（item-bulb.jpg）→ ② 店铺右侧 #95EC69 带尖角绿气泡精准报规格库存单价 ＋ 自提预留小程序卡片 → ③ 底部标准微信语音/输入框/笑脸/加号栏。",
+      "required_icons": [
+        "chevron-left",
+        "more-horizontal",
+        "volume-2",
+        "smile",
+        "plus-circle"
+      ],
+      "anti_fake_rules": [
+        "严格保留左右气泡三角尖角、真实摄影头像与底栏四图标结构，绝不用蓝色渐变网红聊天气泡或空框绿色发送钮"
+      ]
+    },
+    {
+      "id": "retail_shelf_catalog",
+      "name": "社区小店 / 五金 / 便利店 · 左分类右商品闪购看货自提小程序",
+      "keywords": [
+        "五金",
+        "超市",
+        "便利店",
+        "文具",
+        "花店",
+        "菜摊",
+        "宠物",
+        "看货",
+        "货架",
+        "灯泡",
+        "库存",
+        "自提",
+        "搜得到",
+        "闪购"
+      ],
+      "host_shell": "wechat_mp",
+      "master_template": "tutorial/skills/client-scene-recreation/assets/templates/miniprogram-a/retail-shelf.html",
+      "combinatorial_recipe_cli": "python tools/compose_ui_recipe.py --episode <EP> --query \"<KEYWORDS>\"",
+      "lego_kit_preview": "tutorial/skills/client-scene-recreation/assets/template-previews/20_lego_combinatorial_3seeds.jpg",
+      "url_states": [],
+      "preview_png": "tutorial/skills/client-scene-recreation/assets/template-previews/11_mp_retail_shelf.png",
+      "preview_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/template-previews/11_mp_retail_shelf.png"
+      ],
+      "official_ref_png": "tutorial/skills/client-scene-recreation/assets/real-app-references/11_vant_tree_select_sidebar.png",
+      "official_ref_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/11_vant_tree_select_sidebar.png",
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/08_vant_product_card.png",
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/18_nutui_jd_sidenavbar_spec.png"
+      ],
+      "photo_assets": [
+        "tutorial/skills/client-scene-recreation/assets/photos/item-bulb.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/item-water.jpg"
+      ],
+      "live_reference_url": "https://nutui.jd.com/",
+      "live_reference_urls": [
+        "https://nutui.jd.com/",
+        "https://vant-ui.github.io/vant-weapp/"
+      ],
+      "benchmark_apps": [
+        "美团闪购门店页",
+        "京东到家便利店",
+        "有赞微商城分类页"
+      ],
+      "palette": {
+        "header_bg": "#1f2937",
+        "header_text": "#ffffff",
+        "capsule_theme": "dark",
+        "primary": "#ff6b00",
+        "primary_soft": "#fff3eb",
+        "accent_green": "#07c160",
+        "page_bg": "#f7f8fa"
+      },
+      "layout_skeleton": "【直接复制 miniprogram-a/retail-shelf.html！】经典即时零售双栏骨架：① 门店头卡（[打码]五金水电·建材街店 ＋ 到店自提/30分钟闪送切换 ＋ 搜灯泡/插座/水管规格搜索框）→ ② 中部左 23% #F4F5F7 竖排分类栏（带橙色激活竖条与角标）＋ 右 77% #FFFFFF 商品流（加载 item-bulb.jpg / item-water.jpg 真商品实拍图、具体规格如公牛 E27 螺口 LED 球泡灯 18W、月售与库存、#FF6B00 大字价格、步进加购器）→ ③ 底部悬浮深色自提备货结算条。",
+      "required_icons": [
+        "search",
+        "store",
+        "bulb",
+        "tag",
+        "plus-circle",
+        "bag",
+        "location"
+      ],
+      "anti_fake_rules": [
+        "必须加载真实商品摄影缩略图（item-bulb.jpg / item-water.jpg），严禁 0 图片纯文字框或斜纹占位块",
+        "全页严禁出现任何 text-decoration: underline 网页超链接下划线"
+      ]
+    },
+    {
+      "id": "beauty_booking_slots",
+      "name": "美发 / 美甲 / 私教 / 洗车 / 球场 · 分时错峰预约小程序",
+      "keywords": [
+        "理发",
+        "剪头",
+        "美甲",
+        "美发",
+        "健身",
+        "私教",
+        "牙科",
+        "洗车",
+        "球场",
+        "教琴",
+        "椅子",
+        "空位",
+        "预约",
+        "错峰",
+        "下午"
+      ],
+      "host_shell": "wechat_mp",
+      "master_template": "tutorial/skills/client-scene-recreation/assets/templates/miniprogram-a/salon-booking.html",
+      "combinatorial_recipe_cli": "python tools/compose_ui_recipe.py --episode <EP> --query \"<KEYWORDS>\"",
+      "lego_kit_preview": "tutorial/skills/client-scene-recreation/assets/template-previews/20_lego_combinatorial_3seeds.jpg",
+      "url_states": [],
+      "preview_png": "tutorial/skills/client-scene-recreation/assets/template-previews/10_mp_salon_booking.png",
+      "preview_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/template-previews/10_mp_salon_booking.png"
+      ],
+      "official_ref_png": "tutorial/skills/client-scene-recreation/assets/real-app-references/16_tdesign_calendar_booking_sheet.png",
+      "official_ref_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/16_tdesign_calendar_booking_sheet.png",
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/12_vant_coupon_sheet_drawer.png",
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/14_tdesign_miniprogram_overview.png"
+      ],
+      "photo_assets": [
+        "tutorial/skills/client-scene-recreation/assets/photos/banner-salon.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/avatar-barber-he.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/avatar-barber-jie.jpg"
+      ],
+      "live_reference_url": "https://tdesign.tencent.com/miniprogram/overview",
+      "live_reference_urls": [
+        "https://tdesign.tencent.com/miniprogram/overview",
+        "https://vant-ui.github.io/vant-weapp/"
+      ],
+      "benchmark_apps": [
+        "美团丽人到店预约",
+        "博卡美业小程序",
+        "超级猩猩约课"
+      ],
+      "palette": {
+        "header_bg": "#ffffff",
+        "header_text": "#18181b",
+        "capsule_theme": "light",
+        "primary": "#0d9488",
+        "primary_soft": "#e6fffa",
+        "accent_amber": "#f59e0b",
+        "page_bg": "#f7f8fa"
+      },
+      "layout_skeleton": "【直接复制 miniprogram-a/salon-booking.html！】商业美业分时预约骨架：① 顶部 290px 真实理发馆实景大图（banner-salon.jpg）叠白底悬浮门店卡（[打码]造型·梧桐路店、★4.9、营业中、电话定位圆钮）→ ② 发型师横向真头像选择卡（avatar-barber-he.jpg 何店长、avatar-barber-jie.jpg 阿杰老师）→ ③ 7 日滑动日历条 → ④ 3×4 钟点矩阵（黄金档 10:30/11:30/18:30/19:30 真实置灰『已约满』，下午闲时带橙色角标『闲时-¥5』，点击实时联动底部到手价与立即预约弹窗）。",
+      "required_icons": [
+        "calendar",
+        "clock",
+        "scissors",
+        "user-check",
+        "sparkles",
+        "check-circle"
+      ],
+      "anti_fake_rules": [
+        "必须同时呈现黄金档『已约满』禁用灰格与闲时『闲时-¥5』可约格，严禁 12 个格子全绿『可约』",
+        "手艺人头像必须用真实人像照片（avatar-barber-he.jpg / avatar-barber-jie.jpg），严禁『何』字圆圈或『技师A』"
+      ]
+    },
+    {
+      "id": "food_tea_order",
+      "name": "精品咖啡 / 奶茶 / 烘焙 · 门店点单与闭店日结账本双模小程序",
+      "keywords": [
+        "咖啡",
+        "奶茶",
+        "蛋糕",
+        "烘焙",
+        "饭店",
+        "快餐",
+        "早餐",
+        "点单",
+        "取餐",
+        "闭店",
+        "日结",
+        "毛利",
+        "杯数",
+        "瑞幸"
+      ],
+      "host_shell": "wechat_mp",
+      "master_template": "tutorial/skills/client-scene-recreation/assets/templates/miniprogram-a/cafe-order-closeout.html",
+      "combinatorial_recipe_cli": "python tools/compose_ui_recipe.py --episode <EP> --query \"<KEYWORDS>\"",
+      "lego_kit_preview": "tutorial/skills/client-scene-recreation/assets/template-previews/20_lego_combinatorial_3seeds.jpg",
+      "url_states": [
+        "?tab=order",
+        "?tab=closeout"
+      ],
+      "preview_png": "tutorial/skills/client-scene-recreation/assets/template-previews/12_mp_cafe_order.png",
+      "preview_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/template-previews/12_mp_cafe_order.png",
+        "tutorial/skills/client-scene-recreation/assets/template-previews/13_mp_cafe_closeout.png"
+      ],
+      "official_ref_png": "tutorial/skills/client-scene-recreation/assets/real-app-references/08_vant_product_card.png",
+      "official_ref_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/08_vant_product_card.png",
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/09_vant_submit_bar_checkout.png",
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/10_vant_goods_action_bar.png"
+      ],
+      "photo_assets": [
+        "tutorial/skills/client-scene-recreation/assets/photos/banner-cafe.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/item-latte.jpg"
+      ],
+      "live_reference_url": "https://vant-ui.github.io/vant-weapp/",
+      "live_reference_urls": [
+        "https://vant-ui.github.io/vant-weapp/"
+      ],
+      "benchmark_apps": [
+        "瑞幸咖啡点单小程序",
+        "喜茶GO小程序",
+        "门店掌柜闭店日结助手"
+      ],
+      "palette": {
+        "header_bg": "#ffffff",
+        "header_text": "#18181b",
+        "capsule_theme": "light",
+        "primary": "#0022ab",
+        "primary_soft": "#eef2ff",
+        "price_red": "#f04438",
+        "page_bg": "#f7f8fa"
+      },
+      "layout_skeleton": "【直接复制 miniprogram-a/cafe-order-closeout.html！】瑞幸克莱因蓝 #0022AB 精品咖啡母版（支持 ?tab=order 与 ?tab=closeout）：顶部真实吧台实景头图（banner-cafe.jpg）与 [打码]咖啡·青年路店头卡；① ?tab=order 点单态：生椰拿铁真图（item-latte.jpg）¥14.9、美式 ¥9.9 及『今日已售罄』置灰单品；② ?tab=closeout 店主日结态：实收营业额与出品杯数实时输入算毛利，下方预填 6 条带零头的往日真实日结流水（如 ¥1,286.50 · 74杯 · 毛利 ¥975.70）。",
+      "required_icons": [
+        "coffee",
+        "flame",
+        "clock",
+        "shopping-cart",
+        "check"
+      ],
+      "anti_fake_rules": [
+        "必须使用 banner-cafe.jpg 与 item-latte.jpg 实拍图，点单列表含真实『今日已售罄』售空态，日结账本预填 6 条零头历史记录"
+      ]
+    },
+    {
+      "id": "agri_wholesale_ledger",
+      "name": "农产品 / 生鲜 / 批发档口 · 微信同款「按住说话」语音快记小程序",
+      "keywords": [
+        "山货",
+        "村里",
+        "果园",
+        "茶叶",
+        "蜂蜜",
+        "采收",
+        "收购",
+        "批发",
+        "档口",
+        "语音记账",
+        "按住说话",
+        "过磅",
+        "斤"
+      ],
+      "host_shell": "wechat_mp",
+      "master_template": "tutorial/skills/client-scene-recreation/assets/templates/miniprogram-b/agri-voice-ledger.html",
+      "combinatorial_recipe_cli": "python tools/compose_ui_recipe.py --episode <EP> --query \"<KEYWORDS>\"",
+      "lego_kit_preview": "tutorial/skills/client-scene-recreation/assets/template-previews/20_lego_combinatorial_3seeds.jpg",
+      "url_states": [],
+      "preview_png": "tutorial/skills/client-scene-recreation/assets/template-previews/14_mp_agri_voice_ledger.png",
+      "preview_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/template-previews/14_mp_agri_voice_ledger.png"
+      ],
+      "official_ref_png": "tutorial/skills/client-scene-recreation/assets/real-app-references/02_weui_form_cells_input.png",
+      "official_ref_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/02_weui_form_cells_input.png",
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/03_weui_list_cells_swipe.png",
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/19_nutui_jd_form_simulator.png"
+      ],
+      "photo_assets": [
+        "tutorial/skills/client-scene-recreation/assets/photos/avatar-farmer.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/avatar-lotus.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/avatar-mountain.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/avatar-tea.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/avatar-cat.jpg"
+      ],
+      "live_reference_url": "https://tdesign.tencent.com/miniprogram/overview",
+      "live_reference_urls": [
+        "https://weui.io/",
+        "https://tdesign.tencent.com/miniprogram/overview"
+      ],
+      "benchmark_apps": [
+        "丰农收购记账小程序",
+        "秦丝进销存移动端",
+        "农批记账通"
+      ],
+      "palette": {
+        "header_bg": "#ffffff",
+        "header_text": "#111827",
+        "capsule_theme": "light",
+        "primary": "#07c160",
+        "primary_soft": "#e8f8ef",
+        "page_bg": "#f6f7f9"
+      },
+      "layout_skeleton": "【直接复制 miniprogram-b/agri-voice-ledger.html！】① [打码]果品收购站顶栏 ＋ 深绿今日汇总大看板（今日已收 14 笔 · 总重 6,480 斤 · 应付 ¥24,624.00）→ ② 中部预填 6 条今日真实过磅流水（配 avatar-farmer.jpg 等真农户头像、周建国/陈秀英/赵大山真名、红富士 80# 一级果 426斤×¥4.20、已结清/待打款胶囊）→ ③ 底部高对比翠绿『按住 说话记一笔』语音栏（按住弹出半透明动态声波识别浮层，松手自动解析置顶入账并弹 Toast）。",
+      "required_icons": [
+        "mic",
+        "scale",
+        "package",
+        "file-text",
+        "users",
+        "check-circle"
+      ],
+      "anti_fake_rules": [
+        "严禁出现『0条 / 暂无采收记录』或『种植户A』，初始即有 6 条带真照片头像的今日过磅流水"
+      ]
+    },
+    {
+      "id": "ai_photo_ocr_scanner",
+      "name": "手写送货单 / 小票 / 菜单 · 手机拍照 AI OCR 识别入库小程序",
+      "keywords": [
+        "拍照",
+        "识别",
+        "OCR",
+        "送货单",
+        "手写单",
+        "上架",
+        "小票",
+        "扫一扫",
+        "拍货架",
+        "摄像头",
+        "自动认出",
+        "入库"
+      ],
+      "host_shell": "wechat_mp",
+      "master_template": "tutorial/skills/client-scene-recreation/assets/templates/miniprogram-b/photo-ocr-slip.html",
+      "combinatorial_recipe_cli": "python tools/compose_ui_recipe.py --episode <EP> --query \"<KEYWORDS>\"",
+      "lego_kit_preview": "tutorial/skills/client-scene-recreation/assets/template-previews/20_lego_combinatorial_3seeds.jpg",
+      "url_states": [],
+      "preview_png": "tutorial/skills/client-scene-recreation/assets/template-previews/15_mp_photo_ocr_slip.png",
+      "preview_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/template-previews/15_mp_photo_ocr_slip.png"
+      ],
+      "official_ref_png": "tutorial/skills/client-scene-recreation/assets/real-app-references/17_tdesign_upload_ocr_progress.png",
+      "official_ref_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/17_tdesign_upload_ocr_progress.png",
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/19_nutui_jd_form_simulator.png"
+      ],
+      "photo_assets": [
+        "tutorial/skills/client-scene-recreation/assets/photos/slip-handwritten.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/item-water.jpg"
+      ],
+      "live_reference_url": "https://tdesign.tencent.com/miniprogram/overview",
+      "live_reference_urls": [
+        "https://tdesign.tencent.com/miniprogram/overview"
+      ],
+      "benchmark_apps": [
+        "扫描全能王智能识表",
+        "拍单宝AI识单入库",
+        "美团拍菜单上架"
+      ],
+      "palette": {
+        "header_bg": "#0f172a",
+        "header_text": "#ffffff",
+        "capsule_theme": "dark",
+        "primary": "#2563eb",
+        "primary_soft": "#eff6ff",
+        "warn_amber": "#f59e0b",
+        "page_bg": "#0f172a"
+      },
+      "layout_skeleton": "【直接复制 miniprogram-b/photo-ocr-slip.html！】① 上半屏 44% 真实俯拍褶皱手写中文送货单照片（slip-handwritten.jpg），精准对齐 5 行绿色虚线 OCR 识别框与右侧角标，连笔字单价带琥珀色待核焦点框 → ② 下半屏 56% 白色圆角抽屉（供货方：[打码]副食批发行），列出 5 行结构化可编辑入库明细（含 1 格暖黄『待核对单价』点击确认变绿）＋ 底部『一键确认入库 (合计 ¥1,386.50)』主按钮。",
+      "required_icons": [
+        "camera",
+        "scan",
+        "sparkles",
+        "edit-3",
+        "check-square",
+        "upload-cloud"
+      ],
+      "anti_fake_rules": [
+        "上半屏必须展示真实的纸质手写单照片（slip-handwritten.jpg）且识别框严格对齐字行不遮挡数字，下半屏结构化表格逐行对应"
+      ]
+    },
+    {
+      "id": "tailor_repair_queue",
+      "name": "社区改衣 / 洗护 / 修车 · 每日工时负荷预警与挂衣牌排单小程序",
+      "keywords": [
+        "改衣",
+        "裤脚",
+        "裤子",
+        "干洗",
+        "洗护",
+        "修车",
+        "配钥匙",
+        "排期",
+        "加急",
+        "礼拜三",
+        "工单",
+        "取件",
+        "工时负荷"
+      ],
+      "host_shell": "wechat_mp",
+      "master_template": "tutorial/skills/client-scene-recreation/assets/templates/miniprogram-b/repair-workorder.html",
+      "combinatorial_recipe_cli": "python tools/compose_ui_recipe.py --episode <EP> --query \"<KEYWORDS>\"",
+      "lego_kit_preview": "tutorial/skills/client-scene-recreation/assets/template-previews/20_lego_combinatorial_3seeds.jpg",
+      "url_states": [],
+      "preview_png": "tutorial/skills/client-scene-recreation/assets/template-previews/16_mp_repair_workorder.png",
+      "preview_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/template-previews/16_mp_repair_workorder.png"
+      ],
+      "official_ref_png": "tutorial/skills/client-scene-recreation/assets/real-app-references/13_vant_address_edit_form.png",
+      "official_ref_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/13_vant_address_edit_form.png",
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/15_tdesign_sidebar_category_grid.png"
+      ],
+      "photo_assets": [
+        "tutorial/skills/client-scene-recreation/assets/photos/avatar-advisor.jpg"
+      ],
+      "live_reference_url": "https://vant-ui.github.io/vant-weapp/",
+      "live_reference_urls": [
+        "https://vant-ui.github.io/vant-weapp/"
+      ],
+      "benchmark_apps": [
+        "丰巢洗护工单",
+        "衣卫士排期看板",
+        "汽修接车工单小程序"
+      ],
+      "palette": {
+        "header_bg": "#1f2937",
+        "header_text": "#ffffff",
+        "capsule_theme": "dark",
+        "primary": "#d97706",
+        "primary_soft": "#fffbeb",
+        "danger": "#dc2626",
+        "page_bg": "#f7f8fa"
+      },
+      "layout_skeleton": "【直接复制 miniprogram-b/repair-workorder.html！】① [打码]改衣洗护坊顶栏 ＋ 醒目『今日改衣工时负荷 85%（已排 11 单 / 上限 13 单）』多段进度条与『满负荷自动暂停接急单』开关 → ② 三态筛选胶囊（待完工 5 / 待取衣 9 / 今日已完成 8）→ ③ 6 张真实挂衣牌式工单卡（挂衣号 #A038、王女士手机号中段像素打码、双面羊绒大衣改袖长+收腰、明晚18:00取、¥85.00、一键通知顾客取衣按钮）。",
+      "required_icons": [
+        "ruler",
+        "alert-triangle",
+        "zap",
+        "clock",
+        "tag",
+        "phone"
+      ],
+      "anti_fake_rules": [
+        "直观呈现工时容量进度条与满负荷暂停接急单联动，顾客手机号中段使用 data-mosaic 轻透像素打码"
+      ]
+    },
+    {
+      "id": "notion_database_table",
+      "name": "Notion 桌面数据库 1:1 克隆 · 门店库存与补货表（1420左中1080定幅直录）",
+      "keywords": [
+        "notion",
+        "数据库",
+        "库存表",
+        "补货表",
+        "可售天数",
+        "算表",
+        "盘点表",
+        "桌面表",
+        "多视图",
+        "标签筛选",
+        "跨境电商",
+        "选品表",
+        "独立站",
+        "自媒体排期",
+        "内容日历",
+        "一人公司工作台"
+      ],
+      "host_shell": "desktop_crop",
+      "master_template": "tutorial/skills/client-scene-recreation/assets/templates/desktop-pro/notion-database-clone.html",
+      "url_states": [],
+      "preview_png": "tutorial/skills/client-scene-recreation/assets/template-previews/17_desktop_notion_database.png",
+      "preview_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/template-previews/17_desktop_notion_database.png"
+      ],
+      "official_ref_png": "tutorial/skills/client-scene-recreation/assets/real-app-references/21_antd_table_cn_tags_actions.png",
+      "official_ref_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/21_antd_table_cn_tags_actions.png",
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/20_antd_protable_query_spec.png"
+      ],
+      "photo_assets": [
+        "tutorial/skills/client-scene-recreation/assets/photos/item-water.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/item-bulb.jpg"
+      ],
+      "live_reference_url": "https://www.notion.com/templates",
+      "live_reference_urls": [
+        "https://www.notion.com/templates"
+      ],
+      "benchmark_apps": [
+        "Notion Desktop Database (Light Mode)"
+      ],
+      "palette": {
+        "canvas_bg": "#ffffff",
+        "sidebar_bg": "#fbfbfa",
+        "primary_ink": "#37352f",
+        "prop_header": "#787774",
+        "new_btn_blue": "#2383e2",
+        "tag_red_bg": "#faecec",
+        "tag_red_text": "#c4554d",
+        "tag_yellow_bg": "#faf3dd",
+        "tag_green_bg": "#eef3ed"
+      },
+      "layout_skeleton": "【直接复制 desktop-pro/notion-database-clone.html（data-device=\"desktop-crop\"）！严禁写『参考Notion风格』自己编CSS！】1420×1920 画布固定截取左中 [0..1080, 0..1920] 直录：① #FBFBFA Notion 工作区窄侧栏与顶部面包屑（[打码]便利经营库 / 门店库存与补货表）→ ② Notion 原生视图签（⊞ 全部商品 186 / ⚑ 急需补货 3 / ◫ 按货架分组）＋ 右侧 Filter / Sort / #2383E2 蓝色 New ▾ 拆分钮 → ③ 带 Aa/# /📅/Σ/◉ 属性图标的 1px 细线表头 ＋ 18 行中国超市真实箱规商品（右缘供货渠道列在 x=1080 自然裁切出画＋纵向滚动条）＋ 底部 COUNT 186 / SUM / MIN 计算行。",
+      "required_icons": [
+        "table",
+        "filter",
+        "search",
+        "plus",
+        "sliders"
+      ],
+      "anti_fake_rules": [
+        "严格使用 Notion 官方色值（#FFFFFF 画布、#FBFBFA 侧栏、#37352F 字、rgba(55,53,47,0.09) 细线、#FAECEC/#FAF3DD/#EEF3ED 状态胶囊）",
+        "固定 1420→1080 左侧定幅直录，右侧次要列与底部第 17-18 行自然溢出画外，配 enableDesktopCursor() 桌面鼠标指针"
+      ]
+    },
+    {
+      "id": "feishu_airtable_sheet",
+      "name": "飞书多维表格（Feishu Bitable）1:1 克隆 · 自动算账与预警看板（1420左中1080直录）",
+      "keywords": [
+        "一张表",
+        "多维表",
+        "多维表格",
+        "表格",
+        "飞书",
+        "bitable",
+        "汇总",
+        "统计表",
+        "自动算",
+        "公式列",
+        "看板",
+        "进销存表",
+        "跨境对账",
+        "退货率",
+        "投流ROI",
+        "电商毛利表",
+        "工作室分账"
+      ],
+      "host_shell": "desktop_crop",
+      "master_template": "tutorial/skills/client-scene-recreation/assets/templates/desktop-pro/feishu-bitable-clone.html",
+      "url_states": [],
+      "preview_png": "tutorial/skills/client-scene-recreation/assets/template-previews/18_desktop_feishu_bitable.png",
+      "preview_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/template-previews/18_desktop_feishu_bitable.png"
+      ],
+      "official_ref_png": "tutorial/skills/client-scene-recreation/assets/real-app-references/21_antd_table_cn_tags_actions.png",
+      "official_ref_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/21_antd_table_cn_tags_actions.png",
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/22_element_plus_erp_status_table.png"
+      ],
+      "photo_assets": [
+        "tutorial/skills/client-scene-recreation/assets/photos/avatar-lotus.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/item-water.jpg"
+      ],
+      "live_reference_url": "https://semi.design/",
+      "live_reference_urls": [
+        "https://semi.design/",
+        "https://arco.design/"
+      ],
+      "benchmark_apps": [
+        "飞书多维表格 (Feishu Bitable)",
+        "钉钉AI表格",
+        "腾讯文档智能表"
+      ],
+      "palette": {
+        "header_bg": "#f5f6f7",
+        "header_text": "#1f2329",
+        "primary": "#1456f0",
+        "accent_blue": "#3370ff",
+        "primary_soft": "#e8f0ff",
+        "grid_line": "#dee0e3",
+        "page_bg": "#ffffff"
+      },
+      "layout_skeleton": "【直接复制 desktop-pro/feishu-bitable-clone.html（data-device=\"desktop-crop\"）！】1:1 还原飞书多维表格 Universe Design 桌面端（1420×1920 固定裁切左 1080）：① #F5F6F7 飞书顶栏与多维表视图签（表格视图 / 缺货预警看板 / 供应商台账）→ ② 彩色工具胶囊条（行高:中等、筛选·1、分组、字段配置、+新增公式列）→ ③ 冻结序号列 ＋ 带类型图标字段头 ＋ 18 行真实商品库存与 #FEECEE/#FFF3DB/#E3F9E9 预警胶囊（右侧次要列在 x=1080 自然裁切，点击公式重算带微加载 Spinner 与 Toast）。",
+      "required_icons": [
+        "table",
+        "columns",
+        "filter",
+        "zap",
+        "user",
+        "check"
+      ],
+      "anti_fake_rules": [
+        "严格遵循飞书 #1456F0 主蓝、#1F2329 墨黑、#DEE0E3 网格线与冻结行号列，绝不画黑白裸线框 HTML <table>"
+      ]
+    },
+    {
+      "id": "qiwei_crm_sidebar",
+      "name": "企业微信 PC 双栏聊天窗 ＋ 右侧 #3B73E0 SCRM 客户画像与标准话术库工作台",
+      "keywords": [
+        "企业微信",
+        "企微",
+        "SCRM",
+        "课程",
+        "顾问",
+        "销售",
+        "销冠",
+        "客服",
+        "话术",
+        "规则库",
+        "回答",
+        "咨询",
+        "侧边栏",
+        "私域复购",
+        "高客单咨询",
+        "轻医美顾问",
+        "留学顾问",
+        "B2B询盘"
+      ],
+      "host_shell": "desktop_crop",
+      "master_template": "tutorial/skills/client-scene-recreation/assets/templates/desktop-pro/qiwei-scrm-sidebar.html",
+      "url_states": [],
+      "preview_png": "tutorial/skills/client-scene-recreation/assets/template-previews/19_desktop_qiwei_scrm.png",
+      "preview_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/template-previews/19_desktop_qiwei_scrm.png"
+      ],
+      "official_ref_png": "tutorial/skills/client-scene-recreation/assets/real-app-references/20_antd_protable_query_spec.png",
+      "official_ref_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/20_antd_protable_query_spec.png",
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/21_antd_table_cn_tags_actions.png"
+      ],
+      "photo_assets": [
+        "tutorial/skills/client-scene-recreation/assets/photos/avatar-lotus.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/avatar-advisor.jpg"
+      ],
+      "live_reference_url": "https://procomponents.antdigital.dev/",
+      "live_reference_urls": [
+        "https://procomponents.antdigital.dev/"
+      ],
+      "benchmark_apps": [
+        "企业微信 PC 聊天工具栏",
+        "尘锋SCRM侧边栏",
+        "有赞企微助手"
+      ],
+      "palette": {
+        "header_bg": "#1e3a6e",
+        "header_text": "#ffffff",
+        "primary": "#3b73e0",
+        "chat_self_blue": "#cfe8ff",
+        "wechat_ext_green": "#07c160",
+        "primary_soft": "#ebf2ff",
+        "page_bg": "#f4f6f9"
+      },
+      "layout_skeleton": "【直接复制 desktop-pro/qiwei-scrm-sidebar.html（data-device=\"desktop-crop\"）！】1080×1920 黄金双栏企业微信 PC 实录：① 左栏 460px 企微真实会话窗（外部客户 @微信 绿标、avatar-lotus.jpg 客户真头像与 avatar-advisor.jpg 顾问真头像、#CFE8FF 企微天蓝回复气泡）→ ② 右栏 620px #F4F6F9 企微 SCRM 工作台（#3B73E0 主蓝、客户意向标签卡、150 条可搜索 SOP 标准话术库、点击『发送至输入框』一键填入左侧聊天框并发送）。",
+      "required_icons": [
+        "message-square",
+        "search",
+        "bookmark",
+        "send",
+        "check-circle",
+        "grid"
+      ],
+      "anti_fake_rules": [
+        "严禁出现『实录第X期 / 访谈 I01-1』等剧本词；客户与顾问必须使用真实照片头像（avatar-lotus.jpg / avatar-advisor.jpg）"
+      ]
+    },
+    {
+      "id": "retail_pos_cashier",
+      "name": "实体门店收银日结与快单台（基于精品门店订单与日结母版定制）",
+      "keywords": [
+        "收银软件",
+        "收银台",
+        "收银机",
+        "扫码枪",
+        "结账",
+        "四个按钮",
+        "条码",
+        "收款台"
+      ],
+      "host_shell": "tablet_pos",
+      "master_template": "tutorial/skills/client-scene-recreation/assets/templates/miniprogram-a/cafe-order-closeout.html",
+      "combinatorial_recipe_cli": "python tools/compose_ui_recipe.py --episode <EP> --query \"<KEYWORDS>\"",
+      "lego_kit_preview": "tutorial/skills/client-scene-recreation/assets/template-previews/20_lego_combinatorial_3seeds.jpg",
+      "shell_fallback": "tutorial/skills/client-scene-recreation/assets/shells/desktop-crop-workbench-shell.html",
+      "url_states": [
+        "?tab=order",
+        "?tab=closeout"
+      ],
+      "preview_png": "tutorial/skills/client-scene-recreation/assets/template-previews/13_mp_cafe_closeout.png",
+      "preview_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/template-previews/13_mp_cafe_closeout.png",
+        "tutorial/skills/client-scene-recreation/assets/template-previews/12_mp_cafe_order.png"
+      ],
+      "official_ref_png": "tutorial/skills/client-scene-recreation/assets/real-app-references/09_vant_submit_bar_checkout.png",
+      "official_ref_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/09_vant_submit_bar_checkout.png",
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/10_vant_goods_action_bar.png",
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/20_antd_protable_query_spec.png"
+      ],
+      "photo_assets": [
+        "tutorial/skills/client-scene-recreation/assets/photos/banner-cafe.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/item-latte.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/item-water.jpg"
+      ],
+      "live_reference_url": "https://procomponents.antdigital.dev/",
+      "live_reference_urls": [
+        "https://procomponents.antdigital.dev/",
+        "https://vant-ui.github.io/vant-weapp/"
+      ],
+      "benchmark_apps": [
+        "客如云POS收银端",
+        "银豹收银触屏版",
+        "美团收银机"
+      ],
+      "palette": {
+        "header_bg": "#18181b",
+        "header_text": "#ffffff",
+        "primary": "#f97316",
+        "primary_soft": "#fff7ed",
+        "accent_green": "#10b981",
+        "page_bg": "#f1f5f9"
+      },
+      "layout_skeleton": "【严禁从零裸写白框！】桌面触屏端优先基于 desktop-pro/feishu-bitable-clone.html 或 desktop-crop-workbench-shell.html 改造成深黑顶栏高对比大磁贴 POS 台，掌上收银日结直接复制 miniprogram-a/cafe-order-closeout.html（?tab=closeout）：高频商品磁贴点按高亮跳动 ＋ 实时滚动小票明细区 ＋ 底部大号收款主按键。",
+      "required_icons": [
+        "barcode",
+        "printer",
+        "wifi",
+        "credit-card",
+        "trash-2",
+        "check"
+      ],
+      "anti_fake_rules": [
+        "严禁出现『案例拆解 / 演示收款 / 原稿口径』，金额有零有整并配真实商品图"
+      ]
+    },
+    {
+      "id": "warehouse_erp_desktop",
+      "name": "传统仓库 / 物业 / 工厂 · 桌面进销存与收费台账（1420左中1080定幅直录）",
+      "keywords": [
+        "仓库",
+        "销售查不到",
+        "物业",
+        "水电表",
+        "老系统",
+        "ERP",
+        "导出",
+        "接口",
+        "电脑上",
+        "云服务器",
+        "19块9主机",
+        "API账单",
+        "Token限额",
+        "控制台监控",
+        "后台日志"
+      ],
+      "host_shell": "desktop_crop",
+      "master_template": "tutorial/skills/client-scene-recreation/assets/templates/desktop-pro/feishu-bitable-clone.html",
+      "shell_fallback": "tutorial/skills/client-scene-recreation/assets/shells/desktop-crop-workbench-shell.html",
+      "url_states": [],
+      "preview_png": "tutorial/skills/client-scene-recreation/assets/template-previews/18_desktop_feishu_bitable.png",
+      "preview_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/template-previews/18_desktop_feishu_bitable.png"
+      ],
+      "official_ref_png": "tutorial/skills/client-scene-recreation/assets/real-app-references/22_element_plus_erp_status_table.png",
+      "official_ref_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/22_element_plus_erp_status_table.png",
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/20_antd_protable_query_spec.png"
+      ],
+      "photo_assets": [
+        "tutorial/skills/client-scene-recreation/assets/photos/avatar-lotus.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/item-bulb.jpg"
+      ],
+      "live_reference_url": "https://procomponents.antdigital.dev/components/table",
+      "live_reference_urls": [
+        "https://procomponents.antdigital.dev/components/table",
+        "https://arco.design/"
+      ],
+      "benchmark_apps": [
+        "金蝶KIS云进销存",
+        "用友畅捷通好生意",
+        "物业收费台账桌面版"
+      ],
+      "palette": {
+        "header_bg": "#2b579a",
+        "header_text": "#ffffff",
+        "primary": "#2b579a",
+        "primary_soft": "#dbeafe",
+        "page_bg": "#e5e9f0"
+      },
+      "layout_skeleton": "【直接复制 desktop-pro/feishu-bitable-clone.html（或 shells/desktop-crop-workbench-shell.html）改深蓝 #2B579A 经典 ERP 顶栏！】固定 1420×1920 画布截取左中 1080×1920 直录：顶部面包屑与新增/查询/刷新/导出Excel工具带 ＋ 18 行斑马纹真实规格库存/水电读数表（主表字号 22-26px，右侧次要列自然溢出 x=1080，配纵向滚动条与电脑白色鼠标指针）。",
+      "required_icons": [
+        "search",
+        "refresh-cw",
+        "download",
+        "database",
+        "folder",
+        "alert-circle"
+      ],
+      "anti_fake_rules": [
+        "采用 1420→1080 左中局部框选直录使表格字号 >=22px 清晰可读，绝不拍缩成蚂蚁字的全桌面"
+      ]
+    },
+    {
+      "id": "freelancer_portfolio_card",
+      "name": "个人接活 / 摄影 / 设计 / 家教 · 明码标价与档期锁位小程序",
+      "keywords": [
+        "自己接活",
+        "个人接活",
+        "摄影",
+        "设计",
+        "家教",
+        "自由职业",
+        "档期",
+        "搜你的名字",
+        "主理人",
+        "一人公司",
+        "工作室",
+        "独立主理人",
+        "35岁单干",
+        "咨询预约",
+        "轻创业",
+        "报价单"
+      ],
+      "host_shell": "wechat_mp",
+      "master_template": "tutorial/skills/client-scene-recreation/assets/templates/miniprogram-a/salon-booking.html",
+      "combinatorial_recipe_cli": "python tools/compose_ui_recipe.py --episode <EP> --query \"<KEYWORDS>\"",
+      "lego_kit_preview": "tutorial/skills/client-scene-recreation/assets/template-previews/20_lego_combinatorial_3seeds.jpg",
+      "url_states": [],
+      "preview_png": "tutorial/skills/client-scene-recreation/assets/template-previews/10_mp_salon_booking.png",
+      "preview_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/template-previews/10_mp_salon_booking.png"
+      ],
+      "official_ref_png": "tutorial/skills/client-scene-recreation/assets/real-app-references/16_tdesign_calendar_booking_sheet.png",
+      "official_ref_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/16_tdesign_calendar_booking_sheet.png",
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/10_vant_goods_action_bar.png",
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/13_vant_address_edit_form.png"
+      ],
+      "photo_assets": [
+        "tutorial/skills/client-scene-recreation/assets/photos/banner-salon.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/avatar-barber-he.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/avatar-barber-jie.jpg"
+      ],
+      "live_reference_url": "https://vant-ui.github.io/vant-weapp/",
+      "live_reference_urls": [
+        "https://vant-ui.github.io/vant-weapp/",
+        "https://tdesign.tencent.com/miniprogram/overview"
+      ],
+      "benchmark_apps": [
+        "约拍档期预约小程序",
+        "小红书专业号服务卡",
+        "超级名片小程序"
+      ],
+      "palette": {
+        "header_bg": "#111827",
+        "header_text": "#ffffff",
+        "capsule_theme": "dark",
+        "primary": "#e11d48",
+        "primary_soft": "#fff1f2",
+        "page_bg": "#f9fafb"
+      },
+      "layout_skeleton": "【直接复制 miniprogram-a/salon-booking.html 替换为主理人报价与档期文案！】复用实景头图、真人照片头像（avatar-barber-he.jpg / avatar-advisor.jpg）、7日档期条与『已约满 / 可锁档』时段宫格，仅替换服务套餐文案与主色，严禁从零手写空洞线框。",
+      "required_icons": [
+        "award",
+        "camera",
+        "calendar",
+        "message-circle",
+        "check-circle",
+        "star"
+      ],
+      "anti_fake_rules": [
+        "使用真实人像照片与自然主理人称呼，严禁『个人接活者A』或彩色圆圈文字头像"
+      ]
+    },
+    {
+      "id": "morning_shift_checkoff_mp",
+      "name": "门店早班开门打钩核查清单小程序",
+      "keywords": [
+        "早班",
+        "核查",
+        "打钩",
+        "早报",
+        "开门",
+        "清单",
+        "待办",
+        "交接",
+        "补货单"
+      ],
+      "host_shell": "wechat_mp",
+      "master_template": "tutorial/skills/client-scene-recreation/assets/templates/miniprogram-b/morning-check-mp.html",
+      "combinatorial_recipe_cli": "python tools/compose_ui_recipe.py --episode <EP> --query \"<KEYWORDS>\"",
+      "lego_kit_preview": "tutorial/skills/client-scene-recreation/assets/template-previews/20_lego_combinatorial_3seeds.jpg",
+      "url_states": [],
+      "preview_png": "tutorial/skills/client-scene-recreation/assets/template-previews/21_mp_morning_checkoff.png",
+      "preview_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/template-previews/21_mp_morning_checkoff.png"
+      ],
+      "official_ref_png": "tutorial/skills/client-scene-recreation/assets/real-app-references/03_weui_list_cells_swipe.png",
+      "official_ref_pngs": [
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/03_weui_list_cells_swipe.png",
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/02_weui_form_cells_input.png",
+        "tutorial/skills/client-scene-recreation/assets/real-app-references/14_tdesign_miniprogram_overview.png"
+      ],
+      "photo_assets": [
+        "tutorial/skills/client-scene-recreation/assets/photos/avatar-advisor.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/item-water.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/avatar-mountain.jpg",
+        "tutorial/skills/client-scene-recreation/assets/photos/avatar-cat.jpg"
+      ],
+      "live_reference_url": "https://weui.io/",
+      "live_reference_urls": [
+        "https://weui.io/",
+        "https://tdesign.tencent.com/miniprogram/overview"
+      ],
+      "benchmark_apps": [
+        "门店掌柜早班巡检小程序",
+        "微信开门核查清单小程序",
+        "便利店交接班待办清单"
+      ],
+      "palette": {
+        "header_bg": "#0b3d2e",
+        "header_text": "#ffffff",
+        "capsule_theme": "dark",
+        "primary": "#07c160",
+        "primary_soft": "#e8f8f0",
+        "warn_amber": "#d97706",
+        "page_bg": "#f4f6f8"
+      },
+      "layout_skeleton": "【当早班核查交互比微信群聊更直观时，直接复制 miniprogram-b/morning-check-mp.html（无需在个人微信群里生造假机器人）！】1080×1920 微信小程序原生胶囊壳（#0B3D2E 深森绿顶栏 · 07:05）：① 顶部早班核查总览大卡（当班王姐头像＋夜盘186项/急补缺口1项/今日待结¥2,360.50＋右侧 SVG 圆环进度『已完成 2/3』）→ ②『开门必核清单』与一键核毕交班钮 → ③ 3 张打钩核查卡（饮用水剩19瓶已生成24瓶订货单[已核]、90天滞销晴雨伞98把摆促特价[已核]、老李月结货款¥2,360.50今日到期[待办可点按打钩实时联动进度环跳至3/3]）→ ④ 交接班与早盘核查日志＋底栏签章归档条与三图标 TabBar。",
+      "required_icons": [
+        "check-circle",
+        "check-square",
+        "package",
+        "file-text",
+        "clock",
+        "umbrella"
+      ],
+      "anti_fake_rules": [
+        "严禁在普通个人微信群里编造绿色圆标『@机器人』发早报——需要打钩核查交互时直接选用本早班核查清单小程序母版",
+        "初始态须呈现真实的『已完成 2/3 ＋ 待核收 1 项』渐进业务现场，点击复选框或确认钮实时联动 SVG 进度环跳至 3/3 并写入交接日志",
+        "跨期制作新门店时必须运行 compose_ui_recipe.py 生成本期独享多元头像与商品实拍图，严禁跨期照搬复用 assets/photos/ 示例图"
+      ]
+    }
+  ],
+  "template_previews_dir": "tutorial/skills/client-scene-recreation/assets/template-previews",
+  "official_refs_dir": "tutorial/skills/client-scene-recreation/assets/real-app-references",
+  "overview_boards": [
+    "tutorial/skills/client-scene-recreation/assets/template-previews/00_overview_wechat_and_pay.jpg",
+    "tutorial/skills/client-scene-recreation/assets/template-previews/00_overview_miniprograms.jpg",
+    "tutorial/skills/client-scene-recreation/assets/template-previews/00_overview_desktop_workbenches.jpg",
+    "tutorial/skills/client-scene-recreation/assets/template-previews/20_lego_combinatorial_3seeds.jpg"
+  ]
+}

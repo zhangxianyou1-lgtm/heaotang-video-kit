@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="zh-CN" data-device="wechat-push">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1080,height=1920,initial-scale=1">
+  <title>微信客户询价与小程序自提备货单</title>
+  <link rel="stylesheet" href="wechat-native.css">
+  <style>
+    /* Authentic Self-Pickup Mini-Program Live-Page UI Crop (edge-to-edge WeUI cells) */
+    .pickup-crop {
+      width: 100%;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .pickup-crop__banner {
+      background: linear-gradient(90deg, #FF6B00 0%, #EA580C 100%);
+      color: #FFFFFF;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pickup-crop__state {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 28px;
+      font-weight: 600;
+    }
+    .pickup-crop__code {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      padding: 4px 16px;
+      border-radius: 8px;
+      font-size: 28px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .pickup-crop__body {
+      padding: 13px 24px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      border-bottom: 1px solid #F0F0F0;
+    }
+    .pickup-crop__img {
+      width: 90px;
+      height: 90px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid #ECEEF2;
+    }
+    .pickup-crop__info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pickup-crop__sku {
+      font-size: 29px;
+      font-weight: 600;
+      color: #191919;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pickup-crop__sub {
+      font-size: 26px;
+      color: #787878;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pickup-crop__foot {
+      padding: 11px 24px;
+      background: #FAFAFA;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pickup-crop__addr {
+      font-size: 25px;
+      color: #787878;
+    }
+    .pickup-crop__total {
+      font-size: 32px;
+      font-weight: 700;
+      color: #EA580C;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <div class="wx-screen">
+    <!-- 1. iOS Light Status Bar (126px, 44px SemiBold clock, #EDEDED) -->
+    <div class="wx-statusbar">
+      <span class="wx-statusbar__time">10:26</span>
+      <div class="wx-statusbar__icons" aria-hidden="true">
+        <svg width="48" height="31" viewBox="0 0 20 13">
+          <rect x="0.5" y="8.5" width="3.2" height="4" rx="1" fill="currentColor"/>
+          <rect x="5.6" y="6.2" width="3.2" height="6.3" rx="1" fill="currentColor"/>
+          <rect x="10.7" y="3.5" width="3.2" height="9" rx="1" fill="currentColor"/>
+          <rect x="15.8" y="0.8" width="3.2" height="11.7" rx="1" fill="currentColor"/>
+        </svg>
+        <svg width="44" height="31" viewBox="0 0 20 14">
+          <path d="M1.8 4.4a13 13 0 0 1 16.4 0M5 7.9a8.4 8.4 0 0 1 10 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="10" cy="11.6" r="1.5" fill="currentColor"/>
+        </svg>
+        <svg width="68" height="31" viewBox="0 0 31 14">
+          <rect x="0.8" y="1.2" width="25.4" height="11.6" rx="3.4" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.42"/>
+          <rect x="2.8" y="3.1" width="20.2" height="7.8" rx="1.8" fill="currentColor"/>
+          <path d="M27.8 4.8v4.4a2.2 2.2 0 0 0 0-4.4Z" fill="currentColor" opacity="0.45"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 2. Authentic 126px #EDEDED 1-on-1 WeChat Navigation Bar (< 周师傅(水电) •••) -->
+    <header class="wx-navbar">
+      <div class="wx-navbar__left" id="btn-back" role="button" aria-label="返回聊天列表">
+        <svg width="58" height="58" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15.2 19.5 7.8 12l7.4-7.5" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="wx-navbar__unread">(2)</span>
+      </div>
+      <h1 class="wx-navbar__title">周师傅(水电)</h1>
+      <div class="wx-navbar__right">
+        <button class="wx-nav-btn" id="btn-more" type="button" aria-label="聊天信息">
+          <svg width="58" height="58" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="5" cy="12" r="2.1" fill="#111111"/>
+            <circle cx="12" cy="12" r="2.1" fill="#111111"/>
+            <circle cx="19" cy="12" r="2.1" fill="#111111"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 3. 1-on-1 WeChat Chat Stream (375pt×2.88 iPhone scale, no group sender labels!) -->
+    <main class="wx-chat-stream" id="chat-stream" style="gap:14px;">
+      <div class="wx-time">10:22</div>
+
+      <!-- Customer 1: Voice Message Bar (114px height, WeChat solid wedge + 2 arcs, red unread dot) -->
+      <div class="wx-row wx-row--left">
+        <img class="wx-avatar" src="../../photos/avatar-mountain.jpg" alt="">
+        <div class="wx-voice-wrap">
+          <div class="wx-voice-bubble" id="voice-msg" role="button" tabindex="0" aria-label="播放6秒语音消息">
+            <svg width="46" height="46" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path class="wx-arc-1" d="M5.2 12 L7.5 9.7 A3.25 3.25 0 0 1 7.5 14.3 Z" fill="#111111"/>
+              <path class="wx-arc-2" d="M10.4 7.4 A6.9 6.9 0 0 1 10.4 16.6" stroke="#111111" stroke-width="2.15" stroke-linecap="round"/>
+              <path class="wx-arc-3" d="M13.8 4.6 A11.0 11.0 0 0 1 13.8 19.4" stroke="#111111" stroke-width="2.15" stroke-linecap="round"/>
+            </svg>
+            <span class="wx-voice-dur">6"</span>
+          </div>
+          <span class="wx-voice-unread" id="voice-unread-dot" aria-label="未读语音"></span>
+        </div>
+      </div>
+
+      <!-- Customer 2: Photo Message Thumbnail (item-bulb.jpg) -->
+      <div class="wx-row wx-row--left">
+        <img class="wx-avatar" src="../../photos/avatar-mountain.jpg" alt="">
+        <div class="wx-photo-msg" id="photo-bulb" role="button" tabindex="0" aria-label="查看灯泡规格图片">
+          <img src="../../photos/item-bulb.jpg" alt="">
+        </div>
+      </div>
+
+      <!-- Customer 3: Quick text confirmation (13–14 Chinese chars/line) -->
+      <div class="wx-row wx-row--left">
+        <img class="wx-avatar" src="../../photos/avatar-mountain.jpg" alt="">
+        <div class="wx-msg-col">
+          <div class="wx-bubble">老板，这种E27的18W球泡灯拿10只，配6个五孔插座有货吗？</div>
+        </div>
+      </div>
+
+      <div class="wx-time">10:24</div>
+
+      <!-- Shopkeeper 1: Exact Price Quote (#95EC69 green bubble with right tail) -->
+      <div class="wx-row wx-row--right">
+        <img class="wx-avatar" src="../../photos/avatar-shopkeeper.jpg" onerror="this.onerror=null;this.src='../../photos/avatar-tea.jpg';" alt="">
+        <div class="wx-msg-col">
+          <div class="wx-bubble">周师傅都有现货！球泡灯¥18.90×10，五孔插座¥14.50×6，共¥276.00：</div>
+        </div>
+      </div>
+
+      <!-- Shopkeeper 2: 720px Mini-Program Self-Pickup Card -->
+      <div class="wx-row wx-row--right">
+        <img class="wx-avatar" src="../../photos/avatar-shopkeeper.jpg" onerror="this.onerror=null;this.src='../../photos/avatar-tea.jpg';" alt="">
+        <div class="wx-msg-col">
+          <article class="wx-mp-card" id="mp-pickup-card" role="button" tabindex="0" aria-label="打开到店自提备货单小程序">
+            <div class="wx-mp-card__source">
+              <span class="wx-mp-card__badge" style="background:#FF6B00;" aria-hidden="true">
+                <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 7h12l1 13H5L6 7Z"/>
+                  <path d="M9 7V5a3 3 0 0 1 6 0v2"/>
+                </svg>
+              </span>
+              <span class="wx-mp-card__appname"><span data-mosaic>兴隆</span>五金水电</span>
+            </div>
+            <h2 class="wx-mp-card__title">到店自提备货单 #A108（16件）</h2>
+            <div class="wx-mp-card__preview">
+              <div class="pickup-crop">
+                <div class="pickup-crop__banner">
+                  <span class="pickup-crop__state">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                    已拣货装袋 · 随时可取
+                  </span>
+                  <span class="pickup-crop__code">取货码 8629</span>
+                </div>
+                <div class="pickup-crop__body">
+                  <img class="pickup-crop__img" src="../../photos/item-bulb.jpg" alt="">
+                  <div class="pickup-crop__info">
+                    <div class="pickup-crop__sku">公牛E27螺口18W球泡灯 ×10</div>
+                    <div class="pickup-crop__sub">另含：公牛五孔墙壁插座 ×6</div>
+                  </div>
+                </div>
+                <div class="pickup-crop__foot">
+                  <span class="pickup-crop__addr"><span data-mosaic>建材</span>街店1号自提柜</span>
+                  <span class="pickup-crop__total">合计 ¥276.00</span>
+                </div>
+              </div>
+            </div>
+            <div class="wx-mp-card__footer">
+              <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14.8 7.2A3.2 3.2 0 1 0 12 12a3.2 3.2 0 1 1-2.8 4.8" fill="none" stroke="#6467F0" stroke-width="2.1" stroke-linecap="round" transform="rotate(45 12 12)"/>
+              </svg>
+              <span>小程序</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+
+    <!-- 4. Authentic 158px #F7F7F7 Bottom Input Bar + 64px Home Strip (ZERO green [发送] button!) -->
+    <footer class="wx-footer">
+      <div class="wx-inputbar">
+        <button class="wx-bar-icon" type="button" aria-label="切换语音输入">
+          <svg width="80" height="80" viewBox="0 0 28 28" aria-hidden="true">
+            <circle cx="14" cy="14" r="11.8" fill="none" stroke="#181818" stroke-width="1.7"/>
+            <path d="M9.0 14 L10.85 12.15 A2.6 2.6 0 0 1 10.85 15.85 Z" fill="#181818"/>
+            <path d="M13.1 10.35 A5.45 5.45 0 0 1 13.1 17.65" fill="none" stroke="#181818" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M15.65 8.1 A8.85 8.85 0 0 1 15.65 19.9" fill="none" stroke="#181818" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div class="wx-input-box" id="chat-input" role="textbox" aria-label="聊天输入框"></div>
+        <button class="wx-bar-icon" type="button" aria-label="表情">
+          <svg width="80" height="80" viewBox="0 0 28 28" aria-hidden="true">
+            <circle cx="14" cy="14" r="11.8" fill="none" stroke="#181818" stroke-width="1.7"/>
+            <circle cx="10.3" cy="11.6" r="1.4" fill="#181818"/>
+            <circle cx="17.7" cy="11.6" r="1.4" fill="#181818"/>
+            <path d="M9.2 15.6a5.4 5.4 0 0 0 9.6 0" fill="none" stroke="#181818" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button class="wx-bar-icon" type="button" aria-label="更多功能">
+          <svg width="80" height="80" viewBox="0 0 28 28" aria-hidden="true">
+            <circle cx="14" cy="14" r="11.8" fill="none" stroke="#181818" stroke-width="1.7"/>
+            <path d="M14 8.2v11.6M8.2 14h11.6" fill="none" stroke="#181818" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="wx-homebar-wrap" aria-hidden="true">
+        <div class="wx-homebar"></div>
+      </div>
+    </footer>
+
+    <!-- Full-screen photo preview overlay on tap -->
+    <div class="wx-lightbox" id="photo-lightbox" role="dialog" aria-label="图片预览">
+      <img src="../../photos/item-bulb.jpg" alt="灯泡大图">
+      <span class="wx-lightbox__hint">轻触屏幕任意位置返回聊天</span>
+    </div>
+  </div>
+
+  <script src="../../shells/chrome-kit.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      ShellKit.enablePrivacyMosaic({ prefixes: ['兴隆', '建材'], maskPhones: true });
+      ShellKit.enableTouchRipple();
+
+      var voiceMsg = document.getElementById('voice-msg');
+      var unreadDot = document.getElementById('voice-unread-dot');
+      var playTimer = null;
+
+      if (new URLSearchParams(location.search).get('voice') === 'read') {
+        unreadDot.classList.add('is-read');
+      }
+
+      voiceMsg.addEventListener('click', function () {
+        unreadDot.classList.add('is-read');
+        voiceMsg.classList.add('is-playing');
+        clearTimeout(playTimer);
+        playTimer = setTimeout(function () {
+          voiceMsg.classList.remove('is-playing');
+        }, 1800);
+      });
+
+      var photoBulb = document.getElementById('photo-bulb');
+      var lightbox = document.getElementById('photo-lightbox');
+      photoBulb.addEventListener('click', function () {
+        lightbox.classList.add('is-open');
+      });
+      lightbox.addEventListener('click', function () {
+        lightbox.classList.remove('is-open');
+      });
+
+      var pickupCard = document.getElementById('mp-pickup-card');
+      pickupCard.addEventListener('click', function () {
+        pickupCard.classList.add('is-tapped');
+        setTimeout(function () {
+          pickupCard.classList.remove('is-tapped');
+        }, 260);
+        ShellKit.showToast('正在打开「兴隆五金水电」自提备货单 #A108…');
+      });
+    })();
+  </script>
+</body>
+</html>

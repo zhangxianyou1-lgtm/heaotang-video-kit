@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN" data-device="mobile" data-genre="pastel-cream" data-radius="pill">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1080,initial-scale=1">
+  <title>宠护洗美预约</title>
+  <link rel="stylesheet" href="./bigtech-lego.css">
+</head>
+<body>
+  <div id="lego-app"></div>
+
+  <script src="../shells/chrome-kit.js"></script>
+  <script src="../templates/wechat-pay/phone-statusbars.js"></script>
+  <script src="./bigtech-lego.js"></script>
+  <script>
+    (function () {
+      var CREAM_GROOM_SVG = '<svg viewBox="0 0 400 336" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pc-bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF5EE"/><stop offset="100%" stop-color="#FCE7DC"/></linearGradient></defs><rect width="400" height="336" fill="url(#pc-bg1)"/><circle cx="312" cy="72" r="46" fill="#FFFFFF" opacity="0.55"/><ellipse cx="200" cy="288" rx="126" ry="18" fill="rgba(180,96,70,0.12)"/><rect x="112" y="84" width="88" height="196" rx="28" fill="#E06448"/><rect x="138" y="50" width="36" height="38" rx="10" fill="#F59E0B"/><rect x="126" y="130" width="60" height="86" rx="14" fill="#FFFDF9"/><rect x="138" y="150" width="36" height="7" rx="3.5" fill="#E06448"/><rect x="138" y="168" width="26" height="6" rx="3" fill="#F59E0B"/><circle cx="258" cy="208" r="66" fill="#FFFFFF"/><circle cx="258" cy="208" r="46" fill="#FFF0EC"/><circle cx="244" cy="196" r="8" fill="#E06448"/><circle cx="258" cy="188" r="8" fill="#E06448"/><circle cx="272" cy="196" r="8" fill="#E06448"/><ellipse cx="258" cy="216" rx="14" ry="11" fill="#E06448"/></svg>';
+
+      var CREAM_SPA_SVG = '<svg viewBox="0 0 400 336" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pc-bg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F0FDFA"/><stop offset="100%" stop-color="#CCFBF1"/></linearGradient></defs><rect width="400" height="336" fill="url(#pc-bg2)"/><ellipse cx="200" cy="292" rx="136" ry="18" fill="rgba(13,148,136,0.12)"/><circle cx="148" cy="124" r="30" fill="#FFFFFF" opacity="0.94"/><circle cx="198" cy="104" r="38" fill="#FFFFFF" opacity="0.97"/><circle cx="248" cy="122" r="32" fill="#FFFFFF" opacity="0.94"/><circle cx="176" cy="142" r="24" fill="#FFF0EC"/><circle cx="226" cy="140" r="26" fill="#FEF3C7"/><path d="M84 154h232l-22 116a30 30 0 0 1-29 24H135a30 30 0 0 1-29-24L84 154Z" fill="#FFFFFF"/><rect x="74" y="142" width="252" height="24" rx="12" fill="#E06448"/></svg>';
+
+      var CREAM_PAW_SVG = '<svg viewBox="0 0 400 336" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pc-bg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFBEB"/><stop offset="100%" stop-color="#FDE68A"/></linearGradient></defs><rect width="400" height="336" fill="url(#pc-bg3)"/><ellipse cx="200" cy="284" rx="118" ry="16" fill="rgba(180,83,9,0.12)"/><rect x="114" y="144" width="172" height="122" rx="40" fill="#FFFFFF"/><rect x="128" y="118" width="144" height="46" rx="23" fill="#F59E0B"/><rect x="148" y="186" width="104" height="50" rx="16" fill="#FFF0EC"/><circle cx="176" cy="211" r="9" fill="#E06448"/><circle cx="200" cy="205" r="9" fill="#F59E0B"/><circle cx="224" cy="211" r="9" fill="#E06448"/></svg>';
+
+      BigTechLego.mount({
+        target: '#lego-app',
+        genre: 'pastel-cream',
+        radius: 'pill',
+        statusOS: 'ios',
+        statusTime: '10:18',
+        navTitle: '萌宠奶油洗护屋',
+        mosaicPrefixes: ['茸爪', '春熙'],
+        customTokens: {
+          primary: '#E06448',
+          primarySoft: '#FFF0EC',
+          accent: '#F59E0B',
+          bg: '#FFFDF8',
+          cardBg: '#FFFFFF',
+          ink: '#3B2822',
+          muted: '#8B726A',
+          border: '#F3E3DC'
+        },
+        cardVariant: {
+          imgPos: 'top',
+          ctaStyle: 'pill-text',
+          statusOS: 'ios'
+        },
+        header: {
+          type: 'community-service-card',
+          storeHtml: '<span data-mosaic>茸爪</span>萌宠洗护屋（<span data-mosaic>春熙</span>南路店）',
+          avatar: '../photos/avatar-cat.jpg',
+          vipBadge: '暖心认证店',
+          hours: '营业中 09:30-21:00 · 距您 290m',
+          subNote: '独立阳光恒温洗护舱 · 一宠一消毒 · 全程透明看护',
+          trustBadges: ['明码标价', '温和低敏', '全程监控']
+        },
+        nav: {
+          type: 'kingkong-5grid',
+          items: [
+            { id: 'wash', label: '萌宠精洗', icon: 'paw', badge: '热销', bg: 'linear-gradient(135deg, #FB923C 0%, #E06448 100%)', active: true },
+            { id: 'cut', label: '手剪造型', icon: 'scissors', bg: 'linear-gradient(135deg, #FBBF24 0%, #D97706 100%)' },
+            { id: 'cat', label: '猫咪无麻洗', icon: 'sparkles', badge: '低应激', bg: 'linear-gradient(135deg, #34D399 0%, #0D9488 100%)' },
+            { id: 'spa', label: '牛奶SPA浴', icon: 'droplet', bg: 'linear-gradient(135deg, #60A5FA 0%, #3B82F6 100%)' },
+            { id: 'stay', label: '阳光日托', icon: 'heart', bg: 'linear-gradient(135deg, #F472B6 0%, #EC4899 100%)' }
+          ]
+        },
+        body: {
+          type: 'sku-2col-grid',
+          sectionTitle: '当季软萌洗护项目 (4)',
+          sectionHint: '进口低敏香波 · 软水直洗',
+          items: [
+            {
+              id: 'cat-wash',
+              title: '猫咪低应激恒温精洗十项',
+              desc: '独立猫房 · 剪甲磨甲+耳道清洁',
+              image: '../photos/avatar-cat.jpg',
+              ribbon: '店长主理',
+              sales: '已售 486',
+              tags: ['全程1对1', '约75分钟'],
+              price: 118,
+              origPrice: 158,
+              ctaText: '选规格',
+              qty: 1
+            },
+            {
+              id: 'dog-style',
+              title: '比熊/泰迪棉花糖手剪造型',
+              desc: '含精洗吹干+圆润面部精修',
+              thumbSvg: CREAM_GROOM_SVG,
+              ribbon: '人气TOP',
+              sales: '已售 612',
+              tags: ['首席美容师', '约120分钟'],
+              price: 168,
+              origPrice: 218,
+              ctaText: '选规格',
+              qty: 0
+            },
+            {
+              id: 'spa-bath',
+              title: '日本碳酸泉牛奶护毛SPA浴',
+              desc: '微米气泡温和除味 · 蓬松亮毛',
+              thumbSvg: CREAM_SPA_SVG,
+              sales: '已售 295',
+              tags: ['敏感肌适用', '加购特惠'],
+              price: 68,
+              origPrice: 98,
+              ctaText: '选规格',
+              qty: 1
+            },
+            {
+              id: 'paw-care',
+              title: '乳木果软萌肉垫护爪SPA',
+              desc: '防干裂有机植萃按摩吸收',
+              thumbSvg: CREAM_PAW_SVG,
+              sales: '已售 340',
+              tags: ['随洗护立减'],
+              price: 58,
+              origPrice: 88,
+              ctaText: '选规格',
+              qty: 0
+            }
+          ]
+        },
+        dock: {
+          type: 'vant-submit-bar',
+          count: 2,
+          total: 186,
+          discountText: '储值卡已减 ¥70 · 到店免排队',
+          leftLabel: '洗护师',
+          cta: '立即预约 (2)'
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

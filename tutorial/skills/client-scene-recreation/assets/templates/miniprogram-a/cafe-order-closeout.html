@@ -1,0 +1,1064 @@
+<!doctype html>
+<html lang="zh-CN" data-device="mobile">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080,initial-scale=1">
+<title>门店点单与闭店日结</title>
+<style>
+  :root {
+    --bg: #F7F8FA;
+    --card: #FFFFFF;
+    --luckin: #0022AB;
+    --luckin-dark: #00187A;
+    --luckin-soft: #EEF2FF;
+    --luckin-border: #C7D2FE;
+    --promo-orange: #FF5A00;
+    --promo-soft: #FFF3EB;
+    --green: #059669;
+    --green-soft: #ECFDF5;
+    --text-main: #111827;
+    --text-sub: #4B5563;
+    --text-muted: #9CA3AF;
+    --border: #E5E7EB;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    text-decoration: none;
+  }
+
+  [data-mosaic] {
+    vertical-align: -5px !important;
+  }
+
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background-color: var(--bg);
+    color: var(--text-main);
+    font-family: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 25px;
+    line-height: 1.38;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input {
+    font-family: inherit;
+    border: 0;
+    background: none;
+    color: inherit;
+    outline: none;
+  }
+
+  /* 1. Cafe Header Photo + Store Card */
+  .cafe-banner {
+    position: relative;
+    width: 1080px;
+    height: 214px;
+    background-color: #1E293B;
+    overflow: hidden;
+  }
+  .cafe-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .cafe-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.18) 0%, rgba(15, 23, 42, 0.46) 100%);
+    pointer-events: none;
+  }
+  .banner-tag {
+    position: absolute;
+    top: 18px;
+    left: 30px;
+    z-index: 2;
+    background-color: rgba(0, 34, 171, 0.86);
+    color: #FFFFFF;
+    padding: 6px 18px;
+    border-radius: 24px;
+    font-size: 20px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cafe-store-card {
+    position: relative;
+    z-index: 5;
+    margin: -66px 28px 0;
+    background-color: #FFFFFF;
+    border-radius: 24px;
+    padding: 20px 28px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .cafe-store-title {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+  .cafe-store-meta {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 21px;
+    color: var(--text-sub);
+  }
+  .cafe-open-tag {
+    background-color: var(--luckin-soft);
+    color: var(--luckin);
+    font-size: 20px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 6px;
+  }
+
+  .pickup-toggle {
+    background-color: #F3F4F6;
+    border-radius: 30px;
+    padding: 4px;
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+  .pickup-pill {
+    height: 48px;
+    padding: 0 20px;
+    border-radius: 24px;
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--text-sub);
+    display: inline-flex;
+    align-items: center;
+  }
+  .pickup-pill.is-active {
+    background-color: var(--luckin);
+    color: #FFFFFF;
+  }
+
+  /* 2. Clean Dual-Mode Tabs (?tab=order & ?tab=closeout) */
+  .mode-tabs-card {
+    margin: 14px 28px 0;
+    background-color: #FFFFFF;
+    border-radius: 20px;
+    padding: 7px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.035);
+  }
+  .mode-tab-btn {
+    height: 68px;
+    border-radius: 15px;
+    font-size: 25px;
+    font-weight: 700;
+    color: var(--text-sub);
+    background-color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  body.is-ready .mode-tab-btn {
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+  .mode-tab-btn.is-active {
+    background-color: var(--luckin);
+    color: #FFFFFF;
+    box-shadow: 0 6px 18px rgba(0, 34, 171, 0.22);
+  }
+  .mode-role-chip {
+    font-size: 20px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 10px;
+    background-color: rgba(0, 34, 171, 0.09);
+    color: var(--luckin);
+  }
+  .mode-tab-btn.is-active .mode-role-chip {
+    background-color: rgba(255, 255, 255, 0.22);
+    color: #FFFFFF;
+  }
+
+  .tab-pane {
+    display: none;
+  }
+  .tab-pane.is-active {
+    display: block;
+  }
+
+  /* ================= PANE A: CUSTOMER-FACING BESTSELLER MENU ================= */
+  .cat-chips-row {
+    margin: 14px 28px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .cat-chip {
+    height: 52px;
+    padding: 0 22px;
+    border-radius: 26px;
+    background-color: #FFFFFF;
+    border: 1.5px solid #E5E7EB;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text-sub);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cat-chip.is-active {
+    background-color: var(--luckin-soft);
+    border-color: var(--luckin);
+    color: var(--luckin);
+  }
+
+  .menu-card-wrap {
+    margin: 14px 28px 0;
+    background-color: #FFFFFF;
+    border-radius: 24px;
+    padding: 6px 26px;
+    box-shadow: 0 6px 22px rgba(15, 23, 42, 0.035);
+  }
+  .drink-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 16px 0;
+    border-bottom: 1px solid #F3F4F6;
+  }
+  .drink-row:last-child {
+    border-bottom: 0;
+  }
+  .drink-thumb {
+    position: relative;
+    width: 138px;
+    height: 138px;
+    border-radius: 18px;
+    background-color: #F8FAFC;
+    border: 1px solid #EEF0F4;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+  }
+  .drink-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .drink-rank-badge {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: linear-gradient(135deg, #FF6B00, #EA580C);
+    color: #FFFFFF;
+    font-size: 20px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 0 0 12px 0;
+  }
+  .drink-rank-badge.is-blue {
+    background: var(--luckin);
+  }
+
+  .drink-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 134px;
+  }
+  .drink-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .drink-desc {
+    margin-top: 5px;
+    font-size: 21px;
+    color: var(--text-sub);
+  }
+  .drink-sales {
+    margin-top: 4px;
+    font-size: 20px;
+    color: var(--text-muted);
+  }
+  .drink-bottom {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .drink-price-group {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .drink-price {
+    font-size: 34px;
+    font-weight: 800;
+    color: var(--promo-orange);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .drink-price .yen {
+    font-size: 22px;
+    margin-right: 2px;
+  }
+  .drink-promo-pill {
+    background-color: var(--promo-soft);
+    color: var(--promo-orange);
+    font-size: 20px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 6px;
+  }
+
+  .cafe-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .cafe-step-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    font-weight: 700;
+  }
+  .cafe-step-btn.is-minus {
+    border: 2.5px solid var(--luckin);
+    color: var(--luckin);
+    background-color: #FFFFFF;
+  }
+  .cafe-step-btn.is-plus {
+    background-color: var(--luckin);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(0, 34, 171, 0.25);
+  }
+  .cafe-qty {
+    min-width: 26px;
+    text-align: center;
+    font-size: 26px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Sold-Out Item State */
+  .drink-row.is-soldout {
+    opacity: 0.72;
+  }
+  .soldout-overlay {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(17, 24, 39, 0.56);
+    display: grid;
+    place-items: center;
+    color: #FFFFFF;
+    font-size: 21px;
+    font-weight: 700;
+  }
+  .soldout-pill-btn {
+    height: 46px;
+    padding: 0 20px;
+    border-radius: 23px;
+    background-color: #F3F4F6;
+    color: #9CA3AF;
+    font-size: 21px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Floating Order Cart Bar */
+  .cafe-cart-bar {
+    position: fixed;
+    left: 28px;
+    right: 28px;
+    bottom: 182px;
+    height: 108px;
+    border-radius: 54px;
+    background-color: #111827;
+    box-shadow: 0 14px 32px rgba(0, 34, 171, 0.22);
+    padding: 0 14px 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 46;
+  }
+  .cafe-cart-bar[hidden] {
+    display: none;
+  }
+  .cafe-cart-left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .cafe-cup-circle {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background-color: var(--luckin);
+    color: #FFFFFF;
+    display: grid;
+    place-items: center;
+  }
+  .cafe-cup-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 8px;
+    border-radius: 16px;
+    background-color: var(--promo-orange);
+    color: #FFFFFF;
+    font-size: 20px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cafe-checkout-btn {
+    height: 82px;
+    padding: 0 44px;
+    border-radius: 41px;
+    background-color: var(--luckin);
+    color: #FFFFFF;
+    font-size: 28px;
+    font-weight: 700;
+  }
+
+  /* ================= PANE B: STORE-OWNER 闭店日结账本 ================= */
+  .closeout-entry-card {
+    margin: 16px 28px 0;
+    background-color: #FFFFFF;
+    border-radius: 24px;
+    padding: 24px 28px;
+    box-shadow: 0 6px 22px rgba(15, 23, 42, 0.04);
+  }
+  .closeout-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .closeout-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .cost-rule-tag {
+    background-color: var(--luckin-soft);
+    color: var(--luckin);
+    font-size: 20px;
+    font-weight: 600;
+    padding: 4px 14px;
+    border-radius: 12px;
+  }
+
+  .live-inputs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .input-field-box {
+    background-color: #F8FAFC;
+    border: 2px solid #CBD5E1;
+    border-radius: 18px;
+    padding: 14px 20px;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .input-field-box:focus-within {
+    border-color: var(--luckin);
+    background-color: #FFFFFF;
+  }
+  .input-label {
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--text-sub);
+    display: block;
+  }
+  .input-control-row {
+    margin-top: 6px;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .input-prefix {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+  .input-control-row input {
+    width: 100%;
+    font-size: 34px;
+    font-weight: 800;
+    color: var(--text-main);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .profit-calc-bar {
+    margin-top: 18px;
+    background-color: var(--luckin-soft);
+    border: 1.5px solid var(--luckin-border);
+    border-radius: 20px;
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+  }
+  .profit-meta-label {
+    font-size: 21px;
+    color: #374151;
+    font-weight: 600;
+  }
+  .profit-num-row {
+    margin-top: 4px;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .profit-big-val {
+    font-size: 40px;
+    font-weight: 800;
+    color: var(--luckin);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+  }
+  .profit-rate-pill {
+    background-color: #DBEAFE;
+    color: var(--luckin);
+    font-size: 20px;
+    font-weight: 700;
+    padding: 3px 12px;
+    border-radius: 10px;
+  }
+  .btn-save-closeout {
+    height: 76px;
+    padding: 0 34px;
+    border-radius: 38px;
+    background-color: var(--luckin);
+    color: #FFFFFF;
+    font-size: 25px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(0, 34, 171, 0.24);
+  }
+
+  /* Historical Closeout Ledger (6 lived-in rows) */
+  .history-ledger-card {
+    margin: 16px 28px 0;
+    background-color: #FFFFFF;
+    border-radius: 24px;
+    padding: 22px 28px;
+    box-shadow: 0 6px 22px rgba(15, 23, 42, 0.04);
+  }
+  .history-list {
+    display: flex;
+    flex-direction: column;
+  }
+  .history-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 0;
+    border-bottom: 1px solid #F1F5F9;
+    gap: 14px;
+  }
+  .history-row:last-child {
+    border-bottom: 0;
+  }
+  .history-date-col {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 240px;
+  }
+  .history-date-badge {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-main);
+    font-variant-numeric: tabular-nums;
+  }
+  .history-clerk {
+    font-size: 20px;
+    color: var(--text-sub);
+    background-color: #F3F4F6;
+    padding: 2px 10px;
+    border-radius: 8px;
+  }
+  .history-metrics {
+    flex: 1;
+    text-align: right;
+    font-size: 23px;
+    font-weight: 600;
+    color: var(--text-main);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .history-metrics .profit-em {
+    color: var(--luckin);
+    font-weight: 800;
+  }
+  .history-status {
+    font-size: 20px;
+    font-weight: 600;
+    padding: 3px 12px;
+    border-radius: 8px;
+    background-color: var(--green-soft);
+    color: var(--green);
+    flex-shrink: 0;
+  }
+  .history-status.is-peak {
+    background-color: var(--luckin-soft);
+    color: var(--luckin);
+  }
+</style>
+</head>
+<body>
+  <div id="wx-header-mount"></div>
+
+  <!-- Real Cafe Banner + Floating Store Card -->
+  <section class="cafe-banner">
+    <img src="../../photos/banner-cafe.jpg" alt="咖啡门店吧台实景">
+    <div class="banner-tag" id="banner-live-tag">
+      <span>现磨阿拉比卡豆 · 前方 2 杯制作中</span>
+    </div>
+  </section>
+
+  <section class="cafe-store-card">
+    <div>
+      <h1 class="cafe-store-title"><span data-mosaic>禾巷</span>咖啡（<span data-mosaic>青年</span>路店）</h1>
+      <div class="cafe-store-meta">
+        <span class="cafe-open-tag">营业中</span>
+        <span>07:30-21:30 · 距您180m · 快取柜直拿</span>
+      </div>
+    </div>
+    <div class="pickup-toggle" id="pickup-toggle">
+      <button type="button" class="pickup-pill is-active" data-dtype="self">自提</button>
+      <button type="button" class="pickup-pill" data-dtype="delivery">外送</button>
+    </div>
+  </section>
+
+  <!-- Clean Dual-Mode Tabs (?tab=order & ?tab=closeout) -->
+  <nav class="mode-tabs-card" aria-label="业务模式切换">
+    <button type="button" class="mode-tab-btn" id="tab-btn-order" data-tab="order">
+      <span id="icon-tab-order" style="display:grid;place-items:center;"></span>
+      <span>门店热销点单</span>
+      <span class="mode-role-chip">顾客端</span>
+    </button>
+    <button type="button" class="mode-tab-btn" id="tab-btn-closeout" data-tab="closeout">
+      <span id="icon-tab-closeout" style="display:grid;place-items:center;"></span>
+      <span>闭店日结账本</span>
+      <span class="mode-role-chip">店长端</span>
+    </button>
+  </nav>
+
+  <!-- PANE 1: Customer-Facing Bestseller Menu -->
+  <section class="tab-pane is-active" id="pane-order">
+    <div class="cat-chips-row" id="drink-cat-row">
+      <button type="button" class="cat-chip is-active" data-dcat="all">人气TOP榜</button>
+      <button type="button" class="cat-chip" data-dcat="latte">生椰拿铁</button>
+      <button type="button" class="cat-chip" data-dcat="americano">现萃美式</button>
+      <button type="button" class="cat-chip" data-dcat="bake">每日烘焙</button>
+    </div>
+
+    <div class="menu-card-wrap" id="drink-list"></div>
+  </section>
+
+  <!-- PANE 2: Store-Owner 闭店日结账本 -->
+  <section class="tab-pane" id="pane-closeout">
+    <div class="closeout-entry-card">
+      <div class="closeout-head">
+        <div class="closeout-title" id="closeout-sec-title">今日闭店日结核算（11/17 周二）</div>
+        <span class="cost-rule-tag">单杯原料均摊 ¥4.20</span>
+      </div>
+
+      <div class="live-inputs-grid">
+        <label class="input-field-box" for="input-revenue">
+          <span class="input-label">实收营业额（元）</span>
+          <div class="input-control-row">
+            <span class="input-prefix">¥</span>
+            <input type="number" id="input-revenue" step="0.1" value="1418.40">
+          </div>
+        </label>
+
+        <label class="input-field-box" for="input-cups">
+          <span class="input-label">出品杯数（杯）</span>
+          <div class="input-control-row">
+            <input type="number" id="input-cups" step="1" value="82">
+            <span class="input-prefix" style="font-size:23px;color:#4B5563;">杯</span>
+          </div>
+        </label>
+      </div>
+
+      <div class="profit-calc-bar">
+        <div>
+          <div class="profit-meta-label" id="profit-cost-note">今日毛利（已扣豆奶杯盖成本 ¥344.40）</div>
+          <div class="profit-num-row">
+            <span class="profit-big-val" id="live-gross-profit">¥1,074.00</span>
+            <span class="profit-rate-pill" id="live-margin-rate">毛利率 75.7%</span>
+          </div>
+        </div>
+        <button type="button" class="btn-save-closeout" id="btn-save-closeout">保存今日日结</button>
+      </div>
+    </div>
+
+    <div class="history-ledger-card">
+      <div class="closeout-head" style="margin-bottom:10px;">
+        <div class="closeout-title" id="history-sec-title">近 6 日闭店日结台账</div>
+        <span style="font-size:21px;color:#4B5563;font-weight:600;" id="history-sum-text">6日累计毛利 ¥7,161.70</span>
+      </div>
+      <div class="history-list" id="history-list"></div>
+    </div>
+  </section>
+
+  <!-- Floating Order Cart Bar (Customer Menu Mode) -->
+  <div class="cafe-cart-bar" id="cafe-cart-bar">
+    <div class="cafe-cart-left">
+      <div class="cafe-cup-circle">
+        <span id="cafe-cup-icon" style="display:grid;place-items:center;"></span>
+        <span class="cafe-cup-badge" id="cafe-cart-qty">2</span>
+      </div>
+      <div>
+        <div style="font-size:34px;font-weight:800;color:#FFFFFF;font-variant-numeric:tabular-nums;" id="cafe-cart-total">¥24.80</div>
+        <div style="font-size:21px;color:#D1D5DB;" id="cafe-cart-sub">已选 2 杯 · 预计 3 分钟出杯（取餐码 #A062）</div>
+      </div>
+    </div>
+    <button type="button" class="cafe-checkout-btn" id="btn-cafe-checkout">去结算</button>
+  </div>
+
+  <div id="wx-tabbar-mount"></div>
+
+  <script src="../../shells/chrome-kit.js"></script>
+  <script>
+    (function () {
+      document.getElementById('wx-header-mount').innerHTML = ShellKit.renderWeChatHeader({
+        title: '门店点单与日结',
+        bg: '#FFFFFF',
+        textColor: '#111827',
+        time: '21:12'
+      });
+
+      document.getElementById('banner-live-tag').insertAdjacentHTML('afterbegin', ShellKit.icon('coffee', 22, '#FFFFFF', 2.2));
+      document.getElementById('icon-tab-order').innerHTML = ShellKit.icon('coffee', 26, 'currentColor', 2.2);
+      document.getElementById('icon-tab-closeout').innerHTML = ShellKit.icon('file-text', 26, 'currentColor', 2.2);
+      document.getElementById('cafe-cup-icon').innerHTML = ShellKit.icon('bag', 34, '#FFFFFF', 2.2);
+      document.getElementById('closeout-sec-title').insertAdjacentHTML('afterbegin', ShellKit.icon('scale', 28, '#0022AB', 2.2));
+      document.getElementById('history-sec-title').insertAdjacentHTML('afterbegin', ShellKit.icon('calendar', 26, '#0022AB', 2.2));
+
+      var DRINK_SVGS = {
+        americano: '<svg width="138" height="138" viewBox="0 0 138 138"><defs><linearGradient id="am-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F8FAFC"/><stop offset="100%" stop-color="#EEF2FF"/></linearGradient><linearGradient id="am-esp" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#451A03"/><stop offset="100%" stop-color="#1C0A00"/></linearGradient></defs><rect width="138" height="138" fill="url(#am-bg)"/><ellipse cx="69" cy="116" rx="34" ry="6" fill="rgba(15,23,42,0.10)"/><path d="M40 28 H98 L91 110 H47 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.5"/><path d="M42 44 H96 L90 107 H48 Z" fill="url(#am-esp)"/><path d="M42 38 H96 V45 H42 Z" fill="#B45309"/><rect x="49" y="50" width="17" height="15" rx="4" fill="#FEF3C7" opacity="0.46"/><rect x="71" y="54" width="16" height="15" rx="4" fill="#FEF3C7" opacity="0.38"/><rect x="35" y="22" width="68" height="8" rx="4" fill="#0022AB"/></svg>',
+        velvet: '<svg width="138" height="138" viewBox="0 0 138 138"><defs><linearGradient id="vl-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFBEB"/><stop offset="100%" stop-color="#FEF3C7"/></linearGradient></defs><rect width="138" height="138" fill="url(#vl-bg)"/><ellipse cx="69" cy="116" rx="34" ry="6" fill="rgba(146,64,14,0.12)"/><path d="M40 28 H98 L91 110 H47 Z" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2.5"/><path d="M42 40 H96 L94 70 H44 Z" fill="#78350F"/><path d="M44 70 H94 L90 107 H48 Z" fill="#FDE68A"/><rect x="35" y="22" width="68" height="8" rx="4" fill="#0022AB"/></svg>',
+        orange: '<svg width="138" height="138" viewBox="0 0 138 138"><defs><linearGradient id="or-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF7ED"/><stop offset="100%" stop-color="#FFEDD5"/></linearGradient><linearGradient id="or-juice" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FB923C"/><stop offset="100%" stop-color="#F97316"/></linearGradient></defs><rect width="138" height="138" fill="url(#or-bg)"/><ellipse cx="69" cy="116" rx="34" ry="6" fill="rgba(234,88,12,0.12)"/><path d="M40 28 H98 L91 110 H47 Z" fill="#FFFFFF" stroke="#FED7AA" stroke-width="2.5"/><path d="M42 40 H96 L94 64 H44 Z" fill="#3B1404"/><path d="M44 64 H94 L90 107 H48 Z" fill="url(#or-juice)"/><circle cx="74" cy="84" r="14" fill="#FDE047" stroke="#EA580C" stroke-width="2.5"/><rect x="35" y="22" width="68" height="8" rx="4" fill="#0022AB"/></svg>',
+        croissant: '<svg width="138" height="138" viewBox="0 0 138 138"><rect width="138" height="138" fill="#FFFBEB"/><ellipse cx="69" cy="74" rx="46" ry="26" fill="#B45309"/><ellipse cx="69" cy="71" rx="34" ry="20" fill="#D97706"/><ellipse cx="69" cy="68" rx="21" ry="14" fill="#F59E0B"/></svg>'
+      };
+
+      var DRINKS = [
+        {
+          id: 'coconut-latte',
+          cat: 'latte',
+          name: '生椰拿铁',
+          desc: '冷榨生椰乳 · 标准冰 · 不另外加糖',
+          sales: '门店销量第1 · 月售 1,420杯',
+          price: 14.90,
+          priceStr: '14.9',
+          promo: '爆款特惠',
+          badge: 'TOP 1',
+          photo: '../../photos/item-latte.jpg',
+          qty: 1,
+          soldOut: false
+        },
+        {
+          id: 'iced-americano',
+          cat: 'americano',
+          name: '美式（现萃标准冰美式）',
+          desc: 'IIAC金奖阿拉比卡豆 · 0脂清爽大杯',
+          sales: '早八提神必点 · 月售 980杯',
+          price: 9.90,
+          priceStr: '9.9',
+          promo: '天天 9.9',
+          badge: '9.9特惠',
+          badgeBlue: true,
+          svg: DRINK_SVGS.americano,
+          qty: 1,
+          soldOut: false
+        },
+        {
+          id: 'velvet-latte',
+          cat: 'latte',
+          name: '丝绒厚乳拿铁',
+          desc: '北海道风味厚乳 · 醇厚奶香回甘',
+          sales: '回头客推荐 · 月售 640杯',
+          price: 16.90,
+          priceStr: '16.9',
+          promo: '人气热销',
+          svg: DRINK_SVGS.velvet,
+          qty: 0,
+          soldOut: false
+        },
+        {
+          id: 'orange-americano',
+          cat: 'americano',
+          name: '橙C冰萃美式',
+          desc: 'NFC鲜榨橙汁融合浓缩 · 果香清爽',
+          sales: '下午茶精选 · 月售 510杯',
+          price: 15.90,
+          priceStr: '15.9',
+          promo: '鲜果现萃',
+          svg: DRINK_SVGS.orange,
+          qty: 0,
+          soldOut: false
+        },
+        {
+          id: 'sea-salt-croissant',
+          cat: 'bake',
+          name: '海盐焦糖黄油可颂',
+          desc: '法国发酵黄油现烤 · 每日限量30只',
+          sales: '今日门店配额已售完',
+          price: 12.90,
+          priceStr: '12.9',
+          promo: '',
+          svg: DRINK_SVGS.croissant,
+          qty: 0,
+          soldOut: true
+        }
+      ];
+
+      var HISTORY_ROWS = [
+        { date: '11/16 周一', clerk: '晚班小林', rev: 1286.50, cups: 74, profit: 975.70, status: '已归档', peak: false },
+        { date: '11/15 周日', clerk: '店长林姐', rev: 1864.80, cups: 106, profit: 1419.60, status: '周末高峰', peak: true },
+        { date: '11/14 周六', clerk: '店长林姐', rev: 1942.30, cups: 112, profit: 1471.90, status: '周末高峰', peak: true },
+        { date: '11/13 周五', clerk: '晚班小林', rev: 1518.90, cups: 87, profit: 1153.50, status: '已归档', peak: false },
+        { date: '11/12 周四', clerk: '晚班小林', rev: 1194.20, cups: 69, profit: 904.40, status: '已归档', peak: false },
+        { date: '11/11 周三', clerk: '店长林姐', rev: 1635.60, cups: 95, profit: 1236.60, status: '已归档', peak: false }
+      ];
+
+      var UNIT_COST = 4.20;
+      var activeDrinkCat = 'all';
+      var currentTab = 'order';
+
+      function fmtMoney(n) {
+        return '¥' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function renderTabBarForMode() {
+        document.getElementById('wx-tabbar-mount').innerHTML = ShellKit.renderTabBar([
+          { icon: 'coffee', label: '点单菜单', active: currentTab === 'order' },
+          { icon: 'shopping-cart', label: '取餐订单', active: false },
+          { icon: 'file-text', label: '闭店日结', active: currentTab === 'closeout' }
+        ], '#0022AB');
+
+        var navItems = document.querySelectorAll('#wx-tabbar-mount nav > div');
+        if (navItems[0]) navItems[0].addEventListener('click', function () { switchTab('order'); });
+        if (navItems[2]) navItems[2].addEventListener('click', function () { switchTab('closeout'); });
+      }
+
+      function switchTab(tab) {
+        currentTab = (tab === 'closeout') ? 'closeout' : 'order';
+        document.getElementById('tab-btn-order').classList.toggle('is-active', currentTab === 'order');
+        document.getElementById('tab-btn-closeout').classList.toggle('is-active', currentTab === 'closeout');
+        document.getElementById('pane-order').classList.toggle('is-active', currentTab === 'order');
+        document.getElementById('pane-closeout').classList.toggle('is-active', currentTab === 'closeout');
+        document.getElementById('cafe-cart-bar').hidden = (currentTab !== 'order');
+        renderTabBarForMode();
+        if (window.refreshMosaic) window.refreshMosaic();
+      }
+
+      function renderDrinks() {
+        var list = DRINKS.filter(function (d) {
+          return activeDrinkCat === 'all' ? true : d.cat === activeDrinkCat;
+        });
+
+        document.getElementById('drink-list').innerHTML = list.map(function (d) {
+          var badgeHtml = d.badge
+            ? ('<span class="drink-rank-badge' + (d.badgeBlue ? ' is-blue' : '') + '">' + d.badge + '</span>')
+            : '';
+          var soldOverlay = d.soldOut ? '<div class="soldout-overlay">今日已售罄</div>' : '';
+          var thumbMedia = d.photo
+            ? ('<img src="' + d.photo + '" alt="' + d.name + '">')
+            : d.svg;
+
+          var rightControl = '';
+          if (d.soldOut) {
+            rightControl = '<span class="soldout-pill-btn">今日已售罄</span>';
+          } else if (d.qty > 0) {
+            rightControl = '<div class="cafe-stepper">' +
+              '<button type="button" class="cafe-step-btn is-minus" data-act="minus" data-id="' + d.id + '">−</button>' +
+              '<span class="cafe-qty">' + d.qty + '</span>' +
+              '<button type="button" class="cafe-step-btn is-plus" data-act="plus" data-id="' + d.id + '">+</button>' +
+              '</div>';
+          } else {
+            rightControl = '<div class="cafe-stepper">' +
+              '<button type="button" class="cafe-step-btn is-plus" data-act="plus" data-id="' + d.id + '">+</button>' +
+              '</div>';
+          }
+
+          return '<article class="drink-row' + (d.soldOut ? ' is-soldout' : '') + '">' +
+            '<div class="drink-thumb">' + thumbMedia + badgeHtml + soldOverlay + '</div>' +
+            '<div class="drink-info">' +
+              '<div>' +
+                '<h2 class="drink-title">' + d.name + '</h2>' +
+                '<div class="drink-desc">' + d.desc + '</div>' +
+                '<div class="drink-sales">' + d.sales + '</div>' +
+              '</div>' +
+              '<div class="drink-bottom">' +
+                '<div class="drink-price-group">' +
+                  '<span class="drink-price"><span class="yen">¥</span>' + d.priceStr + '</span>' +
+                  (d.promo ? '<span class="drink-promo-pill">' + d.promo + '</span>' : '') +
+                '</div>' +
+                rightControl +
+              '</div>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+      }
+
+      function updateCafeCart() {
+        var qty = 0;
+        var sum = 0;
+        DRINKS.forEach(function (d) {
+          if (!d.soldOut) {
+            qty += d.qty;
+            sum += d.qty * d.price;
+          }
+        });
+        document.getElementById('cafe-cart-qty').textContent = String(qty);
+        document.getElementById('cafe-cart-total').textContent = '¥' + sum.toFixed(2);
+        document.getElementById('cafe-cart-sub').textContent = '已选 ' + qty + ' 杯 · 预计 3 分钟出杯（取餐码 #A062）';
+      }
+
+      function recalcCloseout() {
+        var rev = parseFloat(document.getElementById('input-revenue').value) || 0;
+        var cups = parseInt(document.getElementById('input-cups').value, 10) || 0;
+        var cost = cups * UNIT_COST;
+        var gross = rev - cost;
+        var rate = rev > 0 ? ((gross / rev) * 100) : 0;
+
+        document.getElementById('profit-cost-note').textContent =
+          '今日毛利（已扣豆奶杯盖成本 ' + fmtMoney(cost) + '）';
+        document.getElementById('live-gross-profit').textContent = fmtMoney(gross);
+        document.getElementById('live-margin-rate').textContent = '毛利率 ' + rate.toFixed(1) + '%';
+        return { rev: rev, cups: cups, gross: gross };
+      }
+
+      function renderHistory() {
+        var rows = HISTORY_ROWS.slice(0, 6);
+        var totalProfit = 0;
+        rows.forEach(function (r) { totalProfit += r.profit; });
+        document.getElementById('history-sum-text').textContent =
+          '近' + rows.length + '日累计毛利 ' + fmtMoney(totalProfit);
+
+        document.getElementById('history-list').innerHTML = rows.map(function (r) {
+          return '<div class="history-row">' +
+            '<div class="history-date-col">' +
+              '<span class="history-date-badge">' + r.date + '</span>' +
+              '<span class="history-clerk">' + r.clerk + '</span>' +
+            '</div>' +
+            '<div class="history-metrics">' +
+              fmtMoney(r.rev) + ' · ' + r.cups + '杯 · <span class="profit-em">毛利 ' + fmtMoney(r.profit) + '</span>' +
+            '</div>' +
+            '<span class="history-status' + (r.peak ? ' is-peak' : '') + '">' + r.status + '</span>' +
+          '</div>';
+        }).join('');
+      }
+
+      document.getElementById('tab-btn-order').addEventListener('click', function () { switchTab('order'); });
+      document.getElementById('tab-btn-closeout').addEventListener('click', function () { switchTab('closeout'); });
+
+      document.getElementById('drink-cat-row').addEventListener('click', function (e) {
+        var chip = e.target.closest('.cat-chip');
+        if (!chip) return;
+        document.querySelectorAll('.cat-chip').forEach(function (c) { c.classList.remove('is-active'); });
+        chip.classList.add('is-active');
+        activeDrinkCat = chip.getAttribute('data-dcat');
+        renderDrinks();
+      });
+
+      document.getElementById('drink-list').addEventListener('click', function (e) {
+        var btn = e.target.closest('.cafe-step-btn');
+        if (!btn) return;
+        var id = btn.getAttribute('data-id');
+        var act = btn.getAttribute('data-act');
+        var item = DRINKS.find(function (d) { return d.id === id; });
+        if (!item || item.soldOut) return;
+        if (act === 'plus') item.qty += 1;
+        if (act === 'minus' && item.qty > 0) item.qty -= 1;
+        renderDrinks();
+        updateCafeCart();
+      });
+
+      document.getElementById('pickup-toggle').addEventListener('click', function (e) {
+        var pill = e.target.closest('.pickup-pill');
+        if (!pill) return;
+        document.querySelectorAll('.pickup-pill').forEach(function (p) { p.classList.remove('is-active'); });
+        pill.classList.add('is-active');
+        var isSelf = pill.getAttribute('data-dtype') === 'self';
+        ShellKit.showToast(isSelf ? '已切换为到店快取 · 免打包配送费' : '已切换为门店专送 · 约25分钟送达');
+      });
+
+      document.getElementById('btn-cafe-checkout').addEventListener('click', function () {
+        ShellKit.showToast('下单成功 · 取餐码 #A063 正在现磨萃取');
+      });
+
+      document.getElementById('input-revenue').addEventListener('input', recalcCloseout);
+      document.getElementById('input-cups').addEventListener('input', recalcCloseout);
+
+      document.getElementById('btn-save-closeout').addEventListener('click', function () {
+        var res = recalcCloseout();
+        if (HISTORY_ROWS[0] && HISTORY_ROWS[0].date === '11/17 周二') {
+          HISTORY_ROWS[0] = { date: '11/17 周二', clerk: '店长林姐', rev: res.rev, cups: res.cups, profit: res.gross, status: '刚归档', peak: true };
+        } else {
+          HISTORY_ROWS.unshift({ date: '11/17 周二', clerk: '店长林姐', rev: res.rev, cups: res.cups, profit: res.gross, status: '刚归档', peak: true });
+        }
+        renderHistory();
+        ShellKit.showToast('11/17 闭店日结已归档 · 毛利 ' + fmtMoney(res.gross));
+      });
+
+      renderDrinks();
+      updateCafeCart();
+      recalcCloseout();
+      renderHistory();
+
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('tab') === 'closeout') {
+        switchTab('closeout');
+      } else {
+        switchTab('order');
+      }
+
+      ShellKit.enablePrivacyMosaic({ prefixes: ['禾巷', '青年'] });
+      ShellKit.enableTouchRipple('rgba(0, 34, 171, 0.22)');
+      setTimeout(function () {
+        document.body.classList.add('is-ready');
+      }, 600);
+    })();
+  </script>
+</body>
+</html>

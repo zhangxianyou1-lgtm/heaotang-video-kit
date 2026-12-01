@@ -1,0 +1,149 @@
+{
+  "schema": "heaotang-r6.4-flow-probe-v1",
+  "is_template": true,
+  "title": "【填写本期名称：如 EP20_门店补货｜创建真实期探针表后请删除 is_template 字段】",
+  "guide_doc": "tutorial/04_Google_Flow与FlowMusic会员接入与额度核算指南.md",
+  "ledger_tool": "tools/media_ledger.py",
+  "billing_guardrails": {
+    "preferred_plan": "Google AI Ultra",
+    "monthly_video_credits_quota": 25000,
+    "monthly_music_credits_quota": 30000,
+    "forbidden_unapproved_apis": [
+      "Vertex AI",
+      "Gemini API (pay-as-you-go USD)"
+    ],
+    "require_explicit_user_auth_for_paid_api": true,
+    "user_paid_api_authorization": false,
+    "forbid_login_entitlement_or_captcha_bypass": true,
+    "google_one_member_entitlement_status": "pending_live_check",
+    "policy_note": "严禁未经用户当次明确授权切换任何 Vertex AI / Gemini API 美元计费接口；严禁尝试绕过登录、Google One Member 权益勾选或人机验证。"
+  },
+  "status_columns": {
+    "已验证能力": [
+      "tools/media_ledger.py 纯标准库台账写入、SHA-256 校验、预算测算与 --self-check 隔离验证已通过",
+      "tools/drive_vault.py 哨兵校验与 2.0 GiB 磁盘写盘安全水位守卫已就绪",
+      "云盘母库 04_Flow奇观视频素材池/LEDGER_flow_video.csv 与 05_FlowMusic_BGM母带库/LEDGER_flow_music.csv（UTF-8 BOM 17列）已建库",
+      "本机已用正式 Lyria 3 Pro 母带与官方 Get stems 完成 EP03 分幕、20 个乐器卡点和独立 PCM／AAC 验收。"
+    ],
+    "计划采用标准": [
+      "月度视频净可用产能目标 30.0 分钟/月（1,800 秒），月度 BGM 循环延伸覆盖目标 1,200.0 分钟/月（loop_factor=4.0）",
+      "先跑 1 条 Flow 短镜头探针 + 1 首 Flow Music 无歌词口播 BGM 探针，双过且对账无误后再批量生产",
+      "新生成 BGM 前先执行 python tools/media_ledger.py search-bgm 检索复用已有母带",
+      "正式成片调用 flow_studio.py soundtrack。PCM 与 AAC 均须 −16.0 ±0.2 LUFS、真峰值 ≤−1.1 dBTP，配乐和卡点在 B 包装区逐采样归零。单曲 probe_mix 单独作为接入探针记录。"
+    ],
+    "尚待测试接入方式": [
+      "真人登录会话下 Google One Member 权益勾选及月度 25,000 / 30,000 积分池实时余额界面核对",
+      "Flow 与 Flow Music 当前网页端真实可用模型清单（如 Veo 3.1 Lite / Omni Flash 1.2 等）、支持画幅与实时单条耗分读取",
+      "Flow Music 导出音频格式/采样率与首尾循环淡出留白实听确认"
+    ]
+  },
+  "live_model_snapshot": {
+    "note": "绝不写死过时单条耗分！每次批量生成前必须在用户已登录界面现场读取实际可用模型、时长、分辨率与实时扣分后填入下方。",
+    "checked_at": "【YYYY-MM-DDTHH:MM:SS+08:00；运行前现场读取】",
+    "flow_video_models_observed": [
+      {
+        "model_name": "【运行前现场读取，如 Veo 3.1 Lite / Veo 3.1 Fast / Omni Flash 1.2】",
+        "supported_resolutions": [
+          "【现场读取，如 720p / 1080p】"
+        ],
+        "supported_aspects": [
+          "【现场核实是否原生支持 9:16】"
+        ],
+        "supported_durations_sec": [
+          "【现场读取支持秒数】"
+        ],
+        "credits_per_generation_observed": null,
+        "verification_status": "pending_live_readout"
+      }
+    ],
+    "flow_music_models_observed": [
+      {
+        "model_name": "【运行前现场读取 Flow Music 当前版本名】",
+        "supported_durations_sec": [
+          "【现场读取支持秒数】"
+        ],
+        "export_formats": [
+          "【现场读取，如 WAV / MP3】"
+        ],
+        "credits_per_generation_observed": null,
+        "verification_status": "pending_live_readout"
+      }
+    ]
+  },
+  "probes": {
+    "flow_video_probe": {
+      "probe_id": "PROBE_V01",
+      "status": "pending",
+      "project": "和奥堂",
+      "episode": "【填写期号，如 EP20】",
+      "slot_id": "G01",
+      "model_used": "【填入现场选定模型，如 Veo 3.1 Lite】",
+      "resolution": "【填入现场分辨率，如 720p】",
+      "aspect_ratio": "9:16",
+      "duration_sec": null,
+      "pre_balance_credits": null,
+      "post_balance_credits": null,
+      "actual_credits_deducted": null,
+      "retries": 0,
+      "prompt_used": "【>=200纯中文字符；0.0秒首帧即奇观 + 单向物理变化 + 零工程词污染】",
+      "local_file": "【本地暂存路径，如 jobs/EP20/probe_v01.mp4】",
+      "sha256": null,
+      "acceptance_gates": {
+        "no_login_or_captcha_bypass": "unverified",
+        "deducted_from_25k_ultra_pool_not_usd_api": "unverified",
+        "aspect_9_16_and_duration_verified_by_ffprobe": "unverified",
+        "continuous_physical_motion_and_zero_garbled_text": "unverified",
+        "ingested_to_ledger_with_sha256": "unverified"
+      },
+      "cli_ingest_template": "python tools/media_ledger.py ingest-video --file \"<LOCAL_MP4>\" --project \"和奥堂\" --episode \"<EP>\" --slot PROBE_V01 --model \"<LIVE_MODEL>\" --resolution \"<RES>\" --aspect 9:16 --duration <SEC> --credits <ACTUAL_CREDITS> --retries 0 --prompt \"<PROMPT>\" --status usable --copy-to-vault"
+    },
+    "flow_music_probe": {
+      "probe_id": "PROBE_M01",
+      "status": "pending",
+      "project": "和奥堂",
+      "mood_tag": "02_干货拆解轻律动",
+      "allowed_mood_tags": [
+        "01_悬念痛点",
+        "02_干货拆解轻律动",
+        "03_数据科技感",
+        "04_温暖收尾"
+      ],
+      "model_used": "【填入现场选定音乐模型】",
+      "tempo_bpm": null,
+      "vocal_free": null,
+      "loopable": null,
+      "duration_sec": null,
+      "lufs_measured": null,
+      "pre_balance_credits": null,
+      "post_balance_credits": null,
+      "actual_credits_deducted": null,
+      "prompt_used": "【纯器乐提示词，明确 instrumental, no vocals, no singing, speech-friendly midrange, loopable】",
+      "local_file": "【本地暂存路径，如 jobs/EP20/probe_m01.wav】",
+      "sha256": null,
+      "acceptance_gates": {
+        "checked_search_bgm_reuse_pool_first": "unverified",
+        "no_login_or_captcha_bypass": "unverified",
+        "deducted_from_30k_ultra_pool_not_usd_api": "unverified",
+        "listening_confirmed_zero_vocals_and_clean_midrange": "unverified",
+        "seamless_loop_verified_with_ffmpeg": "unverified",
+        "ducked_master_meets_minus_16_lufs_and_minus_1_dbtp": "unverified",
+        "ingested_to_ledger_with_sha256": "unverified"
+      },
+      "cli_search_first_template": "python tools/media_ledger.py search-bgm --mood \"02_干货拆解轻律动\" --min-sec 60 --vocal-free",
+      "cli_ingest_template": "python tools/media_ledger.py ingest-music --file \"<LOCAL_AUDIO>\" --project \"和奥堂\" --mood \"02_干货拆解轻律动\" --bpm <BPM> --vocal-free true --loopable true --model \"<LIVE_MODEL>\" --duration <SEC> --lufs <LUFS> --credits <ACTUAL_CREDITS> --prompt \"<PROMPT>\" --status usable --copy-to-vault"
+    }
+  },
+  "monthly_targets": {
+    "video_usable_minutes_target": 30.0,
+    "bgm_coverage_minutes_target": 1200.0,
+    "default_bgm_loop_factor": 4.0,
+    "waste_rate_alert_threshold": 0.4,
+    "budget_report_command": "python tools/media_ledger.py budget-report --month YYYY-MM --video-budget 25000 --music-budget 30000 --json"
+  },
+  "ffmpeg_post_templates": {
+    "bgm_crossfade_loop_extend": "ffmpeg -v error -y -i \"bgm.wav\" -i \"bgm.wav\" -i \"bgm.wav\" -i \"bgm.wav\" -filter_complex \"[0:a][1:a]acrossfade=d=2.0:c1=tri:c2=tri[a01];[a01][2:a]acrossfade=d=2.0:c1=tri:c2=tri[a012];[a012][3:a]acrossfade=d=2.0:c1=tri:c2=tri,atrim=0:<TARGET_SEC>,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.6,afade=t=out:st=<OUT_START>:d=2.5[bgm_ext]\" -map \"[bgm_ext]\" -c:a pcm_s16le -ar 48000 -ac 2 \"bgm_extended.wav\"",
+    "bgm_stream_loop_extend": "ffmpeg -v error -y -stream_loop 4 -i \"bgm.wav\" -af \"atrim=0:<TARGET_SEC>,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.6,afade=t=out:st=<OUT_START>:d=2.5\" -c:a pcm_s16le -ar 48000 -ac 2 \"bgm_extended.wav\"",
+    "measure_lufs_and_true_peak": "ffmpeg -hide_banner -nostats -i \"jobs/<EP>/soundtrack_v2/master_audio.wav\" -af \"ebur128=peak=true\" -f null -",
+    "production_score_from_existing_sources": "python tools/flow_studio.py soundtrack --plan jobs/<EP>/plan.json --narration jobs/<EP>/narration.wav --timing jobs/<EP>/timing.json --sources jobs/<EP>/soundtrack_v2/sources.json"
+  }
+}

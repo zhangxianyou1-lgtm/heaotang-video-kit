@@ -1,15 +1,14 @@
 {
   "is_template": true,
-  "title": "【填写本期标题，创建真实方案时请删除 is_template 字段】",
-  "total_frames": 7455,
+  "title": "【填写本期标题（一二档台前双主播故事轨：《需求探针》2:30-3:30 / 《AI项目实录》3:30-4:30），正式方案删除 is_template】",
+  "track": "story_host",
+  "aspect_ratio": "9:16",
+  "total_frames": 6900,
   "timing_basis": "estimated",
-  "branding_plan": {
-    "intro_asset": "01_栏目片头_真实需求探针.mp4（按栏目选 01/02/03，4.0–4.5s；冲极致完播期可省去前插）",
-    "intro_frames": 120,
-    "outro_asset": "00_账号片头_和奥堂AIclub.mp4（片尾固定接 4.5s / 135帧，配 音效/00_账号片头_音效.wav）",
-    "outro_frames": 135,
-    "has_audio": true,
-    "placement_rule": "严禁放入 [0,450) 前15秒锁客区；前段默认在第一段悬念反问句收尾气口插 120–135帧 B_intro，片尾在末5秒真人收束后接 135帧(4.5s) B_outro"
+  "zero_cliff_ending": {
+    "badge_overlay_last_sec": 1.2,
+    "tail_cut_within_sec": 0.8,
+    "note": "R6.4 废除前段独立4s栏目片头与片尾独立4.5s拖尾；品牌微角标轻叠在末句最后1.2秒角落，话音落0.8秒内干脆切黑收刀，正片零引流话术"
   },
   "slots": [
     {
@@ -17,58 +16,38 @@
       "end_frame": 180,
       "mode": "G",
       "task_id": "G01",
-      "quote": "【00:00-00:06 开场第一句原声/文稿（与封面同一主语零换挡）】",
-      "visual_thesis": "【从当期口播V1原生推导的第二层意思命题：第0.0秒首帧即同场立住超现实尺度反差或结构异变】",
-      "action": "【五步单向不可逆动作链：奇观蓄势初态 → 物理触发接触 → 主体单向剧变推进 → 次级物理反应 → 终态停留】",
-      "generation_model": "MiniMax-H3",
-      "generation_seconds": 6,
-      "duration_exception_reason": "6秒完整开场首镜，同一三维空间一次走完触发、主变化与结果定格",
-      "first_frame_prompt": "【正式方案须满≥200纯中文字符；第0.0秒即立住奇观；严锁9:16竖屏；零工程词污染（禁写字幕/y1440/后期图层/乱码/假字）】",
-      "last_frame_prompt": "【正式方案须满≥200纯中文字符；引用首帧同源编辑，严锁与首帧完全一致的9:16像素尺寸；核验触发接触与物理终态双闭环】",
-      "video_prompt": "【正式方案须满≥200纯中文字符；按起势触发、加速主剧变、余动阻尼停留三拍写出连续机械/物理路径，防透明淡化】"
+      "quote": "【00:00-00:06 W1冷开场反差暴击（前15字亮具象生意与真钱/时间结果，埋下B环真钱环，≤32字）】",
+      "visual_thesis": "【从当期口播自由推导的第二层意思命题：第0.0秒首帧即建立超现实关系并留出充足变化余量】",
+      "action": "【单一核心事件的连续单向变化：初态蓄势 → 触发接触 → 变化前沿推进 → 次级反应 → 终态停留】",
+      "generation_model": "Google-Flow",
+      "generation_seconds": 8,
+      "duration_exception_reason": "6秒完整开场首镜，请求8秒原速截取最连贯动作区间",
+      "first_frame_prompt": "【正式方案须满≥200纯中文字符；写清空间、关系、材质与自然立体光影，零工程说明词】",
+      "video_prompt": "【正式方案须满≥200纯中文字符；独立纯动态提示词，写清触发、变化前沿推进、反应停留与镜头运动】"
     },
     {
       "start_frame": 180,
       "end_frame": 360,
       "mode": "P",
       "task_id": "P_open",
-      "quote": "【00:06-00:12 真人露脸建立关系与承诺】",
-      "action": "真人正对镜头建立关系与观看承诺，原声不断"
+      "quote": "【00:06-00:12 W2堵死顺手直觉＋路人顾客都懂的生活时刻切口（严禁窄行老板苦水挡住95%路人，≤32字）】",
+      "action": "真人正对镜头从顾客日常体验切入并推翻顺手解释，原声不断"
     },
     {
       "start_frame": 360,
-      "end_frame": 450,
+      "end_frame": 480,
       "mode": "R",
       "task_id": "R_preview",
-      "quote": "【00:12-00:15 核心实操结果高光预览（若为真实新闻期可用 D 预览）】",
-      "action": "展示3秒核心仿真软件/真机操作结果高光预览，叠角标“稍后演示”"
+      "quote": "【00:12-00:16 W3真家伙界面闪现＋挂A环怪事悬念（硬卡纯字≤22字，保障≤5.5字/秒语速！）】",
+      "action": "展示3-4秒高逼真仿真软件指腹实操结果闪现（若为真实新闻期可用 D 预览）"
     },
     {
-      "start_frame": 450,
-      "end_frame": 600,
-      "mode": "P",
-      "task_id": "P_hook_end",
-      "quote": "【00:15-00:20 钩子悬念反问收束句】",
-      "action": "真人完成第一段钩子反问收尾"
-    },
-    {
-      "start_frame": 600,
-      "end_frame": 720,
-      "mode": "B",
-      "task_id": "B_intro",
-      "branding_asset": "01_栏目片头_真实需求探针",
-      "has_audio": true,
-      "skip_generation": true,
-      "quote": "【4秒栏目片头（自带画面与音效，不念；接在钩子悬念句收尾气口后）】",
-      "action": "插入现成4秒栏目片头（Claude主轨/BGM/SFX在此区间保持全零静音）"
-    },
-    {
-      "start_frame": 720,
-      "end_frame": 1560,
+      "start_frame": 480,
+      "end_frame": 1440,
       "mode": "A",
       "task_id": "A01",
-      "quote": "【算账/规则段完整口播原句】",
-      "action": "【交代核心商业关系与必要事实；具体媒介质感、字长在场景里与镜头运动由Claude子智能体零预设自由创造，并预留右下角小窗开口】",
+      "quote": "【00:16直切异常动作或扎心痛感（严禁“店不大/带一个兼职/总共十八样”报户口！）＋ 00:30打下二次悬念桩拽过60秒线】",
+      "action": "【交代核心商业冲突与必要事实；具体媒介与字长在场景里由Claude子智能体零预设自由创造，预留右下角小窗开口】",
       "pip_window": {
         "shape": "rect",
         "x": 780,
@@ -79,34 +58,33 @@
       }
     },
     {
-      "start_frame": 1560,
-      "end_frame": 1710,
+      "start_frame": 1440,
+      "end_frame": 1590,
       "mode": "G",
-      "task_id": "G02a",
+      "task_id": "G02",
       "quote": "【中段奇观对应口播原句】",
       "visual_thesis": "【本镜独立视觉命题】",
-      "action": "【五步单向不可逆动作链（G段全屏纯净不挂小窗）】",
-      "generation_model": "MiniMax-H3",
-      "generation_seconds": 5,
-      "first_frame_prompt": "【≥200纯中文字符可见细节】",
-      "last_frame_prompt": "【≥200纯中文字符同源尾帧细节】",
-      "video_prompt": "【≥200纯中文字符运动细节】"
+      "action": "【单一核心事件的连续单向变化（G段全屏纯净不挂小窗）】",
+      "generation_model": "Google-Flow",
+      "generation_seconds": 8,
+      "first_frame_prompt": "【≥200纯中文字符可见画面细节】",
+      "video_prompt": "【≥200纯中文字符连续动作与镜头细节】"
     },
     {
-      "start_frame": 1710,
-      "end_frame": 2010,
+      "start_frame": 1590,
+      "end_frame": 1920,
       "mode": "P",
       "task_id": "P_mid1",
-      "quote": "【中段第一处转折反问（单次连续P≤360帧/12秒）】",
-      "action": "真人直视镜头替观众当面抬杠并引出下一步"
+      "quote": "【中段转折判断（单次连续P≤360帧/12秒）】",
+      "action": "真人直视镜头给出关键因果推进"
     },
     {
-      "start_frame": 2010,
+      "start_frame": 1920,
       "end_frame": 2970,
-      "mode": "A",
-      "task_id": "A02",
-      "quote": "【多案例或纵向1.0→2.0对比段口播原句】",
-      "action": "【核心对比关系与金额口径；Claude独立子智能体自由创造（错开A01媒介风格），预留左下角小窗开口】",
+      "mode": "R",
+      "task_id": "R01",
+      "quote": "【推进解开A环怪事＋2.5-3秒高密度真实单据/账目跳变自然逼停（严禁弹提示词抄作业口令卡！）】",
+      "action": "【调用client-scene-recreation构建1:1真品微信/4400万积木行业系统真实录屏，预留左下角小窗开口】",
       "pip_window": {
         "shape": "square",
         "x": 60,
@@ -118,19 +96,19 @@
     },
     {
       "start_frame": 2970,
-      "end_frame": 3270,
+      "end_frame": 3300,
       "mode": "P",
-      "task_id": "P_mid2",
-      "quote": "【切入实操前真人引子】",
-      "action": "真人交代接下来实机演示看哪一处关键变化"
+      "task_id": "P_double_loop",
+      "quote": "【约01:45双环交错死扣：闭合A环怪事的同一秒，反问重开B环真钱大头从哪来的！】",
+      "action": "真人直视镜头完成A环闭合与B环重开反问，防中段破案即划走"
     },
     {
-      "start_frame": 3270,
-      "end_frame": 4230,
-      "mode": "R",
-      "task_id": "R01",
-      "quote": "【高逼真客户仿真软件/真机录屏演示段口播原句】",
-      "action": "【调用client-scene-recreation构建以假乱真的行业仿真系统并真实录屏，预留右下角小窗开口；若点名真实新闻/人物则改用 mode: D 并填满3个 public_candidates】",
+      "start_frame": 3300,
+      "end_frame": 4440,
+      "mode": "A",
+      "task_id": "A02",
+      "quote": "【揭秘B环真钱增量账目与前后机制对比口播原句】",
+      "action": "【核心账目关系与口径；Claude独立子智能体自由创造（错开A01媒介风格），预留右下角小窗开口】",
       "pip_window": {
         "shape": "rect",
         "x": 780,
@@ -141,28 +119,28 @@
       }
     },
     {
-      "start_frame": 4230,
-      "end_frame": 4530,
+      "start_frame": 4440,
+      "end_frame": 4740,
       "mode": "P",
-      "task_id": "P_mid3",
-      "quote": "【演示后真人点破意外增量账】",
-      "action": "真人直视镜头给出关键商业判断"
+      "task_id": "P_mid2",
+      "quote": "【两头都赚判断（员工早下班、老板省心试新品、最后拍板的是人）】",
+      "action": "真人直视镜头给出厚道生意人判断"
     },
     {
-      "start_frame": 4530,
-      "end_frame": 5850,
+      "start_frame": 4740,
+      "end_frame": 5640,
       "mode": "A",
       "task_id": "A03",
-      "quote": "【规则拆解段口播原句】",
-      "action": "【核心拆解逻辑；Claude独立子智能体自由创造】"
+      "quote": "【成本边界与真实微调细节段口播原句】",
+      "action": "【核心逻辑拆解；Claude独立子智能体自由创造】"
     },
     {
-      "start_frame": 5850,
-      "end_frame": 7020,
+      "start_frame": 5640,
+      "end_frame": 6600,
       "mode": "A",
       "task_id": "A04",
-      "quote": "【跨场景规律点破段口播原句】",
-      "action": "【跨场景结构共性与边界；Claude独立子智能体自由创造】",
+      "quote": "【跨行业/都市轻商业共性迁移段口播原句】",
+      "action": "【跨场景共性与边界；Claude独立子智能体自由创造】",
       "pip_window": {
         "shape": "circle",
         "x": 800,
@@ -173,29 +151,18 @@
       }
     },
     {
-      "start_frame": 7020,
-      "end_frame": 7320,
+      "start_frame": 6600,
+      "end_frame": 6900,
       "mode": "P",
-      "task_id": "P_end",
-      "quote": "【末段10秒真人价值加冕＋系列追更尾钩（含最后5秒[7170,7320)收束判断，连续P≤12秒）】",
-      "action": "真人完整收束全片判断并抛出下一期追更钩子"
-    },
-    {
-      "start_frame": 7320,
-      "end_frame": 7455,
-      "mode": "B",
-      "task_id": "B_outro",
-      "branding_asset": "00_账号片头_和奥堂AIclub",
-      "has_audio": true,
-      "skip_generation": true,
-      "quote": "【片尾4.5秒和奥堂总Logo收束】",
-      "action": "接入 00_账号片头_和奥堂AIclub.mp4 前135帧(4.5s)＋匹配音效，定格锁住关注"
+      "task_id": "P_end_zero_cliff",
+      "quote": "【末段10秒真人收刀判断（最后1.2秒角落轻叠品牌微角标，话音落0.8秒内干脆切停，零引流废话）】",
+      "action": "真人一句话点透本质即零断崖收刀（Zero-Cliff Ending，无4.5s片尾拖尾）"
     }
   ],
   "sfx_events": [
     {
       "task_id": "A01",
-      "slot_start": 720,
+      "slot_start": 480,
       "anchor": "【该A槽口播真实说出的关键词】",
       "visual_event": "【Claude子智能体按自创画面回填的视觉动作】",
       "sound": "【拟用短促音效】",
@@ -206,7 +173,7 @@
     },
     {
       "task_id": "A02",
-      "slot_start": 2010,
+      "slot_start": 3300,
       "anchor": "【关键词】",
       "visual_event": "【视觉子事件】",
       "sound": "【音效】",
@@ -217,7 +184,7 @@
     },
     {
       "task_id": "A03",
-      "slot_start": 4530,
+      "slot_start": 4740,
       "anchor": "【关键词】",
       "visual_event": "【视觉子事件】",
       "sound": "【音效】",
@@ -228,7 +195,7 @@
     },
     {
       "task_id": "A04",
-      "slot_start": 5850,
+      "slot_start": 5640,
       "anchor": "【关键词】",
       "visual_event": "【视觉子事件】",
       "sound": "【音效】",

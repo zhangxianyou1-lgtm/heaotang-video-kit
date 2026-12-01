@@ -1,0 +1,496 @@
+diff --git a/src/core.ts b/src/core.ts
+index 73108cb..e92db29 100644
+--- a/src/core.ts
++++ b/src/core.ts
+@@ -38,6 +38,7 @@ const trackPromptSchema = z.object({
+ export const shapes = {
+   status: {
+     detailed: z.boolean().default(true).describe("Reads username, plan, and remaining credits from Flow Music's Settings menu."),
++    models: z.boolean().optional(),
+   },
+   generate: {
+     project: z.string().optional().describe(`Subfolder name under ${OUTPUT_ROOT} when output_dir is not provided.`),
+@@ -103,7 +104,7 @@ const summarizeJob = (j: MusicJob) => ({
+ });
+ 
+ export interface MusicCore {
+-  status(args: { detailed: boolean }): Promise<unknown>;
++  status(args: { detailed: boolean; models?: boolean }): Promise<unknown>;
+   generate(args: z.infer<z.ZodObject<typeof shapes.generate>>): Promise<unknown>;
+   create(args: z.infer<z.ZodObject<typeof shapes.create>>): Promise<unknown>;
+   wait(args: { job_ids?: string[]; timeout_seconds: number }): Promise<unknown>;
+@@ -117,8 +118,8 @@ export interface MusicCore {
+ export class LocalMusicCore implements MusicCore {
+   private queue = new MusicJobQueue((job) => runMusicGeneration(job));
+ 
+-  async status({ detailed }: { detailed: boolean }) {
+-    const flow_music = await getMusicState(detailed && !this.queue.busy);
++  async status({ detailed, models }: { detailed: boolean; models?: boolean }) {
++    const flow_music = await getMusicState(detailed && !this.queue.busy, Boolean(models) && !this.queue.busy);
+     const jobs = this.queue.list();
+     return {
+       flow_music,
+diff --git a/src/flow-music.ts b/src/flow-music.ts
+index 47c9390..55538cf 100644
+--- a/src/flow-music.ts
++++ b/src/flow-music.ts
+@@ -1,8 +1,8 @@
+-import { closeSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, openSync, readSync, readdirSync, rmSync, statSync, unlinkSync } from "node:fs";
+-import { homedir, tmpdir } from "node:os";
++import { closeSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, openSync, readSync, readdirSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
++
+ import { basename, dirname, extname, join } from "node:path";
+-import type { Locator, Page } from "playwright-core";
+-import { FLOW_MUSIC_URL, HOME_DIR, getMusicPage } from "./chrome.js";
++import type { CDPSession, Locator, Page } from "playwright-core";
++import { FLOW_MUSIC_URL, getMusicPage } from "./chrome.js";
+ import { extractZip } from "./platform.js";
+ import type { AudioFormat, GeneratedTrackInfo, JobRunResult, MusicJob } from "./queue.js";
+ 
+@@ -11,6 +11,9 @@ export interface MusicState {
+   signedIn: boolean;
+   username?: string;
+   plan?: string;
++  account_mask?: string;
++  visible_models?: string[];
++  selected_model?: string;
+   credits_remaining?: number;
+   hint?: string;
+ }
+@@ -24,8 +27,8 @@ export interface LibraryTrack {
+ }
+ 
+ const GENERATION_TIMEOUT_MS = 5 * 60_000;
+-const DOWNLOAD_DIR = join(HOME_DIR, "downloads");
+-const SYSTEM_DOWNLOADS = join(homedir(), "Downloads");
++
++const GENERATE_BUTTON_NAME = /^Generate(?:\s+[\d,]+\s+credits?|\s*\([\d,]+\s+credits?\))?$/i;
+ 
+ const FORMAT_MENU_LABEL: Record<AudioFormat, string> = {
+   mp3: "MP3",
+@@ -53,37 +56,31 @@ function safeReaddir(dir: string): string[] {
+   }
+ }
+ 
+-function downloadsNow(): Set<string> {
+-  const seen = new Set<string>();
+-  for (const dir of [DOWNLOAD_DIR, SYSTEM_DOWNLOADS]) {
+-    for (const f of safeReaddir(dir)) seen.add(`${dir}/${f}`);
+-  }
+-  return seen;
++function downloadsNow(dir: string): Set<string> {
++  return new Set(safeReaddir(dir));
+ }
+ 
+-async function useOwnDownloadDir(page: Page): Promise<void> {
+-  mkdirSync(DOWNLOAD_DIR, { recursive: true });
+-  const cdp = await page.context().newCDPSession(page);
+-  await cdp
+-    .send("Browser.setDownloadBehavior", {
+-      behavior: "allowAndName",
+-      downloadPath: DOWNLOAD_DIR,
+-      eventsEnabled: true,
+-    })
+-    .catch(() => {});
++// Chrome resets its download directory when the DevTools session detaches.
++const downloadSessions = new WeakMap<Page, CDPSession>();
++export async function useOwnDownloadDir(page: Page, dir: string): Promise<void> {
++  mkdirSync(dir, { recursive: true });
++  let cdp = downloadSessions.get(page);
++  if (!cdp) {
++    cdp = await page.context().newCDPSession(page);
++    downloadSessions.set(page, cdp);
++  }
++  await cdp.send("Browser.setDownloadBehavior", { behavior: "allowAndName", downloadPath: dir, eventsEnabled: true });
+ }
+ 
+-async function waitForDownloadedFile(page: Page, before: Set<string>, timeoutMs: number): Promise<string> {
++async function waitForDownloadedFile(page: Page, dir: string, before: Set<string>, timeoutMs: number): Promise<string> {
+   const deadline = Date.now() + timeoutMs;
+   let stable: { path: string; size: number } | undefined;
+   while (Date.now() < deadline) {
+     await pause(page, 250);
+     const candidates: string[] = [];
+-    for (const dir of [DOWNLOAD_DIR, SYSTEM_DOWNLOADS]) {
+-      for (const f of safeReaddir(dir)) {
+-        if (before.has(`${dir}/${f}`) || f.endsWith(".crdownload") || f.endsWith(".tmp") || f.startsWith(".")) continue;
+-        candidates.push(join(dir, f));
+-      }
++    for (const f of safeReaddir(dir)) {
++      if (before.has(f) || f.endsWith(".crdownload") || f.endsWith(".tmp") || f.startsWith(".")) continue;
++      candidates.push(join(dir, f));
+     }
+     for (const filePath of candidates) {
+       const size = statSync(filePath).size;
+@@ -91,7 +88,7 @@ async function waitForDownloadedFile(page: Page, before: Set<string>, timeoutMs:
+       stable = { path: filePath, size };
+     }
+   }
+-  throw new Error("Flow Music triggered a download, but no completed file arrived in ~/.flow-music-mcp/downloads or ~/Downloads.");
++  throw new Error("Flow Music did not finish its download in " + dir);
+ }
+ 
+ function extensionOf(file: string, fallbackExt: string): string {
+@@ -169,7 +166,31 @@ async function ensureSignedIn(page: Page): Promise<boolean> {
+   return settingsBtn.isVisible({ timeout: 4000 }).catch(() => false);
+ }
+ 
+-async function readAccountInfo(page: Page): Promise<{ username?: string; plan?: string; credits_remaining?: number }> {
++export function parseCreditBalance(lines: string[]): number | undefined {
++  const candidates = lines.map((line) => line.trim()).filter((line) => /^[\d+-].*(?:credits?|积分)$/i.test(line));
++  if (candidates.length !== 1) return undefined;
++  const match = candidates[0].match(/^(0|[1-9]\d*|[1-9]\d{0,2}(?:,\d{3})+)(?:\s+credits?|\s*积分)$/i);
++  if (!match) return undefined;
++  const balance = Number(match[1].replace(/,/g, ""));
++  return Number.isSafeInteger(balance) ? balance : undefined;
++}
++
++export function checkGenerationQuote(labels: string[], maxCredits: number, balance: number): void {
++  const prices = new Set<number | undefined>();
++  for (const label of labels) {
++    const amount = label.trim().replace(/^generate\b\s*/i, "");
++    if (amount) prices.add(parseCreditBalance([amount.replace(/^\(([^()]*)\)$/, "$1")]));
++  }
++  const [price] = prices;
++  if (prices.size !== 1 || price === undefined) {
++    throw new Error("The Generate button does not show a single, clear price. Generation was not submitted.");
++  }
++  if (price > maxCredits || price > balance) {
++    throw new Error(`Generation costs ${price} credits, with a limit of ${maxCredits} and a balance of ${balance}. Generation was not submitted.`);
++  }
++}
++
++async function readAccountInfo(page: Page): Promise<Pick<MusicState, "username" | "plan" | "account_mask" | "credits_remaining">> {
+   await dismissOverlays(page);
+   const settingsBtn = page.getByRole("button", { name: "Settings menu" });
+   if (!(await settingsBtn.isVisible({ timeout: 4000 }).catch(() => false))) return {};
+@@ -183,18 +204,34 @@ async function readAccountInfo(page: Page): Promise<{ username?: string; plan?:
+       .split(/\n+/)
+       .map((l) => l.trim())
+       .filter(Boolean);
+-    const creditsMatch = text.match(/([\d,]+)\s+credits/i);
+-    const credits_remaining = creditsMatch ? Number(creditsMatch[1].replace(/,/g, "")) : undefined;
++    const credits_remaining = parseCreditBalance(lines);
+     const username = lines[0];
+     const plan = lines[1] && !/theme|account|credits/i.test(lines[1]) ? lines[1] : undefined;
+-    return { username, plan, credits_remaining };
++    const emails = [...new Set(lines.filter(s => /^[^\s@]+@[a-z0-9.-]+\.[a-z]+$/i.test(s)))];
++    const [local, domain] = emails.length === 1 ? emails[0].split("@") : [];
++    return { username, plan, credits_remaining, account_mask: domain ? local.slice(0, 2) + "***@" + domain.toLowerCase() : undefined };
+   } finally {
+     await page.keyboard.press("Escape").catch(() => {});
+     await pause(page, 250);
+   }
+ }
+ 
+-export async function getMusicState(detailed = false): Promise<MusicState> {
++async function readSettingsMask(page: Page): Promise<string | undefined> {
++  // The menu may show only a stage name. Account settings displays the signed-in email.
++  const tab = await page.context().newPage();
++  try {
++    await tab.goto(new URL("/settings", FLOW_MUSIC_URL).href, { waitUntil: "domcontentloaded", timeout: 15_000 });
++    const main = tab.getByRole("main");
++    await main.getByText(/^[A-Z0-9_.+%-]+@[A-Z0-9.-]+\.[A-Z]+$/i).first().waitFor({ state: "visible", timeout: 5000 });
++    return await main.evaluate(el => {
++      const emails = [...new Set(((el as HTMLElement).innerText.match(/[A-Z0-9_.+%-]+@[A-Z0-9.-]+\.[A-Z]+/gi) ?? []).map(s => s.toLowerCase()))];
++      if (emails.length !== 1) return undefined;
++      return emails[0].slice(0, 2) + "***@" + emails[0].split("@")[1];
++    });
++  } finally { await tab.close(); }
++}
++
++export async function getMusicState(detailed = false, models = false): Promise<MusicState> {
+   const page = await getMusicPage();
+   const signedIn = await ensureSignedIn(page);
+   const state: MusicState = { url: page.url(), signedIn };
+@@ -205,6 +242,8 @@ export async function getMusicState(detailed = false): Promise<MusicState> {
+   if (detailed) {
+     const info = await readAccountInfo(page).catch(() => ({}));
+     Object.assign(state, info);
++    if (!state.account_mask) state.account_mask = await readSettingsMask(page).catch(() => undefined);
++    if (models) Object.assign(state, await inspectMusicModels(page).catch(() => ({})));
+   }
+   return state;
+ }
+@@ -263,11 +302,9 @@ async function openMySongs(page: Page): Promise<void> {
+   } else {
+     await page.reload({ waitUntil: "domcontentloaded" });
+   }
+-  await page
+-    .locator("button[aria-label^='More options for ']")
+-    .first()
+-    .waitFor({ state: "visible", timeout: 10_000 })
+-    .catch(() => {});
++  const rows = page.locator("button[aria-label^='More options for ']:visible");
++  const empty = page.getByText("No songs yet", { exact: true });
++  await rows.or(empty).first().waitFor({ state: "visible", timeout: 15_000 });
+   await pause(page, 600);
+ }
+ 
+@@ -296,29 +333,34 @@ async function downloadRowByUuid(
+   outputDir: string,
+   fileStem: string,
+   format: AudioFormat,
++  archiveOnly = false,
+ ): Promise<string[]> {
+   await dismissOverlays(page);
+-  await useOwnDownloadDir(page);
++  const dir = join(outputDir, ".flow-downloads");
++  await useOwnDownloadDir(page, dir);
+ 
+-  const rowBtn = page
++  const row = page
+     .locator("div")
+     .filter({ has: page.locator(`a[href="/song/${track.id}"]`) })
+     .filter({ has: page.locator("button[aria-label^='More options for ']") })
+-    .last()
+-    .locator("button[aria-label^='More options for ']")
+-    .first();
++    .last();
++  const rowBtn = row.locator("button[aria-label^='More options for ']");
+ 
+   await rowBtn.waitFor({ state: "visible", timeout: 10_000 });
++  const links = await row.locator("a[href^='/song/']").evaluateAll(els => [...new Set(els.map(el => el.getAttribute("href")))]);
++  if (links.length !== 1 || links[0] !== `/song/${track.id}`) {
++    throw new Error("Unable to uniquely identify the requested song row for download.");
++  }
+   await rowBtn.scrollIntoViewIfNeeded();
+ 
+   const targetLabel = FORMAT_MENU_LABEL[format];
+   const fallbackExt = FORMAT_EXT[format];
+ 
+   let lastError: unknown;
+-  for (let attempt = 0; attempt < 3; attempt++) {
++  for (let attempt = 0; attempt < (format === "stems" ? 1 : 3); attempt++) {
+     try {
+       await dismissOverlays(page);
+-      const before = downloadsNow();
++      const before = downloadsNow(dir);
+ 
+       await rowBtn.click({ timeout: 5000 });
+       const dlItem = page.getByRole("menuitem", { name: /^Download$/i }).first();
+@@ -349,13 +391,25 @@ async function downloadRowByUuid(
+         await formatItem.click({ timeout: 5000 });
+       }
+ 
+-      const arrived = await waitForDownloadedFile(page, before, 90_000);
++      if (archiveOnly) {
++        await pause(page,900);
++        const dialog=page.locator('[role="dialog"]:visible').last();
++        const dialogText=await dialog.isVisible() ? await dialog.innerText() : null;
++        writeFileSync(join(outputDir,"get-stems-ui.json"), JSON.stringify({song_id:track.id,menu:targetLabel,dialog:dialogText}));
++      }
++      const arrived = await waitForDownloadedFile(page, dir, before, format === "stems" ? 300_000 : 90_000);
+       const ext = extensionOf(arrived, fallbackExt);
+       mkdirSync(outputDir, { recursive: true });
+ 
++      if (archiveOnly) {
++        if (ext !== ".zip") throw new Error("Get stems did not deliver a ZIP archive");
++        const dest = uniquePath(outputDir,track.id+"-official-stems",ext);
++        moveFileSafe(arrived,dest);
++        return [dest];
++      }
+       if (format === "stems" && ext === ".zip") {
+         const stemsDir = join(outputDir, `${fileStem.replace(/[^\w.-]+/g, "_")}_stems`);
+-        const tmp = mkdtempSync(join(tmpdir(), "flow-music-stems-"));
++        const tmp = mkdtempSync(join(dir, "stems-"));
+         try {
+           const extracted = extractZip(arrived, tmp);
+           const outFiles: string[] = [];
+@@ -386,6 +440,15 @@ async function downloadRowByUuid(
+   throw lastError instanceof Error ? lastError : new Error(String(lastError));
+ }
+ 
++export async function downloadSongStemArchive(songId: string, outputDir: string): Promise<string[]> {
++  const page = await getMusicPage();
++  if (!await ensureSignedIn(page)) throw new Error("Flow Music sign-in required");
++  await openMySongs(page);
++  const track = (await extractMySongsRows(page)).find(t => t.id === songId);
++  if (!track) throw new Error("The original song ID is not in My Songs: "+songId);
++  return downloadRowByUuid(page, track, outputDir, songId, "stems", true);
++}
++
+ export async function downloadTracks(
+   queries: string[],
+   outputDir: string,
+@@ -426,7 +489,7 @@ export async function downloadTracks(
+ }
+ 
+ async function openComposePanel(page: Page): Promise<Locator> {
+-  const composePanel = page.locator("[data-panel]").filter({ has: page.getByRole("button", { name: "Generate", exact: true }) }).first();
++  const composePanel = page.locator("[data-panel]").filter({ has: page.getByRole("button", { name: GENERATE_BUTTON_NAME }) }).first();
+   const isOpen = async () => {
+     if (!(await composePanel.isVisible().catch(() => false))) return false;
+     const box = await composePanel.boundingBox().catch(() => null);
+@@ -456,6 +519,37 @@ async function setSwitch(sw: Locator, target: boolean): Promise<void> {
+   }
+ }
+ 
++async function inspectMusicModels(page: Page): Promise<Pick<MusicState, "selected_model" | "visible_models">> {
++  if (/^\/session(?:\/|$)/.test(new URL(page.url()).pathname)) return readComposerModels(page);
++  const tab = await page.context().newPage();
++  try {
++    await tab.goto(new URL("/session", FLOW_MUSIC_URL).href, { waitUntil: "domcontentloaded", timeout: 15_000 });
++    return await readComposerModels(tab);
++  } finally { await tab.close(); }
++}
++
++async function readComposerModels(page: Page): Promise<Pick<MusicState, "selected_model" | "visible_models">> {
++  const panel = await openComposePanel(page);
++  const advanced = panel.getByRole("switch", { name: "Toggle advanced sound mode" });
++  if (!(await advanced.isVisible())) return {};
++  const wasOn = (await advanced.getAttribute("aria-checked")) === "true";
++  try {
++    if (!wasOn) await setSwitch(advanced, true);
++    const button = panel.locator("button").filter({ hasText: /Lyria/i }).first();
++    const selected_model = (await button.innerText({ timeout: 3000 })).trim();
++    await button.click({ timeout: 3000 });
++    const options = page.locator('[role="menuitem"]:visible, [role="menuitemradio"]:visible, [role="option"]:visible')
++      .filter({ hasText: /Lyria/i }).filter({ visible: true });
++    await options.first().waitFor({ timeout: 3000 });
++    const visible_models = await options.evaluateAll(els => els.filter(el => el.getAttribute("aria-disabled") !== "true" && !el.hasAttribute("disabled"))
++      .map(el => (el as HTMLElement).innerText.split(/\r?\n/).find(line => /Lyria/i.test(line))?.trim()).filter((s): s is string => !!s));
++    return { selected_model, visible_models: [...new Set(visible_models)] };
++  } finally {
++    await page.keyboard.press("Escape").catch(() => {});
++    if (!wasOn) await setSwitch(advanced, false);
++  }
++}
++
+ async function fillComposeForm(page: Page, panel: Locator, job: MusicJob): Promise<void> {
+   const { prompt, lyrics, instrumental, title, bpm, length, seed, model } = job.params;
+ 
+@@ -464,6 +558,7 @@ async function fillComposeForm(page: Page, panel: Locator, job: MusicJob): Promi
+   const lyricsBox = panel.getByRole("textbox", { name: "Lyrics" });
+   if (instrumental) {
+     await setSwitch(instSwitch, true);
++    if ((await instSwitch.getAttribute("aria-checked")) !== "true") throw new Error("Flow Music did not enable instrumental mode.");
+   } else {
+     await setSwitch(instSwitch, false);
+     if (await lyricsBox.isVisible().catch(() => false)) {
+@@ -495,7 +590,8 @@ async function fillComposeForm(page: Page, panel: Locator, job: MusicJob): Promi
+ 
+     if (model) {
+       const modelBtn = panel.locator("button").filter({ hasText: /Lyria/i }).first();
+-      if (await modelBtn.isVisible().catch(() => false)) {
++      await modelBtn.waitFor({ state: "visible", timeout: 4000 });
++      {
+         const currentModel = (await modelBtn.innerText()).trim();
+         if (!currentModel.includes(model)) {
+           await modelBtn.click();
+@@ -506,6 +602,7 @@ async function fillComposeForm(page: Page, panel: Locator, job: MusicJob): Promi
+           await option.waitFor({ state: "visible", timeout: 4000 });
+           await option.click();
+           await pause(page, 300);
++          if (!(await modelBtn.innerText()).includes(model)) throw new Error("Requested music model was not selected: " + model);
+         }
+       }
+     }
+@@ -575,13 +672,19 @@ export async function runMusicGeneration(job: MusicJob): Promise<JobRunResult> {
+ 
+   const beforeAccount = await readAccountInfo(page);
+   const creditsBefore = beforeAccount.credits_remaining;
+-  if (creditsBefore !== undefined && creditsBefore <= 0) {
++  if (creditsBefore === undefined) {
++    throw new Error("Cannot read the Flow Music credit balance. Generation was not submitted.");
++  }
++  if (creditsBefore <= 0) {
+     throw new Error("Insufficient credits: Flow Music reports 0 credits remaining.");
+   }
+ 
+   // Capture existing track IDs before triggering a new generation so new outputs are unambiguously matched.
+   await openMySongs(page);
+   const beforeTracks = await extractMySongsRows(page);
++  if (!beforeTracks.length && !(await page.getByText("No songs yet", { exact: true }).isVisible())) {
++    throw new Error("Could not read the existing song IDs. No generation was submitted.");
++  }
+   const beforeIds = new Set(beforeTracks.map((t) => t.id));
+ 
+   // Start a clean session and fill Compose
+@@ -590,11 +693,23 @@ export async function runMusicGeneration(job: MusicJob): Promise<JobRunResult> {
+   const panel = await openComposePanel(page);
+   await fillComposeForm(page, panel, job);
+ 
+-  const generateBtn = panel.getByRole("button", { name: "Generate", exact: true });
++  const generateBtn = panel.getByRole("button", { name: GENERATE_BUTTON_NAME });
+   await generateBtn.waitFor({ state: "visible", timeout: 5000 });
+   if (await generateBtn.isDisabled()) {
+     throw new Error("Generate button is disabled; check that the prompt is valid.");
+   }
++  if (job.params.max_credits !== undefined) {
++    const labels = [await generateBtn.innerText(), (await generateBtn.getAttribute("aria-label")) ?? ""];
++    checkGenerationQuote(labels, job.params.max_credits, creditsBefore);
++  }
++  const composerModel = job.params.model ? (await panel.locator("button").filter({hasText:/Lyria/i}).first().innerText()).trim() : null;
++  const instrumentalSelected = (await panel.getByRole("switch",{name:"Toggle instrumental mode"}).getAttribute("aria-checked")) === "true";
++  if (job.params.model && !composerModel?.includes(job.params.model) || instrumentalSelected !== job.params.instrumental) {
++    throw new Error("Composer options did not match the requested model/instrumental selection. No track was submitted.");
++  }
++  const evidence = {job_id:job.id, selected_model:composerModel, instrumental:instrumentalSelected, button:await generateBtn.innerText()};
++  const provenancePath = join(job.params.output_dir, `flow-music-${job.id}.json`);
++  writeFileSync(provenancePath, JSON.stringify(evidence));
+   await generateBtn.click();
+ 
+   // Wait for new tracks to appear and settle in the session
+@@ -645,6 +760,7 @@ export async function runMusicGeneration(job: MusicJob): Promise<JobRunResult> {
+   }
+ 
+   const toDownload = job.params.download_all_takes ? resolvedTracks : resolvedTracks.slice(0, 1);
++  writeFileSync(provenancePath, JSON.stringify({...evidence, songs:toDownload.map(t => ({id:t.id,title:t.title}))}));
+   const downloadedTracks: GeneratedTrackInfo[] = [];
+   const allFiles: string[] = [];
+ 
+@@ -664,9 +780,9 @@ export async function runMusicGeneration(job: MusicJob): Promise<JobRunResult> {
+   }
+ 
+   const afterAccount = await readAccountInfo(page).catch(() => ({ credits_remaining: undefined }));
++  writeFileSync(provenancePath, JSON.stringify({...evidence, songs:downloadedTracks}, null, 2));
+   const creditsAfter = afterAccount.credits_remaining;
+-  const creditsSpent =
+-    creditsBefore !== undefined && creditsAfter !== undefined ? Math.max(0, creditsBefore - creditsAfter) : undefined;
++  const creditsSpent = creditsAfter !== undefined ? Math.max(0, creditsBefore - creditsAfter) : undefined;
+ 
+   return {
+     files: allFiles,
+diff --git a/src/test/mcp.test.ts b/src/test/mcp.test.ts
+index 5a46ecd..f79b9be 100644
+--- a/src/test/mcp.test.ts
++++ b/src/test/mcp.test.ts
+@@ -6,7 +6,7 @@ import test from "node:test";
+ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+ import { OUTPUT_ROOT, resolveOutputDir } from "../core.js";
+-import { slugify } from "../flow-music.js";
++import { checkGenerationQuote, parseCreditBalance, slugify } from "../flow-music.js";
+ import { MusicJobQueue } from "../queue.js";
+ 
+ test("resolveOutputDir supports absolute output_dir and project subfolders", () => {
+@@ -21,6 +21,28 @@ test("slugify creates clean cross-platform filenames", () => {
+   assert.equal(slugify("   "), "track");
+ });
+ 
++test("reads only one complete and unambiguous integer credit balance", () => {
++  assert.equal(parseCreditBalance(["Account", "30,000 credits", "Buy more credits"]), 30000);
++  assert.equal(parseCreditBalance(["30000积分"]), 30000);
++  assert.equal(parseCreditBalance(["0 credits"]), 0);
++  assert.equal(parseCreditBalance(["1 credit"]), 1);
++  assert.equal(parseCreditBalance(["500 credits", "25 credits"]), undefined);
++  assert.equal(parseCreditBalance(["500 credits", "0.5 credits"]), undefined);
++  for (const line of ["12,345.67 credits", "0.5 credits", "1 23 credits", "3,00 credits", "Buy 25 credits", "9007199254740993 credits"]) {
++    assert.equal(parseCreditBalance([line]), undefined, line);
++  }
++});
++
++test("a capped generation requires one visible or labelled price within both limits", () => {
++  assert.doesNotThrow(() => checkGenerationQuote(["Generate", "Generate (5 credits)"], 5, 5));
++  assert.doesNotThrow(() => checkGenerationQuote(["Generate\n5 credits", "Generate (5 credits)"], 6, 5));
++  for (const labels of [["Generate"], ["Generate (0.5 credits)"], ["30 credits remaining"], ["Generate 5 credits", "Generate 6 credits"]]) {
++    assert.throws(() => checkGenerationQuote(labels, 10, 10), /not submitted/);
++  }
++  assert.throws(() => checkGenerationQuote(["Generate 5 credits"], 4, 10), /not submitted/);
++  assert.throws(() => checkGenerationQuote(["Generate 5 credits"], 10, 4), /not submitted/);
++});
++
+ test("MusicJobQueue stops remaining batch items when max_total_credits cap is reached", async () => {
+   let runs = 0;
+   const queue = new MusicJobQueue(async () => {

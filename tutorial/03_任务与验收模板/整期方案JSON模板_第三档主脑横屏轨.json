@@ -1,0 +1,98 @@
+{
+  "is_template": true,
+  "title": "【填写本期标题（第三档幕后主脑不出镜轨：《AI祛魅与造物指南》1:45-4:30），正式方案删除 is_template】",
+  "track": "mastermind_desk",
+  "aspect_ratio": "16:9",
+  "total_frames": 5400,
+  "timing_basis": "estimated",
+  "zero_cliff_ending": {
+    "badge_overlay_last_sec": 1.2,
+    "tail_cut_within_sec": 0.8,
+    "note": "主脑不出镜原声口播（P=0%），优先原生16:9或4:3横屏；末句最后1.2秒叠角标零断崖收刀"
+  },
+  "slots": [
+    {
+      "start_frame": 0,
+      "end_frame": 180,
+      "mode": "R",
+      "task_id": "R_open_terminal",
+      "quote": "【00:00-00:06 反共识暴论或刺破85%人认知盲区的第一刀（带百人并发等精准防杠限定词）】",
+      "action": "局部放大200%-300%真实项目控制台/终端或真实账单状态，零蚂蚁小字"
+    },
+    {
+      "start_frame": 180,
+      "end_frame": 480,
+      "mode": "A",
+      "task_id": "A01_whiteboard",
+      "quote": "【00:06-00:16 生活/建房大白话比方＋闪现本期真实项目底牌挂A环】",
+      "action": "极简高反差白板/Excalidraw架构分工逻辑图（无真人小窗）"
+    },
+    {
+      "start_frame": 480,
+      "end_frame": 2100,
+      "mode": "R",
+      "task_id": "R01_live_project",
+      "quote": "【00:16直切真机控制台/20+真实收钱小项目切片（How I 第一人称踩坑复盘＋0:30二次悬念桩）】",
+      "action": "真实电脑桌面/API额度锁/本地规矩说明书/19.9元云服务器实机录屏"
+    },
+    {
+      "start_frame": 2100,
+      "end_frame": 3600,
+      "mode": "A",
+      "task_id": "A02_architecture",
+      "quote": "【中段双环交错：拆穿90%人死在20分错觉后，亮出多模型防屎山通关契约】",
+      "action": "高反差架构边界对比框图与数据流推演（吸引高收藏）"
+    },
+    {
+      "start_frame": 3600,
+      "end_frame": 4800,
+      "mode": "R",
+      "task_id": "R02_verify",
+      "quote": "【真机跑通验证与适用边界（明确什么时候好使、两三人记账何时直接用免费多维表）】",
+      "action": "实机验证闭环录屏"
+    },
+    {
+      "start_frame": 4800,
+      "end_frame": 5400,
+      "mode": "A",
+      "task_id": "A03_closing",
+      "quote": "【末段收刀判断：最后1.2秒角落叠品牌微角标，话音落0.8秒内直接切停】",
+      "action": "极简结论视觉锤定格收刀（Zero-Cliff Ending）"
+    }
+  ],
+  "sfx_events": [
+    {
+      "task_id": "A01_whiteboard",
+      "slot_start": 180,
+      "anchor": "【关键词】",
+      "visual_event": "【框图落位】",
+      "sound": "【音效】",
+      "alignment_status": "pending_word_alignment",
+      "local_frame": null,
+      "global_frame": null,
+      "sample_48k": null
+    },
+    {
+      "task_id": "A02_architecture",
+      "slot_start": 2100,
+      "anchor": "【关键词】",
+      "visual_event": "【边界切换】",
+      "sound": "【音效】",
+      "alignment_status": "pending_word_alignment",
+      "local_frame": null,
+      "global_frame": null,
+      "sample_48k": null
+    },
+    {
+      "task_id": "A03_closing",
+      "slot_start": 4800,
+      "anchor": "【关键词】",
+      "visual_event": "【收刀定格】",
+      "sound": "【音效】",
+      "alignment_status": "pending_word_alignment",
+      "local_frame": null,
+      "global_frame": null,
+      "sample_48k": null
+    }
+  ]
+}

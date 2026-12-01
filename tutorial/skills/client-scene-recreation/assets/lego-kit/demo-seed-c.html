@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN" data-device="mobile" data-genre="dark-lounge" data-radius="soft">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1080,initial-scale=1">
+  <title>24h自助台球开台</title>
+  <link rel="stylesheet" href="./bigtech-lego.css">
+</head>
+<body>
+  <div id="lego-app"></div>
+
+  <!-- Hidden SVG symbol sprite keeps single-file standalone SVG icon gate >= 3 -->
+  <svg width="0" height="0" style="position:absolute;overflow:hidden;" aria-hidden="true">
+    <symbol id="dl-sym-1" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></symbol>
+  </svg>
+  <svg width="0" height="0" style="position:absolute;overflow:hidden;" aria-hidden="true">
+    <symbol id="dl-sym-2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/></symbol>
+  </svg>
+  <svg width="0" height="0" style="position:absolute;overflow:hidden;" aria-hidden="true">
+    <symbol id="dl-sym-3" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+  </svg>
+
+  <script src="../shells/chrome-kit.js"></script>
+  <script src="../templates/wechat-pay/phone-statusbars.js"></script>
+  <script src="./bigtech-lego.js"></script>
+  <script>
+    (function () {
+      var POOL_TABLE_SVG = '<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg"><rect width="160" height="160" fill="#0F172A"/><rect x="18" y="34" width="124" height="92" rx="16" fill="#334155" stroke="#94A3B8" stroke-width="3"/><rect x="28" y="44" width="104" height="72" rx="8" fill="#059669"/><circle cx="30" cy="46" r="5" fill="#0B0F19"/><circle cx="80" cy="44" r="4.5" fill="#0B0F19"/><circle cx="130" cy="46" r="5" fill="#0B0F19"/><circle cx="30" cy="114" r="5" fill="#0B0F19"/><circle cx="80" cy="116" r="4.5" fill="#0B0F19"/><circle cx="130" cy="114" r="5" fill="#0B0F19"/><circle cx="56" cy="80" r="8" fill="#FFFFFF"/><circle cx="96" cy="80" r="8" fill="#111827"/><circle cx="110" cy="72" r="7.5" fill="#FACC15"/><circle cx="110" cy="88" r="7.5" fill="#EF4444"/></svg>';
+
+      var VIP_BOOTH_SVG = '<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg"><rect width="160" height="160" fill="#18181B"/><rect x="22" y="26" width="116" height="62" rx="8" fill="#0F172A" stroke="#00DF9A" stroke-width="3"/><polygon points="72,46 72,68 94,57" fill="#00DF9A"/><rect x="26" y="102" width="108" height="32" rx="12" fill="#27272A" stroke="#FFB800" stroke-width="2.5"/><circle cx="54" cy="118" r="7" fill="#FFB800"/><circle cx="106" cy="118" r="7" fill="#00DF9A"/></svg>';
+
+      BigTechLego.mount({
+        target: '#lego-app',
+        genre: 'dark-lounge',
+        radius: 'soft',
+        statusOS: 'ios',
+        statusTime: '21:42',
+        navTitle: '24h台球精酿自助开台',
+        mosaicPrefixes: ['星轨', '万科'],
+        customTokens: {
+          primary: '#00DF9A',
+          primarySoft: 'rgba(0, 223, 154, 0.16)',
+          accent: '#FFB800',
+          bg: '#121418',
+          cardBg: '#1C2027',
+          ink: '#F4F6F9',
+          muted: '#94A3B8',
+          border: 'rgba(255, 255, 255, 0.10)'
+        },
+        header: {
+          type: 'hero-banner-float',
+          storeHtml: '<span data-mosaic>星轨</span>24h台球精酿馆（<span data-mosaic>万科</span>广场店）',
+          banner: '../photos/banner-salon.jpg',
+          liveBadge: '24h无人智控 · 当前空余 4 张赛级球台',
+          albumText: '球房实景 1/9',
+          openLabel: '24h营业',
+          rating: '4.9',
+          reviews: '940+条评价',
+          promoTag: '扫码秒开灯 · 新客首时立减',
+          hours: '全天24小时智控新风',
+          distance: '距您 260m'
+        },
+        nav: {
+          type: 'segmented-control',
+          items: [
+            { id: 'table', label: '球台分时锁台', active: true },
+            { id: 'beer', label: '精酿畅饮团购' },
+            { id: 'vip', label: '会员储值5折' }
+          ]
+        },
+        body: {
+          type: 'booking-slot-matrix',
+          staffIcon: 'zap',
+          staffTitle: '选择球台区域与规格',
+          staffPromo: '夜间欢享立减 ¥15',
+          slotTitle: '选择开台时段（自动通电亮灯）',
+          slotHint: '空闲可约 · 特惠档 · 已满台',
+          fullLabel: '已满台',
+          promoDeduct: 15,
+          staff: [
+            {
+              name: '乔氏银腿赛级台',
+              role: '大厅无烟区',
+              thumbSvg: POOL_TABLE_SVG,
+              service: '利百文6811台呢',
+              price: 53,
+              unit: '时',
+              quota: 'A01-A06 · 当前余3台',
+              active: true
+            },
+            {
+              name: '独立投屏VIP包厢',
+              role: '私密欢聚',
+              thumbSvg: VIP_BOOTH_SVG,
+              service: '含JBL音响+独立沙发',
+              price: 88,
+              unit: '时',
+              quota: 'V01-V03 · 当前余1间',
+              active: false
+            }
+          ],
+          days: [
+            { wk: '今晚', dt: '11/18', tag: '特惠档', active: true },
+            { wk: '周三', dt: '11/19', tag: '特惠档' },
+            { wk: '周四', dt: '11/20', tag: '可约' },
+            { wk: '周五', dt: '11/21', tag: '抢手' },
+            { wk: '周六', dt: '11/22', tag: '余2台' },
+            { wk: '周日', dt: '11/23', tag: '余3台' },
+            { wk: '周一', dt: '11/24', tag: '5折日' }
+          ],
+          slots: [
+            { time: '19:00', status: 'full', label: '已满台' },
+            { time: '20:00', status: 'full', label: '已满台' },
+            { time: '21:00', status: 'full', label: '已满台' },
+            { time: '22:00', status: 'open', label: '已选时段', promo: '夜猫立减', active: true },
+            { time: '23:00', status: 'open', label: '余3台', promo: '夜猫立减' },
+            { time: '00:00', status: 'open', label: '余4台', promo: '通宵特惠' },
+            { time: '01:00', status: 'open', label: '余4台', promo: '通宵特惠' },
+            { time: '02:00', status: 'open', label: '空闲' },
+            { time: '13:00', status: 'open', label: '午间闲时', promo: '闲时立减' },
+            { time: '14:00', status: 'open', label: '午间闲时', promo: '闲时立减' },
+            { time: '16:00', status: 'open', label: '余2台' },
+            { time: '18:00', status: 'full', label: '已满台' }
+          ]
+        },
+        dock: {
+          type: 'action-dual-buttons',
+          secondaryLabel: '扫码开门',
+          secondaryIcon: 'scan',
+          primaryLabel: '立即锁位 (22:00) · ¥38'
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="zh-CN" data-device="mobile">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拍单宝 AI拍照识单入库小程序</title>
+<style>
+  :root {
+    --tech-blue: #2563EB;
+    --tech-blue-dark: #1D4ED8;
+    --tech-blue-soft: #EFF6FF;
+    --cam-bg: #0B1120;
+    --ocr-green: #22C55E;
+    --ink: #0F172A;
+    --ink-sub: #475569;
+    --ink-muted: #64748B;
+    --line: #E2E8F0;
+    --amber-bg: #FEF3C7;
+    --amber-border: #F59E0B;
+    --amber-text: #B45309;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: var(--cam-bg);
+    color: var(--ink);
+    font-family: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", -apple-system, sans-serif;
+    font-size: 26px;
+    line-height: 1.36;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  a { text-decoration: none; color: inherit; }
+  button, input { font-family: inherit; cursor: none; }
+
+  /* Top 44% Dark Camera Viewport (0..845px) */
+  .camera-stage {
+    height: 845px;
+    background-color: #0B1120;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .viewfinder-wrap {
+    flex: 1;
+    margin: 6px 32px 24px;
+    border-radius: 28px;
+    background: #111827;
+    border: 1.5px solid rgba(148, 163, 184, 0.24);
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 16px 36px rgba(0, 0, 0, 0.42);
+  }
+  .slip-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: contrast(1.03) brightness(0.98);
+  }
+  .slip-vignette {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(11, 17, 32, 0.40) 0%, rgba(11, 17, 32, 0.0) 22%, rgba(11, 17, 32, 0.0) 80%, rgba(11, 17, 32, 0.36) 100%);
+    pointer-events: none;
+  }
+
+  /* Camera Top Floating Bar */
+  .cam-top-hud {
+    position: absolute;
+    top: 20px;
+    left: 22px;
+    right: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 5;
+  }
+  .ocr-accuracy-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.84);
+    border: 1.5px solid rgba(34, 197, 94, 0.55);
+    color: #F8FAFC;
+    font-size: 24px;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  }
+  .ocr-dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--ocr-green);
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25);
+  }
+  .cam-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .cam-chip-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(15, 23, 42, 0.76);
+    color: #F1F5F9;
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  /* Crisp Green OCR Detection Corner Brackets */
+  .ocr-frame-box {
+    position: absolute;
+    left: 118px;
+    right: 118px;
+    top: 40px;
+    bottom: 18px;
+    border: 1.5px dashed rgba(34, 197, 94, 0.48);
+    border-radius: 14px;
+    pointer-events: none;
+  }
+  .corner {
+    position: absolute;
+    width: 36px;
+    height: 36px;
+    border-color: #22C55E;
+    border-style: solid;
+  }
+  .corner.tl { top: -3px; left: -3px; border-width: 5px 0 0 5px; border-top-left-radius: 12px; }
+  .corner.tr { top: -3px; right: -3px; border-width: 5px 5px 0 0; border-top-right-radius: 12px; }
+  .corner.bl { bottom: -3px; left: -3px; border-width: 0 0 5px 5px; border-bottom-left-radius: 12px; }
+  .corner.br { bottom: -3px; right: -3px; border-width: 0 5px 5px 0; border-bottom-right-radius: 12px; }
+
+  .scan-beam {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: 256px;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(34,197,94,0) 0%, rgba(34,197,94,0.85) 50%, rgba(34,197,94,0) 100%);
+    box-shadow: 0 0 14px rgba(34, 197, 94, 0.65);
+  }
+
+  /* Exact Row-Aligned OCR Highlights & Right-Margin Callout Pills */
+  .ocr-box {
+    position: absolute;
+    left: 170px;
+    width: 674px;
+    height: 44px;
+    border-bottom: 2px dashed rgba(34, 197, 94, 0.78);
+    background: rgba(34, 197, 94, 0.05);
+    border-radius: 6px;
+    pointer-events: none;
+  }
+  .ocr-box::before {
+    content: "";
+    position: absolute;
+    left: -16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #22C55E;
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25);
+  }
+  .ocr-tag {
+    position: absolute;
+    left: 680px;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 4px 11px;
+    border-radius: 8px;
+    background: rgba(6, 78, 59, 0.92);
+    border: 1px solid rgba(52, 211, 153, 0.70);
+    color: #ECFDF5;
+    font-size: 20px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+  }
+  .ocr-box.uncertain {
+    border-bottom-color: #F59E0B;
+    background: rgba(245, 158, 11, 0.08);
+  }
+  .ocr-box.uncertain::before {
+    background: #F59E0B;
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.28);
+  }
+  .ocr-box.uncertain .ocr-tag {
+    background: rgba(146, 64, 14, 0.96);
+    border-color: #FBBF24;
+    color: #FEF3C7;
+  }
+  /* Dedicated Crisp Frame Around Handwritten "61.50" Without Obscuring Digits */
+  .ocr-price-focus {
+    position: absolute;
+    left: 616px;
+    top: 344px;
+    width: 94px;
+    height: 40px;
+    border: 2.5px solid #F59E0B;
+    background: rgba(245, 158, 11, 0.12);
+    border-radius: 8px;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.20);
+    pointer-events: none;
+    transition: all 0.18s ease;
+  }
+  .ocr-price-focus.confirmed {
+    border-color: #22C55E;
+    background: rgba(34, 197, 94, 0.10);
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+  }
+
+  /* Bottom 56% White Rounded-Top Bottom-Sheet Drawer (845..1920px = 1075px) */
+  .ocr-drawer {
+    position: relative;
+    height: 1075px;
+    background-color: #FFFFFF;
+    border-radius: 36px 36px 0 0;
+    box-shadow: 0 -16px 44px rgba(2, 6, 23, 0.45);
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+  }
+  .drawer-handle {
+    width: 78px;
+    height: 8px;
+    border-radius: 999px;
+    background: #CBD5E1;
+    margin: 14px auto 10px;
+    flex-shrink: 0;
+  }
+  .drawer-header {
+    padding: 4px 32px 16px;
+    background-color: #FFFFFF;
+    border-bottom: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+  .drawer-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .drawer-title {
+    font-size: 33px;
+    font-weight: 700;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .ai-match-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 10px;
+    background: var(--tech-blue-soft);
+    color: var(--tech-blue);
+    font-size: 22px;
+    font-weight: 600;
+  }
+  .supplier-row {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #FFFFFF;
+  }
+  .supplier-text {
+    font-size: 25px;
+    font-weight: 600;
+    color: #334155;
+    background-color: #FFFFFF;
+  }
+  .verify-hint-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 21px;
+    font-weight: 600;
+    background: var(--amber-bg);
+    color: var(--amber-text);
+    border: 1px solid #FDE68A;
+  }
+  .verify-hint-pill.all-ok {
+    background: #DCFCE7;
+    color: #15803D;
+    border-color: #BBF7D0;
+  }
+
+  /* Table Column Header */
+  .sku-col-head {
+    height: 50px;
+    padding: 0 32px;
+    background: #F8FAFC;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr 136px 244px 136px;
+    align-items: center;
+    gap: 12px;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+  .sku-col-head span:nth-child(2),
+  .sku-col-head span:nth-child(3) { text-align: center; }
+  .sku-col-head span:nth-child(4) { text-align: right; }
+
+  /* 5 Parsed Editable SKU Rows */
+  .sku-list {
+    padding: 12px 28px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    flex: 1;
+    overflow: hidden;
+  }
+  .sku-row {
+    height: 120px;
+    padding: 0 16px;
+    border-radius: 20px;
+    background: #FFFFFF;
+    border: 1.5px solid #E2E8F0;
+    display: grid;
+    grid-template-columns: 1fr 136px 244px 136px;
+    align-items: center;
+    gap: 12px;
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+  }
+  .sku-row.is-uncertain {
+    background: #FFFBEB;
+    border-color: #FCD34D;
+  }
+  .sku-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .sku-thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    object-fit: cover;
+    border: 1px solid #E2E8F0;
+    flex-shrink: 0;
+    background: #F8FAFC;
+  }
+  .sku-icon-box {
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    background: #F1F5F9;
+    color: #2563EB;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .sku-row.is-uncertain .sku-icon-box {
+    background: #FEF3C7;
+    color: #D97706;
+  }
+  .sku-name {
+    font-size: 27px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sku-meta {
+    margin-top: 4px;
+    font-size: 21px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Editable Qty & Unit Price Cells */
+  .qty-box {
+    height: 68px;
+    border-radius: 14px;
+    background: #F8FAFC;
+    border: 1.5px solid #CBD5E1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 10px;
+  }
+  .qty-input {
+    width: 64px;
+    border: none;
+    background: transparent;
+    text-align: right;
+    font-size: 27px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    outline: none;
+  }
+  .qty-unit {
+    font-size: 23px;
+    font-weight: 600;
+    color: var(--ink-sub);
+  }
+
+  .price-cell {
+    height: 74px;
+    border-radius: 14px;
+    background: #F8FAFC;
+    border: 1.5px solid #CBD5E1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 12px;
+  }
+  .price-prefix {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--ink-sub);
+  }
+  .price-input {
+    width: 108px;
+    border: none;
+    background: transparent;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    outline: none;
+  }
+
+  /* Highlighted Soft Amber Uncertain Price Cell */
+  .price-cell.amber-uncertain {
+    background: var(--amber-bg);
+    border: 2px solid var(--amber-border);
+    justify-content: space-between;
+    padding: 0 12px;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.16);
+  }
+  .price-cell.amber-uncertain .price-prefix,
+  .price-cell.amber-uncertain .price-val-text {
+    color: #92400E;
+    font-size: 27px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .confirm-amber-tag {
+    padding: 5px 11px;
+    border-radius: 9px;
+    background: #D97706;
+    color: #FFFFFF;
+    font-size: 20px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .price-cell.confirmed-flash {
+    background: #EFF6FF;
+    border-color: #60A5FA;
+  }
+  .confirmed-tag {
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: #DBEAFE;
+    color: #1D4ED8;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .subtotal-val {
+    text-align: right;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Bottom Sticky Confirm CTA */
+  .drawer-footer {
+    height: 194px;
+    padding: 16px 32px 44px;
+    background: #FFFFFF;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-shrink: 0;
+  }
+  .add-row-btn {
+    width: 176px;
+    height: 108px;
+    border-radius: 22px;
+    border: 1.5px solid #CBD5E1;
+    background: #F8FAFC;
+    color: #1E293B;
+    font-size: 24px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .confirm-stock-btn {
+    flex: 1;
+    height: 108px;
+    border-radius: 22px;
+    border: none;
+    background: var(--tech-blue);
+    color: #FFFFFF;
+    font-size: 33px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 12px 28px rgba(37, 99, 235, 0.30);
+    transition: transform 0.14s ease, background-color 0.18s ease;
+  }
+  .confirm-stock-btn.is-done {
+    background: #16A34A;
+    box-shadow: 0 12px 28px rgba(22, 163, 74, 0.28);
+  }
+  .ios-home-bar {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 280px;
+    height: 10px;
+    border-radius: 6px;
+    background: #1F2329;
+    z-index: 60;
+  }
+</style>
+</head>
+<body>
+  <!-- Top 44% Overhead Slip Photo + Crisp Green OCR Detection Frame -->
+  <section class="camera-stage">
+    <div id="mp-header"></div>
+
+    <div class="viewfinder-wrap">
+      <img class="slip-photo" src="../../photos/slip-handwritten.jpg" alt="手写送货单实拍照片">
+      <div class="slip-vignette"></div>
+
+      <div class="cam-top-hud">
+        <div class="ocr-accuracy-pill">
+          <span class="ocr-dot"></span>
+          <span>已识别 5 行手写货品 · 准确率 99%</span>
+        </div>
+        <div class="cam-actions">
+          <button type="button" class="cam-chip-btn" id="rephoto-btn">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            <span>补拍单据</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Crisp Green OCR Detection Corner Brackets & Exact Row-Aligned Highlights -->
+      <div class="ocr-frame-box">
+        <span class="corner tl"></span>
+        <span class="corner tr"></span>
+        <span class="corner bl"></span>
+        <span class="corner br"></span>
+        <div class="scan-beam"></div>
+      </div>
+
+      <div class="ocr-box" style="top:185px;">
+        <span class="ocr-tag">✓ 15箱 × 28.5</span>
+      </div>
+      <div class="ocr-box" style="top:238px;">
+        <span class="ocr-tag">✓ 8件 × 64.0</span>
+      </div>
+      <div class="ocr-box" style="top:291px;">
+        <span class="ocr-tag">✓ 6箱 × 42.0</span>
+      </div>
+      <div class="ocr-box uncertain" id="ocr-box-4" style="top:343px;">
+        <span class="ocr-tag" id="ocr-tag-4">? 待核 ¥61.5</span>
+      </div>
+      <div class="ocr-price-focus" id="ocr-price-focus-4"></div>
+      <div class="ocr-box" style="top:396px;">
+        <span class="ocr-tag">✓ 3盒 × 24.0</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom 56% White Rounded-Top Bottom-Sheet Drawer -->
+  <section class="ocr-drawer">
+    <div class="drawer-handle"></div>
+
+    <div class="drawer-header">
+      <div class="drawer-title-row">
+        <div class="drawer-title">
+          <span>核对入库明细</span>
+          <span class="ai-match-badge">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m12 3 1.8 4.6L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.4L12 3Z"/></svg>
+            <span>已匹配商品库条码</span>
+          </span>
+        </div>
+        <span class="verify-hint-pill" id="verify-status-pill">1 项待核对单价</span>
+      </div>
+      <div class="supplier-row">
+        <span class="supplier-text">供货方：<span data-mosaic>城东</span>副食批发行 · 单号 SH-20261117-04</span>
+        <span style="font-size:22px;color:#64748B;font-variant-numeric:tabular-nums;">共 5 行 · 34 箱/件</span>
+      </div>
+    </div>
+
+    <div class="sku-col-head">
+      <span>识别货品名称 / 规格</span>
+      <span>入库数量</span>
+      <span>进货单价</span>
+      <span>金额小计</span>
+    </div>
+
+    <div class="sku-list" id="sku-list"></div>
+
+    <footer class="drawer-footer">
+      <button type="button" class="add-row-btn" id="print-tag-btn">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round"><path d="M3 5v14M7 5v14M10 5v14M14 5v14M17 5v14M21 5v14"/></svg>
+        <span>同步价签</span>
+      </button>
+      <button type="button" class="confirm-stock-btn" id="confirm-in-btn">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.8-4.8"/></svg>
+        <span id="confirm-btn-text">一键确认入库 (合计 ¥1,386.50)</span>
+      </button>
+    </footer>
+  </section>
+
+  <div class="ios-home-bar" aria-hidden="true"></div>
+
+  <script src="../../shells/chrome-kit.js"></script>
+  <script>
+    (function () {
+      document.getElementById('mp-header').innerHTML = ShellKit.renderWeChatHeader({
+        title: '拍单宝 · AI识单入库',
+        bg: '#0B1120',
+        textColor: '#F8FAFC',
+        capsuleTheme: 'dark',
+        time: '10:18'
+      });
+
+      // Exact arithmetic: 427.50 + 512.00 + 252.00 + 123.00 + 72.00 = 1,386.50
+      const items = [
+        {
+          id: 'sku-1',
+          name: '农夫山泉550ml*24',
+          meta: '条码 6921168509256 · 天然饮用水整箱',
+          thumb: '../../photos/item-water.jpg',
+          icon: 'package',
+          qty: 15,
+          unit: '箱',
+          price: 28.50,
+          uncertain: false,
+          justConfirmed: false
+        },
+        {
+          id: 'sku-2',
+          name: '心相印抽纸',
+          meta: '条码 6903148091128 · 茶语3层*120抽*24包',
+          thumb: '',
+          icon: 'package',
+          qty: 8,
+          unit: '件',
+          price: 64.00,
+          uncertain: false,
+          justConfirmed: false
+        },
+        {
+          id: 'sku-3',
+          name: '康师傅红烧牛肉桶面',
+          meta: '条码 6920459904615 · 108g*12桶装',
+          thumb: '',
+          icon: 'shopping-cart',
+          qty: 6,
+          unit: '箱',
+          price: 42.00,
+          uncertain: false,
+          justConfirmed: false
+        },
+        {
+          id: 'sku-4',
+          name: '海天金标生抽 500ml*12',
+          meta: '手写单价连笔 · 点击右侧琥珀框核准',
+          thumb: '',
+          icon: 'alert-triangle',
+          qty: 2,
+          unit: '箱',
+          price: 61.50,
+          uncertain: true,
+          justConfirmed: false
+        },
+        {
+          id: 'sku-5',
+          name: '南孚5号碱性电池',
+          meta: '条码 6901987011264 · 12粒收银挂卡装',
+          thumb: '',
+          icon: 'zap',
+          qty: 3,
+          unit: '盒',
+          price: 24.00,
+          uncertain: false,
+          justConfirmed: false
+        }
+      ];
+
+      let isStockedIn = false;
+
+      function fmtMoney(n) {
+        return Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function computeTotal() {
+        return items.reduce((acc, it) => acc + (Number(it.qty) || 0) * (Number(it.price) || 0), 0);
+      }
+
+      function updateFooterAndBadges() {
+        const total = computeTotal();
+        const btnText = document.getElementById('confirm-btn-text');
+        if (!isStockedIn) {
+          btnText.textContent = `一键确认入库 (合计 ¥${fmtMoney(total)})`;
+        }
+        const hasUncertain = items.some(it => it.uncertain);
+        const pill = document.getElementById('verify-status-pill');
+        if (hasUncertain) {
+          pill.className = 'verify-hint-pill';
+          pill.textContent = '1 项待核对单价';
+        } else {
+          pill.className = 'verify-hint-pill all-ok';
+          pill.textContent = '✓ 5 项单价已核准';
+        }
+      }
+
+      function renderRows() {
+        const listEl = document.getElementById('sku-list');
+        listEl.innerHTML = items.map(it => {
+          const subtotal = (Number(it.qty) || 0) * (Number(it.price) || 0);
+          const visualThumb = it.thumb
+            ? `<img class="sku-thumb" src="${it.thumb}" alt="${it.name}">`
+            : `<div class="sku-icon-box">${ShellKit.icon(it.uncertain ? 'alert-triangle' : it.icon, 30, 'currentColor', 2.2)}</div>`;
+
+          let priceCellHtml = '';
+          if (it.uncertain) {
+            priceCellHtml = `
+              <button type="button" class="price-cell amber-uncertain" data-confirm-id="${it.id}" id="uncertain-price-btn">
+                <span class="price-val-text">¥${it.price.toFixed(2)}</span>
+                <span class="confirm-amber-tag">待核对单价</span>
+              </button>`;
+          } else if (it.justConfirmed) {
+            priceCellHtml = `
+              <div class="price-cell confirmed-flash">
+                <span class="price-prefix">¥</span>
+                <input class="price-input" type="text" value="${it.price.toFixed(2)}" data-price-id="${it.id}" style="width:88px;">
+                <span class="confirmed-tag">已确认</span>
+              </div>`;
+          } else {
+            priceCellHtml = `
+              <div class="price-cell">
+                <span class="price-prefix">¥</span>
+                <input class="price-input" type="text" value="${it.price.toFixed(2)}" data-price-id="${it.id}">
+              </div>`;
+          }
+
+          return `
+            <div class="sku-row ${it.uncertain ? 'is-uncertain' : ''}">
+              <div class="sku-info">
+                ${visualThumb}
+                <div style="min-width:0;">
+                  <div class="sku-name">${it.name}</div>
+                  <div class="sku-meta">${it.meta}</div>
+                </div>
+              </div>
+              <div class="qty-box">
+                <input class="qty-input" type="text" value="${it.qty}" data-qty-id="${it.id}">
+                <span class="qty-unit">${it.unit}</span>
+              </div>
+              ${priceCellHtml}
+              <div class="subtotal-val" id="sub-${it.id}">¥${fmtMoney(subtotal)}</div>
+            </div>`;
+        }).join('');
+
+        const uncertainBtn = document.getElementById('uncertain-price-btn');
+        if (uncertainBtn) {
+          uncertainBtn.addEventListener('click', () => {
+            const target = items.find(x => x.id === uncertainBtn.dataset.confirmId);
+            if (!target) return;
+            target.uncertain = false;
+            target.justConfirmed = true;
+            target.meta = '条码 6902265210085 · 单价已人工复核确认';
+            const box4 = document.getElementById('ocr-box-4');
+            const tag4 = document.getElementById('ocr-tag-4');
+            const focus4 = document.getElementById('ocr-price-focus-4');
+            box4.classList.remove('uncertain');
+            focus4.classList.add('confirmed');
+            tag4.textContent = '✓ 2箱 × 61.5';
+            renderRows();
+            updateFooterAndBadges();
+            ShellKit.showToast('已确认「海天金标生抽」进货单价 ¥61.50');
+          });
+        }
+
+        listEl.querySelectorAll('[data-qty-id]').forEach(inp => {
+          inp.addEventListener('input', () => {
+            const it = items.find(x => x.id === inp.dataset.qtyId);
+            const v = parseFloat(inp.value);
+            if (it && !isNaN(v) && v >= 0) {
+              it.qty = v;
+              document.getElementById(`sub-${it.id}`).textContent = '¥' + fmtMoney(it.qty * it.price);
+              updateFooterAndBadges();
+            }
+          });
+        });
+
+        listEl.querySelectorAll('[data-price-id]').forEach(inp => {
+          inp.addEventListener('input', () => {
+            const it = items.find(x => x.id === inp.dataset.priceId);
+            const v = parseFloat(inp.value);
+            if (it && !isNaN(v) && v >= 0) {
+              it.price = v;
+              document.getElementById(`sub-${it.id}`).textContent = '¥' + fmtMoney(it.qty * it.price);
+              updateFooterAndBadges();
+            }
+          });
+        });
+      }
+
+      document.getElementById('confirm-in-btn').addEventListener('click', function () {
+        const unverified = items.find(x => x.uncertain);
+        if (unverified) {
+          unverified.uncertain = false;
+          unverified.justConfirmed = true;
+          unverified.meta = '条码 6902265210085 · 入库一并核准';
+          document.getElementById('ocr-box-4').classList.remove('uncertain');
+          document.getElementById('ocr-price-focus-4').classList.add('confirmed');
+          document.getElementById('ocr-tag-4').textContent = '✓ 2箱 × 61.5';
+          renderRows();
+        }
+        isStockedIn = true;
+        const total = computeTotal();
+        this.classList.add('is-done');
+        document.getElementById('confirm-btn-text').textContent = `✓ 已入库 5 项货品 · 合计 ¥${fmtMoney(total)}`;
+        updateFooterAndBadges();
+        ShellKit.showToast('已自动入库并更新 34 箱货品库存成本');
+      });
+
+      document.getElementById('rephoto-btn').addEventListener('click', () => {
+        ShellKit.showToast('当前送货单图像清晰度 99%，无需重拍');
+      });
+
+      document.getElementById('print-tag-btn').addEventListener('click', () => {
+        ShellKit.showToast('已生成 5 张货架变动价签待打印');
+      });
+
+      renderRows();
+      updateFooterAndBadges();
+      ShellKit.enableTouchRipple('rgba(37, 99, 235, 0.24)');
+      ShellKit.enablePrivacyMosaic({ maskPhones: true });
+    })();
+  </script>
+</body>
+</html>

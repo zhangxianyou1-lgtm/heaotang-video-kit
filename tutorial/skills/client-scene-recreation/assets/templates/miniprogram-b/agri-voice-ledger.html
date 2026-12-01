@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="zh-CN" data-device="mobile">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>果品收购语音记账小程序</title>
+<style>
+  :root {
+    --emerald: #07C160;
+    --emerald-dark: #064E3B;
+    --emerald-mid: #065F46;
+    --emerald-soft: #E8F8EF;
+    --surface: #F6F7F9;
+    --card: #FFFFFF;
+    --ink: #111827;
+    --ink-secondary: #374151;
+    --ink-muted: #6B7280;
+    --line: #E5E7EB;
+    --amber-bg: #FEF3C7;
+    --amber-fg: #B45309;
+    --amber-line: #FDE68A;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", -apple-system, sans-serif;
+    font-size: 28px;
+    line-height: 1.38;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  a { text-decoration: none; color: inherit; }
+  button { font-family: inherit; border: none; cursor: none; background: none; }
+
+  #mp-header {
+    border-bottom: 1px solid #EBEDF0;
+    background-color: #FFFFFF;
+  }
+
+  /* Top Dark-Green Summary Dashboard */
+  .ledger-hero {
+    margin: 18px 28px 0;
+    padding: 24px 30px 26px;
+    border-radius: 26px;
+    background-color: #064E3B;
+    background-image: linear-gradient(135deg, #064E3B 0%, #065F46 58%, #047857 100%);
+    color: #FFFFFF;
+    box-shadow: 0 12px 28px rgba(6, 78, 59, 0.18);
+    position: relative;
+    overflow: hidden;
+  }
+  .ledger-hero::after {
+    content: "";
+    position: absolute;
+    right: -40px;
+    top: -50px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(52, 211, 153, 0.18) 0%, rgba(52, 211, 153, 0) 70%);
+    pointer-events: none;
+  }
+  .hero-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .scale-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.13);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    font-size: 23px;
+    font-weight: 600;
+    color: #ECFDF5;
+  }
+  .live-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #34D399;
+    box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.25);
+  }
+  .hero-date-meta {
+    font-size: 23px;
+    color: rgba(255, 255, 255, 0.84);
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hero-headline-bar {
+    margin-top: 14px;
+    padding: 10px 16px;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.18);
+    font-size: 25px;
+    font-weight: 600;
+    color: #D1FAE5;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .hero-kpi-grid {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: 0.85fr 1.05fr 1.3fr;
+    gap: 18px;
+    align-items: end;
+  }
+  .kpi-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .kpi-col + .kpi-col {
+    padding-left: 18px;
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .kpi-label {
+    font-size: 22px;
+    color: rgba(255, 255, 255, 0.76);
+  }
+  .kpi-val {
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.5px;
+    font-variant-numeric: tabular-nums;
+    color: #FFFFFF;
+  }
+  .kpi-val .unit {
+    font-size: 24px;
+    font-weight: 600;
+    margin-left: 4px;
+    opacity: 0.88;
+  }
+  .kpi-val.money {
+    color: #6EE7B7;
+  }
+
+  /* Filter & Printer Strip */
+  .toolbar-row {
+    margin: 16px 28px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .filter-pills {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .filter-pill {
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-size: 24px;
+    font-weight: 600;
+    background: #FFFFFF;
+    color: var(--ink-secondary);
+    border: 1px solid var(--line);
+    font-variant-numeric: tabular-nums;
+    transition: all 0.15s ease;
+  }
+  .filter-pill.active {
+    background: var(--emerald);
+    color: #FFFFFF;
+    border-color: var(--emerald);
+    box-shadow: 0 4px 12px rgba(7, 193, 96, 0.22);
+  }
+  .printer-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 23px;
+    font-weight: 600;
+    color: #059669;
+  }
+
+  /* 6 Lived-In Weighing Record Cards */
+  .records-wrap {
+    padding: 0 28px;
+    height: 1086px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+  .weigh-card {
+    background-color: #FFFFFF;
+    border-radius: 22px;
+    padding: 18px 24px;
+    border: 1px solid #E6E8EC;
+    box-shadow: 0 4px 14px rgba(17, 24, 39, 0.03);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    transition: transform 0.2s ease, border-color 0.25s ease, background-color 0.25s ease;
+  }
+  .weigh-card.is-new {
+    background-color: #F0FDF4;
+    border-color: #34D399;
+    box-shadow: 0 8px 22px rgba(7, 193, 96, 0.14);
+  }
+  .farmer-avatar-wrap {
+    position: relative;
+    flex-shrink: 0;
+  }
+  .farmer-avatar {
+    width: 86px;
+    height: 86px;
+    border-radius: 18px;
+    object-fit: cover;
+    display: block;
+    border: 1.5px solid #E5E7EB;
+    background: #E5E7EB;
+  }
+  .weigh-main {
+    flex: 1;
+    min-width: 0;
+  }
+  .weigh-row-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .farmer-name {
+    font-size: 31px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .basket-tag {
+    padding: 3px 12px;
+    border-radius: 8px;
+    background: #F3F4F6;
+    color: #4B5563;
+    font-size: 21px;
+    font-weight: 600;
+  }
+  .new-tag {
+    padding: 3px 12px;
+    border-radius: 8px;
+    background: #07C160;
+    color: #FFFFFF;
+    font-size: 21px;
+    font-weight: 700;
+  }
+  .weigh-time {
+    font-size: 23px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+    margin-left: auto;
+  }
+  .weigh-spec {
+    margin-top: 7px;
+    font-size: 26px;
+    font-weight: 600;
+    color: #1F2937;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .weigh-sub {
+    margin-top: 5px;
+    font-size: 22px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .weigh-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+    min-width: 178px;
+  }
+  .weigh-amount {
+    font-size: 33px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 16px;
+    border-radius: 999px;
+    font-size: 22px;
+    font-weight: 600;
+  }
+  .status-pill.settled {
+    background: var(--emerald-soft);
+    color: #059669;
+  }
+  .status-pill.unpaid {
+    background: var(--amber-bg);
+    color: var(--amber-fg);
+    border: 1px solid var(--amber-line);
+  }
+
+  /* Bottom WeChat-Style Press-and-Hold Voice Bar */
+  .voice-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 166px;
+    height: 146px;
+    padding: 18px 28px;
+    background: rgba(255, 255, 255, 0.96);
+    border-top: 1px solid #E5E7EB;
+    box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.05);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 45;
+  }
+  .manual-weigh-btn {
+    width: 146px;
+    height: 104px;
+    border-radius: 22px;
+    background: #F3F4F6;
+    border: 1.5px solid #E5E7EB;
+    color: #1F2937;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 22px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .voice-hold-bar {
+    flex: 1;
+    height: 104px;
+    border-radius: 22px;
+    background: var(--emerald);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    box-shadow: 0 10px 26px rgba(7, 193, 96, 0.30);
+    transition: transform 0.14s ease, background-color 0.14s ease;
+  }
+  .voice-hold-bar.is-holding {
+    transform: scale(0.98);
+    background: #059E4E;
+  }
+  .dialect-chip {
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.20);
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  /* Translucent WeChat Waveform Overlay */
+  .voice-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.38);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 90;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.14s ease;
+  }
+  .voice-overlay.no-anim {
+    transition: none;
+  }
+  .voice-overlay.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .voice-modal {
+    width: 780px;
+    padding: 42px 38px 36px;
+    border-radius: 34px;
+    background: rgba(20, 24, 30, 0.96);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 24px;
+  }
+  .wave-bars {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 64px;
+  }
+  .wave-bars span {
+    width: 9px;
+    border-radius: 6px;
+    background: #07C160;
+    animation: wavePulse 0.52s ease-in-out infinite alternate;
+  }
+  .wave-bars span:nth-child(1) { height: 22px; animation-delay: 0.05s; }
+  .wave-bars span:nth-child(2) { height: 38px; animation-delay: 0.14s; }
+  .wave-bars span:nth-child(3) { height: 56px; animation-delay: 0.22s; }
+  .wave-bars span:nth-child(4) { height: 34px; animation-delay: 0.30s; }
+  .wave-bars span:nth-child(5) { height: 62px; animation-delay: 0.08s; }
+  .wave-bars span:nth-child(6) { height: 44px; animation-delay: 0.18s; }
+  .wave-bars span:nth-child(7) { height: 54px; animation-delay: 0.26s; }
+  .wave-bars span:nth-child(8) { height: 32px; animation-delay: 0.12s; }
+  .wave-bars span:nth-child(9) { height: 20px; animation-delay: 0.20s; }
+  @keyframes wavePulse {
+    from { transform: scaleY(0.42); opacity: 0.72; }
+    to { transform: scaleY(1.06); opacity: 1; }
+  }
+  .voice-transcript {
+    font-size: 31px;
+    font-weight: 700;
+    color: #F9FAFB;
+    line-height: 1.4;
+    padding: 16px 24px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.10);
+    width: 100%;
+    white-space: nowrap;
+  }
+  .voice-parsed-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  .parsed-chip {
+    padding: 7px 16px;
+    border-radius: 12px;
+    background: rgba(7, 193, 96, 0.22);
+    border: 1px solid rgba(52, 211, 153, 0.42);
+    color: #A7F3D0;
+    font-size: 24px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .voice-release-tip {
+    font-size: 24px;
+    color: rgba(255, 255, 255, 0.68);
+  }
+</style>
+</head>
+<body>
+  <div id="mp-header"></div>
+
+  <!-- Top Dark-Green Summary Dashboard -->
+  <section class="ledger-hero">
+    <div class="hero-top-row">
+      <div class="scale-live-pill">
+        <span class="live-dot"></span>
+        <span>1号电子地磅在线 · 自动去皮</span>
+      </div>
+      <div class="hero-date-meta">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span>11月17日 收购日报</span>
+      </div>
+    </div>
+
+    <div class="hero-headline-bar" id="summary-headline">
+      <span id="headline-text">今日已收 14 笔 · 总重 6,480 斤 · 应付 ¥24,624.00</span>
+      <span style="color:#6EE7B7;" id="unpaid-summary">待打款 2 笔</span>
+    </div>
+
+    <div class="hero-kpi-grid">
+      <div class="kpi-col">
+        <span class="kpi-label">今日已收</span>
+        <div class="kpi-val"><span id="kpi-count">14</span><span class="unit">笔</span></div>
+      </div>
+      <div class="kpi-col">
+        <span class="kpi-label">净重总重</span>
+        <div class="kpi-val"><span id="kpi-weight">6,480</span><span class="unit">斤</span></div>
+      </div>
+      <div class="kpi-col">
+        <span class="kpi-label">应付果款总额</span>
+        <div class="kpi-val money" id="kpi-amount">¥24,624.00</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filter Pills & Thermal Printer Status -->
+  <div class="toolbar-row">
+    <div class="filter-pills" id="filter-bar">
+      <button type="button" class="filter-pill active" data-filter="all" id="pill-all">全部过磅 (14)</button>
+      <button type="button" class="filter-pill" data-filter="unpaid" id="pill-unpaid">待打款 (2)</button>
+      <button type="button" class="filter-pill" data-filter="settled" id="pill-settled">已结清 (12)</button>
+    </div>
+    <div class="printer-status">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>
+      <span>磅单热敏联打已开启</span>
+    </div>
+  </div>
+
+  <!-- Lived-in List of 6 Realistic Today's Weighing Records -->
+  <main class="records-wrap" id="records-list"></main>
+
+  <!-- Interactive Bottom WeChat-Style Press-and-Hold Voice Bar -->
+  <div class="voice-dock">
+    <button type="button" class="manual-weigh-btn" id="manual-btn">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M5 7h14M3 14l3-7 3 7a3.5 3.5 0 0 1-6 0ZM15 14l3-7 3 7a3.5 3.5 0 0 1-6 0Z"/></svg>
+      <span>读地磅数</span>
+    </button>
+    <button type="button" class="voice-hold-bar" id="voice-hold-btn">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg>
+      <span id="voice-btn-label">按住 说话记一笔</span>
+      <span class="dialect-chip">方言识数</span>
+    </button>
+  </div>
+
+  <!-- Translucent Waveform Overlay -->
+  <div class="voice-overlay" id="voice-overlay">
+    <div class="voice-modal">
+      <div class="wave-bars" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="voice-transcript" id="voice-transcript">“周建国红富士四百二十六斤四块二一斤”</div>
+      <div class="voice-parsed-chips">
+        <span class="parsed-chip">果农：周建国</span>
+        <span class="parsed-chip">红富士 80# 一级果</span>
+        <span class="parsed-chip">净重 426斤</span>
+        <span class="parsed-chip">单价 ¥4.20</span>
+        <span class="parsed-chip">合计 ¥1,789.20</span>
+      </div>
+      <div class="voice-release-tip">松开手指 自动入账并打印二联过磅单</div>
+    </div>
+  </div>
+
+  <div id="mp-tabbar"></div>
+
+  <script src="../../shells/chrome-kit.js"></script>
+  <script>
+    (function () {
+      document.getElementById('mp-header').innerHTML = ShellKit.renderWeChatHeader({
+        title: '<span data-mosaic>青山</span>果品收购站',
+        bg: '#FFFFFF',
+        textColor: '#111827',
+        capsuleTheme: 'light',
+        time: '09:42'
+      });
+
+      document.getElementById('mp-tabbar').innerHTML = ShellKit.renderTabBar([
+        { icon: 'mic', label: '过磅记账', active: true },
+        { icon: 'file-text', label: '收购台账', active: false },
+        { icon: 'users', label: '果农结算', active: false }
+      ], '#07C160');
+
+      const state = {
+        totalCount: 14,
+        totalWeight: 6480,
+        totalAmount: 24624.00,
+        filter: 'all',
+        records: [
+          {
+            id: 'GB1117-14',
+            name: '周建国',
+            avatar: '../../photos/avatar-farmer.jpg',
+            tag: '后山坡 · 12筐去皮',
+            time: '09:35',
+            spec: '红富士 80# 一级果 · 426斤 × ¥4.20',
+            sub: '过磅单 #GB1117-14 · 毛重450斤 扣筐皮24斤',
+            amount: 1789.20,
+            status: 'unpaid',
+            isNew: false
+          },
+          {
+            id: 'GB1117-13',
+            name: '陈秀英',
+            avatar: '../../photos/avatar-lotus.jpg',
+            tag: '东沟果园 · 16筐',
+            time: '09:18',
+            spec: '高山糖心富士 85# 精品果 · 580斤 × ¥4.80',
+            sub: '过磅单 #GB1117-13 · 微信零钱当场结清',
+            amount: 2784.00,
+            status: 'settled',
+            isNew: false
+          },
+          {
+            id: 'GB1117-12',
+            name: '赵大山',
+            avatar: '../../photos/avatar-mountain.jpg',
+            tag: '北岭村 · 三轮整车',
+            time: '08:54',
+            spec: '黄元帅 75# 统货 · 640斤 × ¥3.35',
+            sub: '过磅单 #GB1117-12 · 农信社卡转账已付',
+            amount: 2144.00,
+            status: 'settled',
+            isNew: false
+          },
+          {
+            id: 'GB1117-11',
+            name: '刘富贵',
+            avatar: '../../photos/avatar-tea.jpg',
+            tag: '大坪合作社 · 26筐',
+            time: '08:31',
+            spec: '红富士 85# 一级果 · 960斤 × ¥4.60',
+            sub: '过磅单 #GB1117-11 · 下午拉第二车一并结款',
+            amount: 4416.00,
+            status: 'unpaid',
+            isNew: false
+          },
+          {
+            id: 'GB1117-10',
+            name: '孙桂兰',
+            avatar: '../../photos/avatar-cat.jpg',
+            tag: '南溪湾 · 10筐礼盒',
+            time: '08:09',
+            spec: '晚熟秋月梨 90# 特级果 · 350斤 × ¥5.10',
+            sub: '过磅单 #GB1117-10 · 微信收款码已结清',
+            amount: 1785.00,
+            status: 'settled',
+            isNew: false
+          },
+          {
+            id: 'GB1117-09',
+            name: '马长顺',
+            avatar: '../../photos/avatar-farmer.jpg',
+            tag: '西坡老园 · 14筐',
+            time: '07:46',
+            spec: '红富士 75# 二级果 · 512斤 × ¥3.15',
+            sub: '过磅单 #GB1117-09 · 现金当面点清',
+            amount: 1612.80,
+            status: 'settled',
+            isNew: false
+          }
+        ]
+      };
+
+      function fmtInt(n) {
+        return Number(n).toLocaleString('en-US');
+      }
+      function fmtMoney(n) {
+        return '¥' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function renderSummary() {
+        const unpaidCount = state.records.filter(r => r.status === 'unpaid').length;
+        const settledCount = state.totalCount - unpaidCount;
+        document.getElementById('kpi-count').textContent = fmtInt(state.totalCount);
+        document.getElementById('kpi-weight').textContent = fmtInt(state.totalWeight);
+        document.getElementById('kpi-amount').textContent = fmtMoney(state.totalAmount);
+        document.getElementById('headline-text').textContent =
+          `今日已收 ${fmtInt(state.totalCount)} 笔 · 总重 ${fmtInt(state.totalWeight)} 斤 · 应付 ${fmtMoney(state.totalAmount)}`;
+        document.getElementById('unpaid-summary').textContent =
+          unpaidCount > 0 ? `待打款 ${unpaidCount} 笔` : '全部已结清';
+        document.getElementById('pill-all').textContent = `全部过磅 (${state.totalCount})`;
+        document.getElementById('pill-unpaid').textContent = `待打款 (${unpaidCount})`;
+        document.getElementById('pill-settled').textContent = `已结清 (${settledCount})`;
+      }
+
+      function renderRecords() {
+        const listEl = document.getElementById('records-list');
+        const visible = state.records.filter(r => {
+          if (state.filter === 'all') return true;
+          return r.status === state.filter;
+        }).slice(0, 6);
+
+        listEl.innerHTML = visible.map(r => {
+          const pillHtml = r.status === 'settled'
+            ? `<button type="button" class="status-pill settled" data-id="${r.id}">
+                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                 <span>已结清</span>
+               </button>`
+            : `<button type="button" class="status-pill unpaid" data-id="${r.id}">
+                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                 <span>待打款</span>
+               </button>`;
+
+          return `
+            <article class="weigh-card ${r.isNew ? 'is-new' : ''}">
+              <div class="farmer-avatar-wrap">
+                <img class="farmer-avatar" src="${r.avatar}" alt="${r.name}">
+              </div>
+              <div class="weigh-main">
+                <div class="weigh-row-top">
+                  <span class="farmer-name">${r.name}</span>
+                  ${r.isNew ? '<span class="new-tag">语音刚入账</span>' : ''}
+                  <span class="basket-tag">${r.tag}</span>
+                  <span class="weigh-time">${r.time}</span>
+                </div>
+                <div class="weigh-spec">${r.spec}</div>
+                <div class="weigh-sub">
+                  <span>${r.sub}</span>
+                </div>
+              </div>
+              <div class="weigh-right">
+                <div class="weigh-amount">${fmtMoney(r.amount)}</div>
+                ${pillHtml}
+              </div>
+            </article>`;
+        }).join('');
+
+        listEl.querySelectorAll('.status-pill.unpaid').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = state.records.find(item => item.id === btn.dataset.id);
+            if (!target) return;
+            target.status = 'settled';
+            target.sub = `过磅单 #${target.id} · 刚刚标记结清`;
+            renderSummary();
+            renderRecords();
+            ShellKit.showToast(`已标记「${target.name}」果款结清`);
+          });
+        });
+      }
+
+      document.querySelectorAll('.filter-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          state.filter = pill.dataset.filter;
+          renderRecords();
+        });
+      });
+
+      // Press-and-Hold / Click Voice Bookkeeping Flow
+      const voiceBtn = document.getElementById('voice-hold-btn');
+      const voiceLabel = document.getElementById('voice-btn-label');
+      const overlay = document.getElementById('voice-overlay');
+      let holdTimer = null;
+      let isRecording = false;
+      let voiceSeq = 15;
+
+      function startVoice() {
+        if (isRecording) return;
+        isRecording = true;
+        voiceBtn.classList.add('is-holding');
+        voiceLabel.textContent = '松开 立即入账';
+        overlay.classList.add('visible');
+      }
+
+      function finishVoice() {
+        if (!isRecording) return;
+        isRecording = false;
+        clearTimeout(holdTimer);
+        voiceBtn.classList.remove('is-holding');
+        voiceLabel.textContent = '按住 说话记一笔';
+        overlay.classList.remove('visible');
+
+        const newId = `GB1117-${voiceSeq++}`;
+        state.records.forEach(r => { r.isNew = false; });
+        state.records.unshift({
+          id: newId,
+          name: '周建国',
+          avatar: '../../photos/avatar-farmer.jpg',
+          tag: '第2车补交 · 12筐',
+          time: '09:42',
+          spec: '红富士 80# 一级果 · 426斤 × ¥4.20',
+          sub: `过磅单 #${newId} · 语音自动解析入账`,
+          amount: 1789.20,
+          status: 'unpaid',
+          isNew: true
+        });
+        state.totalCount += 1;
+        state.totalWeight += 426;
+        state.totalAmount = +(state.totalAmount + 1789.20).toFixed(2);
+        state.filter = 'all';
+        document.querySelectorAll('.filter-pill').forEach(p => p.classList.toggle('active', p.dataset.filter === 'all'));
+        renderSummary();
+        renderRecords();
+        ShellKit.showToast('已自动入账并生成过磅单');
+        if (window.refreshMosaic) window.refreshMosaic();
+      }
+
+      voiceBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        startVoice();
+        holdTimer = setTimeout(() => {
+          if (isRecording) finishVoice();
+        }, 950);
+      });
+      window.addEventListener('pointerup', () => {
+        if (isRecording) {
+          clearTimeout(holdTimer);
+          setTimeout(finishVoice, 320);
+        }
+      });
+      voiceBtn.addEventListener('click', () => {
+        // Fallback for synthetic DOM element.click() during automated screen recording
+        if (!isRecording && voiceSeq === 15) {
+          startVoice();
+          holdTimer = setTimeout(finishVoice, 880);
+        }
+      });
+
+      document.getElementById('manual-btn').addEventListener('click', () => {
+        ShellKit.showToast('蓝牙地磅实时读数稳定：426.0 斤');
+      });
+
+      renderSummary();
+      renderRecords();
+      ShellKit.enableTouchRipple('rgba(7, 193, 96, 0.24)');
+      ShellKit.enablePrivacyMosaic({ maskPhones: true });
+
+      const params = new URLSearchParams(location.search);
+      if (params.get('state') === 'voice') {
+        overlay.classList.add('no-anim');
+        startVoice();
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN" data-device="wechat-push">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1080,height=1920,initial-scale=1">
+  <title>微信门店早报推送卡片 · 实机样板</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px; height: 1920px; overflow: hidden;
+      background: #ededed;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei UI", sans-serif;
+      color: #191919; -webkit-font-smoothing: antialiased;
+    }
+    .wx-top {
+      height: 112px; background: #ededed; border-bottom: 1px solid #dcdcdc;
+      padding: 0 34px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .wx-title { font-size: 35px; font-weight: 600; color: #111111; }
+    .chat-stream {
+      padding: 26px 32px; display: flex; flex-direction: column; gap: 28px;
+      height: calc(1920px - 112px - 126px); overflow: hidden;
+    }
+    .time-pill {
+      align-self: center; font-size: 23px; color: #888888;
+      padding: 4px 14px; border-radius: 6px;
+    }
+    .msg-row { display: flex; align-items: flex-start; gap: 20px; }
+    .msg-row.self { flex-direction: row-reverse; }
+    .wx-avatar {
+      width: 84px; height: 84px; border-radius: 10px; flex: none;
+      display: grid; place-items: center; font-size: 30px; font-weight: 700; color: #fff;
+    }
+    .sender-name { font-size: 22px; color: #787878; margin: 0 0 8px 4px; }
+    .bubble {
+      max-width: 760px; padding: 20px 26px; border-radius: 12px;
+      font-size: 30px; line-height: 1.48; background: #ffffff; color: #111111;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .msg-row.self .bubble { background: #95ec69; }
+    /* Structured WeChat Bot / Service Notification Card */
+    .push-card {
+      width: 820px; background: #ffffff; border-radius: 14px;
+      overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      border: 1px solid rgba(0,0,0,0.05);
+    }
+    .card-head {
+      padding: 24px 28px 18px; border-bottom: 1px solid #f0f0f0;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .card-head h2 { font-size: 33px; font-weight: 700; color: #111111; }
+    .card-head span { font-size: 23px; color: #666666; }
+    .card-item {
+      padding: 22px 28px; border-bottom: 1px solid #f2f2f2;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer;
+    }
+    .card-item:active { background: #f7f7f7; }
+    .tag-pill {
+      display: inline-block; padding: 4px 12px; border-radius: 6px;
+      font-size: 22px; font-weight: 700; margin-right: 10px;
+    }
+    .tag-red { background: #fee2e2; color: #b91c1c; }
+    .tag-amber { background: #fef3c7; color: #b45309; }
+    .tag-blue { background: #dbeafe; color: #1d4ed8; }
+    .item-main { font-size: 29px; font-weight: 600; color: #191919; }
+    .item-sub { font-size: 23px; color: #737373; margin-top: 6px; }
+    .item-val { font-size: 33px; font-weight: 700; color: #111111; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .card-foot {
+      padding: 18px 28px; display: flex; align-items: center; justify-content: space-between;
+      font-size: 24px; color: #576b95; font-weight: 600; background: #fafafa;
+    }
+    .wx-inputbar {
+      height: 126px; background: #f7f7f7; border-top: 1px solid #dcdcdc;
+      padding: 0 26px; display: flex; align-items: center; gap: 20px;
+    }
+    .wx-input {
+      flex: 1; height: 76px; background: #ffffff; border-radius: 10px;
+      display: flex; align-items: center; padding: 0 22px; font-size: 28px; color: #999;
+    }
+  </style>
+</head>
+<body>
+  <header class="wx-top">
+    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.3"><path d="m15 18-6-6 6-6"/></svg>
+    <div class="wx-title"><span data-mosaic>槐里</span>便利 · 店务群 (5)</div>
+    <svg width="38" height="38" viewBox="0 0 24 24" fill="#111"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+  </header>
+
+  <main class="chat-stream">
+    <div class="time-pill">昨天 22:14</div>
+    <div class="msg-row">
+      <div class="wx-avatar" style="background:#5c6bc0;">刘</div>
+      <div>
+        <div class="sender-name">晚班 刘<span data-mosaic>建军</span></div>
+        <div class="bubble">王姐，冰柜和饮料排面理完了，夜盘数刚扫进表里，明早你直接看推送就行。</div>
+      </div>
+    </div>
+    <div class="msg-row self">
+      <div class="wx-avatar" style="background:#d97706;">王</div>
+      <div class="bubble">收到，辛苦啦，锁好卷帘门早点回。</div>
+    </div>
+
+    <div class="time-pill">07:00</div>
+    <div class="msg-row">
+      <div class="wx-avatar" style="background:#2563eb;" id="bot-ico"></div>
+      <div>
+        <div class="sender-name">门店盘点小助手</div>
+        <div class="push-card">
+          <div class="card-head">
+            <h2><span data-mosaic>槐里</span>便利 · 每日经营早报</h2>
+            <span>11月17日 07:00</span>
+          </div>
+          <div class="card-item" id="row-water">
+            <div>
+              <div class="item-main"><span class="tag-pill tag-red">急补货</span>农夫山泉 550ml*24瓶</div>
+              <div class="item-sub">在库 19 瓶 · 日均售 10.5 瓶 · 供货周期 3 天</div>
+            </div>
+            <div class="item-val" style="color:#dc2626;">够卖 1.8天</div>
+          </div>
+          <div class="card-item" id="row-umb">
+            <div>
+              <div class="item-main"><span class="tag-pill tag-amber">压货款</span>三折晴雨伞（藏青款）</div>
+              <div class="item-sub">在库 98 把 · 进价 ¥40.00 · 已 92 天未动销</div>
+            </div>
+            <div class="item-val">¥3,920.00</div>
+          </div>
+          <div class="card-item" id="row-li">
+            <div>
+              <div class="item-main"><span class="tag-pill tag-blue">今日催收</span>老李货款（13851926920）</div>
+              <div class="item-sub"><span data-mosaic>梧桐</span>街杂货铺 · 月结账单今日到期</div>
+            </div>
+            <div class="item-val">¥2,360.50</div>
+          </div>
+          <div class="card-foot">
+            <span>已核对 186 项库存与往来台账</span>
+            <span>打开完整台账 ›</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="wx-inputbar">
+    <span id="ico-mic"></span>
+    <div class="wx-input">发消息...</div>
+    <span id="ico-plus"></span>
+  </footer>
+
+  <script src="chrome-kit.js"></script>
+  <script>
+    document.getElementById('bot-ico').innerHTML = ShellKit.icon('table', 42, '#fff');
+    document.getElementById('ico-mic').innerHTML = ShellKit.icon('mic', 44, '#191919');
+    document.getElementById('ico-plus').innerHTML = ShellKit.icon('plus-circle', 46, '#191919');
+    ShellKit.enablePrivacyMosaic({ prefixes: ['槐里', '梧桐', '建军'], maskPhones: true });
+    ShellKit.enableTouchRipple();
+  </script>
+</body>
+</html>
