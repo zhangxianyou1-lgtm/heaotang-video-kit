@@ -42,8 +42,8 @@
     },
     {
       "path": "AGENTS.md",
-      "bytes": 15680,
-      "sha256": "b25677f74cdd838ee293cd4613af73c4cbb3f449ec534a74184735daa67ea6b7"
+      "bytes": 16519,
+      "sha256": "e8b7ca86664473fc834249bb1e9237633c23ec8ed42175928ad0c631c90c107c"
     },
     {
       "path": "G时长下限_平台核实.md",
@@ -847,8 +847,8 @@
     },
     {
       "path": "tutorial/skills/client-scene-recreation/assets/template-previews/INDEX.md",
-      "bytes": 12650,
-      "sha256": "c209dd93f4ce73926e8d3188d4ca4d7f2ed87770825060d711cc1914d2d6ae7c"
+      "bytes": 13121,
+      "sha256": "d144fb717d4fedc9adc12dffbb58a91440373a74b3a58da63ea550a5f5ccd634"
     },
     {
       "path": "tutorial/skills/client-scene-recreation/assets/templates/desktop-pro/feishu-bitable-clone.html",
@@ -1017,8 +1017,8 @@
     },
     {
       "path": "tutorial/skills/client-scene-recreation/SKILL.md",
-      "bytes": 24902,
-      "sha256": "b4f710fd577d2e9191f0329f33241af7b416216517ae6800f9ec854a1db1c0f8"
+      "bytes": 25276,
+      "sha256": "b6ab2a06bfb24219fcd97e2c7a9fa9ad622a1e4927a362a1ccbd975983d4e855"
     },
     {
       "path": "tutorial/skills/he-aotang-claude-handoff/SKILL.md",

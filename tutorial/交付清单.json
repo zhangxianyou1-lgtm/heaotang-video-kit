@@ -316,13 +316,13 @@
     },
     {
       "path": "AGENTS.md",
-      "bytes": 6165,
-      "sha256": "57389433ff6c9de0638bdb864553f61cc7e098f8f758d46c66ddd8cded414d82"
+      "bytes": 16519,
+      "sha256": "e8b7ca86664473fc834249bb1e9237633c23ec8ed42175928ad0c631c90c107c"
     },
     {
       "path": "README.md",
-      "bytes": 3441,
-      "sha256": "e8ee8e18befc140112e698b086537a24a3637f1c43b7e49c1390598c7bc75dc6"
+      "bytes": 10917,
+      "sha256": "079b19ced62111c34ef45fa70c80f59a9eaed3684e01c52a9fbaaa3c19683e1e"
     },
     {
       "path": "skills/client-scene-recreation/agents/openai.yaml",
@@ -716,8 +716,8 @@
     },
     {
       "path": "skills/client-scene-recreation/assets/template-previews/INDEX.md",
-      "bytes": 12650,
-      "sha256": "c209dd93f4ce73926e8d3188d4ca4d7f2ed87770825060d711cc1914d2d6ae7c"
+      "bytes": 13121,
+      "sha256": "d144fb717d4fedc9adc12dffbb58a91440373a74b3a58da63ea550a5f5ccd634"
     },
     {
       "path": "skills/client-scene-recreation/assets/templates/desktop-pro/feishu-bitable-clone.html",
@@ -886,8 +886,8 @@
     },
     {
       "path": "skills/client-scene-recreation/SKILL.md",
-      "bytes": 24902,
-      "sha256": "b4f710fd577d2e9191f0329f33241af7b416216517ae6800f9ec854a1db1c0f8"
+      "bytes": 25276,
+      "sha256": "b6ab2a06bfb24219fcd97e2c7a9fa9ad622a1e4927a362a1ccbd975983d4e855"
     },
     {
       "path": "skills/he-aotang-claude-handoff/SKILL.md",
